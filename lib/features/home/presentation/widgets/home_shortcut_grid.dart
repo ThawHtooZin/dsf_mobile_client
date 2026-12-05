@@ -1,0 +1,76 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/theme/dsf_theme.dart';
+import '../models/home_preview_content.dart';
+
+class HomeShortcutGrid extends StatelessWidget {
+  const HomeShortcutGrid({required this.shortcuts, super.key});
+
+  final List<HomeShortcut> shortcuts;
+
+  static const _icons = {
+    'shop': Icons.storefront_outlined,
+    'tot': Icons.school_outlined,
+    'media': Icons.play_circle_outline,
+    'guidebook': Icons.menu_book_outlined,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.zero,
+      itemCount: shortcuts.length,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 4,
+        crossAxisSpacing: DsfSpacing.sm,
+        mainAxisSpacing: DsfSpacing.sm,
+        mainAxisExtent: 80 * textScale,
+      ),
+      itemBuilder: (context, index) {
+        final shortcut = shortcuts[index];
+        return Semantics(
+          label: shortcut.label,
+          child: Card(
+            key: ValueKey('home-shortcut-${shortcut.id}'),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: DsfSpacing.xs,
+                vertical: DsfSpacing.xs,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CircleAvatar(
+                    radius: 17,
+                    backgroundColor: DsfColors.primary.withValues(alpha: 0.08),
+                    child: Icon(
+                      _icons[shortcut.id] ?? Icons.circle_outlined,
+                      size: 19,
+                      color: DsfColors.primary,
+                    ),
+                  ),
+                  const SizedBox(height: DsfSpacing.xs),
+                  Text(
+                    shortcut.label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 10,
+                      height: 1.25,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

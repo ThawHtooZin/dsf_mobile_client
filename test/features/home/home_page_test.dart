@@ -1,0 +1,218 @@
+import 'package:dsf_mobile_client/app/dsf_app.dart';
+import 'package:dsf_mobile_client/core/theme/dsf_theme.dart';
+import 'package:dsf_mobile_client/features/auth/auth_dependencies.dart';
+import 'package:dsf_mobile_client/features/auth/domain/entities/auth_user.dart';
+import 'package:dsf_mobile_client/features/auth/domain/repositories/auth_repository.dart';
+import 'package:dsf_mobile_client/features/home/presentation/models/home_preview_content.dart';
+import 'package:dsf_mobile_client/features/home/presentation/pages/home_page.dart';
+import 'package:dsf_mobile_client/features/home/presentation/providers/home_preview_provider.dart';
+import 'package:dsf_mobile_client/features/home/presentation/widgets/home_hero_banner.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/responsive_test_helpers.dart';
+
+void main() {
+  testWidgets('renders the complete static Home preview', (tester) async {
+    await _pumpAppAtHome(tester);
+
+    expect(find.text('ဓမ္မစကူးလ်\nဖောင်ဒေးရှင်း(ဗဟိုရုံး)'), findsOneWidget);
+    expect(find.bySemanticsLabel('DSF Home hero image'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('home-bottom-navigation')),
+      findsOneWidget,
+    );
+
+    for (final shortcut in HomePreviewContent.preview.shortcuts) {
+      expect(
+        find.byKey(ValueKey('home-shortcut-${shortcut.id}')),
+        findsOneWidget,
+      );
+    }
+
+    for (final section in HomePreviewSection.values) {
+      expect(
+        find.byKey(ValueKey('home-section-${section.name}')),
+        findsOneWidget,
+      );
+      for (final item in HomePreviewContent.preview.itemsFor(section)) {
+        expect(find.byKey(ValueKey('home-card-${item.id}')), findsOneWidget);
+      }
+    }
+  });
+
+  testWidgets('More navigation opens the approved More route', (tester) async {
+    await _pumpAppAtHome(tester);
+
+    await tester.tap(find.byKey(const ValueKey('home-more-button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('LEARN'), findsOneWidget);
+  });
+
+  testWidgets('shows an empty message while retaining each section heading', (
+    tester,
+  ) async {
+    const emptyContent = HomePreviewContent(items: [], shortcuts: []);
+    await _pumpAppAtHome(tester, content: emptyContent);
+
+    expect(
+      find.text(HomePreviewContent.emptyMessage),
+      findsNWidgets(HomePreviewSection.values.length),
+    );
+    for (final section in HomePreviewSection.values) {
+      expect(
+        find.byKey(ValueKey('home-section-${section.name}')),
+        findsOneWidget,
+      );
+    }
+  });
+
+  testWidgets('uses stable image fallbacks and supports narrow large text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(320, 800),
+              textScaler: TextScaler.linear(1.5),
+            ),
+            child: const HomePage(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump();
+
+    expect(find.byIcon(Icons.image_outlined), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Home fits phone widths and preserves safe-area/touch targets', (
+    tester,
+  ) async {
+    addTearDown(() => resetResponsiveTestViewport(tester));
+
+    for (final viewport in responsivePhoneViewports()) {
+      setResponsiveTestViewport(tester, viewport);
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: MediaQuery(
+              data: responsiveMediaQueryData(viewport),
+              child: const HomePage(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull, reason: 'Viewport: $viewport');
+      expect(
+        tester.getSize(find.byKey(const ValueKey('home-content-scroll'))).width,
+        viewport.width,
+        reason: 'Home content is constrained at $viewport',
+      );
+      final contentRect = tester.getRect(
+        find.byKey(const ValueKey('home-content-scroll')),
+      );
+      expect(contentRect.left, greaterThanOrEqualTo(0));
+      expect(contentRect.right, lessThanOrEqualTo(viewport.width));
+
+      final heroSize = tester.getSize(find.byType(HomeHeroBanner));
+      expect(
+        heroSize.width / heroSize.height,
+        closeTo(2.1, 0.02),
+        reason: 'Home hero aspect ratio changed at $viewport',
+      );
+      final heroBottom = tester.getBottomLeft(find.byType(HomeHeroBanner)).dy;
+      final shortcutsTop = tester
+          .getTopLeft(find.byKey(const ValueKey('home-shortcut-shop')))
+          .dy;
+      expect(
+        shortcutsTop - heroBottom,
+        lessThanOrEqualTo(16),
+        reason: 'Hero-to-shortcut spacing is too large at $viewport',
+      );
+
+      for (final item in HomePreviewContent.preview.items) {
+        final imageSize = tester.getSize(
+          find.byKey(ValueKey('home-image-${item.id}')),
+        );
+        expect(
+          imageSize.width / imageSize.height,
+          closeTo(item.section == HomePreviewSection.shop ? 1.25 : 1.5, 0.02),
+          reason: 'Image aspect ratio changed for ${item.id} at $viewport',
+        );
+      }
+
+      final moreButton = find.byKey(const ValueKey('home-more-button'));
+      expect(tester.getSize(moreButton).height, greaterThanOrEqualTo(48));
+      final bottomNavigation = find.byKey(
+        const ValueKey('home-bottom-navigation'),
+      );
+      expect(
+        tester.getBottomRight(bottomNavigation).dy,
+        closeTo(viewport.height, 0.1),
+      );
+      expect(
+        tester.widget<ColoredBox>(bottomNavigation).color,
+        DsfColors.primary,
+      );
+    }
+  });
+}
+
+Future<void> _pumpAppAtHome(
+  WidgetTester tester, {
+  HomePreviewContent? content,
+}) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(_GuestAuthRepository()),
+        if (content != null)
+          homePreviewContentProvider.overrideWithValue(content),
+      ],
+      child: const DsfApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const ValueKey('landing-continue')));
+  await tester.pumpAndSettle();
+}
+
+class _GuestAuthRepository implements AuthRepository {
+  @override
+  Future<AuthUser?> getCurrentUser() async => null;
+
+  @override
+  Future<AuthUser> login({required String email, required String password}) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<AuthUser> register({
+    required String name,
+    required String email,
+    required String password,
+    required String passwordConfirmation,
+  }) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> logout() async {}
+}
