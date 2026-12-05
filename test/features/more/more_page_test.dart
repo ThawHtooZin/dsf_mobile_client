@@ -4,6 +4,10 @@ import 'package:dsf_mobile_client/core/network/api_client.dart';
 import 'package:dsf_mobile_client/features/auth/domain/entities/auth_user.dart';
 import 'package:dsf_mobile_client/features/auth/domain/failures/auth_failure.dart';
 import 'package:dsf_mobile_client/features/auth/domain/repositories/auth_repository.dart';
+import 'package:dsf_mobile_client/features/ecommerce/ecommerce_dependencies.dart';
+import 'package:dsf_mobile_client/features/ecommerce/presentation/pages/shop_page.dart';
+import 'package:dsf_mobile_client/features/ecommerce/presentation/providers/ecommerce_providers.dart';
+import 'package:dsf_mobile_client/features/ecommerce/presentation/pages/item_detail_page.dart';
 import 'package:dsf_mobile_client/features/more/presentation/models/more_menu_content.dart';
 import 'package:dsf_mobile_client/features/more/presentation/pages/more_page.dart';
 import 'package:flutter/material.dart';
@@ -11,9 +15,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/responsive_test_helpers.dart';
+import '../ecommerce/ecommerce_test_support.dart';
 
 void main() {
-  testWidgets('renders profile, three menu groups, and the badge', (
+  testWidgets('renders profile, ecommerce entries, and the badge', (
     tester,
   ) async {
     await _pumpMore(tester);
@@ -23,11 +28,15 @@ void main() {
     expect(find.byKey(const ValueKey('guest-sign-in-button')), findsOneWidget);
     expect(find.byKey(const ValueKey('guest-register-button')), findsOneWidget);
     expect(find.text('LEARN'), findsOneWidget);
+    expect(find.text('SHOP'), findsOneWidget);
     expect(find.text('ACCOUNT'), findsOneWidget);
     expect(find.text('ABOUT DSF'), findsOneWidget);
     expect(find.text('5'), findsOneWidget);
 
-    for (final group in MoreMenuContent.preview.groups) {
+    for (final group
+        in MoreMenuContent.preview
+            .forSession(isLoggedIn: false, cartItemCount: 0)
+            .groups) {
       for (final item in group.items) {
         expect(
           find.byKey(ValueKey('more-item-${group.id}-${item.id}')),
@@ -37,6 +46,68 @@ void main() {
     }
 
     expect(find.byTooltip('Back to Home'), findsOneWidget);
+  });
+
+  testWidgets('Shop entry opens API-backed Shop', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(_GuestRepository()),
+          shopItemsProvider.overrideWith((ref) async => const []),
+        ],
+        child: const DsfApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('landing-continue')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('home-more-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('more-item-shop-shop')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Shop is empty'), findsOneWidget);
+  });
+
+  testWidgets('guest Cart entry uses the existing sign-in flow', (
+    tester,
+  ) async {
+    await _pumpMore(tester);
+    await tester.tap(find.byKey(const ValueKey('more-item-shop-cart')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('sign-in-email-field')), findsOneWidget);
+  });
+
+  testWidgets('guest Add to Cart opens sign-in without mutating cart', (
+    tester,
+  ) async {
+    final repository = FakeEcommerceRepository();
+    await _pumpGuestShop(tester, repository);
+
+    await tester.tap(find.text('Add to Cart'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('sign-in-email-field')), findsOneWidget);
+    expect(repository.addedItemId, isNull);
+  });
+
+  testWidgets('guest Item Detail Add to Cart opens sign-in', (tester) async {
+    tester.view.physicalSize = const Size(800, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final repository = FakeEcommerceRepository();
+    await _pumpGuestShop(tester, repository);
+    await tester.tap(find.text(testShopItem.name).first);
+    await tester.pumpAndSettle();
+    expect(find.byType(ItemDetailPage), findsOneWidget);
+
+    await tester.tap(find.text('Add to Cart').last);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('sign-in-email-field')), findsOneWidget);
+    expect(repository.addedItemId, isNull);
   });
 
   testWidgets('menu rows are inert and back returns to Home', (tester) async {
@@ -182,7 +253,10 @@ void main() {
 Future<void> _pumpMore(WidgetTester tester) async {
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [authRepositoryProvider.overrideWithValue(_GuestRepository())],
+      overrides: [
+        authRepositoryProvider.overrideWithValue(_GuestRepository()),
+        shopItemsProvider.overrideWith((ref) async => const []),
+      ],
       child: const DsfApp(),
     ),
   );
@@ -191,6 +265,31 @@ Future<void> _pumpMore(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const ValueKey('home-more-button')));
   await tester.pumpAndSettle();
+}
+
+Future<void> _pumpGuestShop(
+  WidgetTester tester,
+  FakeEcommerceRepository repository,
+) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(_GuestRepository()),
+        ecommerceRepositoryProvider.overrideWithValue(repository),
+        shopItemsProvider.overrideWith((ref) async => repository.items),
+        shopItemProvider.overrideWith(
+          (ref, itemId) async => repository.items.first,
+        ),
+      ],
+      child: const DsfApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const ValueKey('landing-continue')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('ဈေးဝယ်'));
+  await tester.pumpAndSettle();
+  expect(find.byType(ShopPage), findsOneWidget);
 }
 
 class _GuestRepository implements AuthRepository {

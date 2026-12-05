@@ -3,6 +3,8 @@ import 'package:dsf_mobile_client/core/theme/dsf_theme.dart';
 import 'package:dsf_mobile_client/features/auth/auth_dependencies.dart';
 import 'package:dsf_mobile_client/features/auth/domain/entities/auth_user.dart';
 import 'package:dsf_mobile_client/features/auth/domain/repositories/auth_repository.dart';
+import 'package:dsf_mobile_client/features/ecommerce/domain/entities/commerce_models.dart';
+import 'package:dsf_mobile_client/features/ecommerce/presentation/providers/ecommerce_providers.dart';
 import 'package:dsf_mobile_client/features/home/presentation/models/home_preview_content.dart';
 import 'package:dsf_mobile_client/features/home/presentation/pages/home_page.dart';
 import 'package:dsf_mobile_client/features/home/presentation/providers/home_preview_provider.dart';
@@ -51,6 +53,71 @@ void main() {
     expect(find.text('LEARN'), findsOneWidget);
   });
 
+  testWidgets('bottom Shop tab opens the API-backed catalog', (tester) async {
+    final items = _shopItems();
+    await _pumpAppAtHome(tester, shopItems: items);
+
+    await tester.tap(find.text('ဈေးဝယ်'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Shop'), findsOneWidget);
+    expect(find.text(items.first.name), findsOneWidget);
+  });
+
+  testWidgets('Shop section All opens the catalog and displays real products', (
+    tester,
+  ) async {
+    final items = _shopItems();
+    await _pumpAppAtHome(tester, shopItems: items);
+    final seeAll = find.byKey(const ValueKey('home-section-shop-see-all'));
+    await tester.ensureVisible(seeAll);
+    await tester.tap(seeAll);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Shop'), findsOneWidget);
+    expect(find.text(items.first.name), findsOneWidget);
+  });
+
+  testWidgets('Home Shop carousel shows API images and opens item details', (
+    tester,
+  ) async {
+    final items = _shopItems();
+    await _pumpAppAtHome(tester, shopItems: items);
+    final carousel = find.byKey(const ValueKey('home-shop-carousel'));
+    await tester.ensureVisible(carousel);
+    await tester.pumpAndSettle();
+
+    final thirdCard = find.byKey(ValueKey('home-card-${items[2].id}'));
+    final thirdCardInitialLeft = tester.getTopLeft(thirdCard).dx;
+    expect(
+      tester
+          .widget<Image>(
+            find.descendant(
+              of: find.byKey(ValueKey('home-image-${items.first.id}')),
+              matching: find.byType(Image),
+            ),
+          )
+          .image,
+      isA<NetworkImage>().having(
+        (image) => image.url,
+        'url',
+        items.first.imageUrl,
+      ),
+    );
+    expect(find.byIcon(Icons.add), findsNothing);
+
+    await tester.drag(carousel, const Offset(-240, 0));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(thirdCard).dx, lessThan(thirdCardInitialLeft));
+
+    final firstCard = find.byKey(ValueKey('home-card-${items.first.id}'));
+    await tester.ensureVisible(firstCard);
+    await tester.tap(firstCard);
+    await tester.pumpAndSettle();
+    expect(find.text(items.first.name), findsOneWidget);
+    expect(find.text('Currently unavailable'), findsNothing);
+  });
+
   testWidgets('shows an empty message while retaining each section heading', (
     tester,
   ) async {
@@ -59,8 +126,9 @@ void main() {
 
     expect(
       find.text(HomePreviewContent.emptyMessage),
-      findsNWidgets(HomePreviewSection.values.length),
+      findsNWidgets(HomePreviewSection.values.length - 1),
     );
+    expect(find.text('Available items will appear here.'), findsOneWidget);
     for (final section in HomePreviewSection.values) {
       expect(
         find.byKey(ValueKey('home-section-${section.name}')),
@@ -79,6 +147,9 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [
+          shopItemsProvider.overrideWith((ref) async => const <ShopItem>[]),
+        ],
         child: MaterialApp(
           home: MediaQuery(
             data: const MediaQueryData(
@@ -109,6 +180,9 @@ void main() {
       setResponsiveTestViewport(tester, viewport);
       await tester.pumpWidget(
         ProviderScope(
+          overrides: [
+            shopItemsProvider.overrideWith((ref) async => const <ShopItem>[]),
+          ],
           child: MaterialApp(
             home: MediaQuery(
               data: responsiveMediaQueryData(viewport),
@@ -178,11 +252,20 @@ void main() {
 Future<void> _pumpAppAtHome(
   WidgetTester tester, {
   HomePreviewContent? content,
+  List<ShopItem>? shopItems,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         authRepositoryProvider.overrideWithValue(_GuestAuthRepository()),
+        shopItemsProvider.overrideWith(
+          (ref) async => shopItems ?? const <ShopItem>[],
+        ),
+        if (shopItems != null)
+          shopItemProvider.overrideWith(
+            (ref, itemId) async =>
+                shopItems.firstWhere((item) => item.id == itemId),
+          ),
         if (content != null)
           homePreviewContentProvider.overrideWithValue(content),
       ],
@@ -193,6 +276,19 @@ Future<void> _pumpAppAtHome(
   await tester.tap(find.byKey(const ValueKey('landing-continue')));
   await tester.pumpAndSettle();
 }
+
+List<ShopItem> _shopItems() => [
+  for (var id = 1; id <= 4; id++)
+    ShopItem(
+      id: id,
+      name: 'API product $id',
+      category: 'Books',
+      description: 'Real catalog item $id',
+      price: 2000 * id,
+      imageUrl: 'https://example.test/items/$id.jpg',
+      maxStock: 10,
+    ),
+];
 
 class _GuestAuthRepository implements AuthRepository {
   @override

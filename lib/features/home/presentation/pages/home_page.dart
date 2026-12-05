@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
+import '../../../ecommerce/presentation/providers/ecommerce_providers.dart';
 import '../models/home_preview_content.dart';
 import '../providers/home_preview_provider.dart';
 import '../widgets/home_bottom_navigation.dart';
@@ -17,6 +19,7 @@ class HomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final content = ref.watch(homePreviewContentProvider);
+    final shopItems = ref.watch(shopItemsProvider);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -55,6 +58,8 @@ class HomePage extends ConsumerWidget {
                         items: content.itemsFor(
                           HomePreviewSection.values[index],
                         ),
+                        shopItems: shopItems,
+                        onShopRetry: () => ref.invalidate(shopItemsProvider),
                       ),
                     ],
                   ],
@@ -63,7 +68,15 @@ class HomePage extends ConsumerWidget {
             ),
           ],
         ),
-        bottomNavigationBar: const HomeBottomNavigation(),
+        bottomNavigationBar: HomeBottomNavigation(
+          onTap: (index) {
+            if (index == 0) {
+              context.go('/home');
+            } else if (index == 1) {
+              context.go('/shop');
+            }
+          },
+        ),
       ),
     );
   }

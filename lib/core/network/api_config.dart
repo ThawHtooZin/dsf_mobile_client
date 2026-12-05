@@ -1,11 +1,8 @@
-const _localApiBaseUrl = 'http://127.0.0.1:8000';
-const _localAuthOrigin = 'http://localhost:5173';
-const _defaultApiBaseUrl = bool.fromEnvironment('dart.vm.product')
-    ? ''
-    : _localApiBaseUrl;
-const _defaultAuthOrigin = bool.fromEnvironment('dart.vm.product')
-    ? ''
-    : _localAuthOrigin;
+import 'package:flutter/foundation.dart';
+
+const _developmentAuthOrigin = 'http://localhost:5173';
+const _productionApiBaseUrl = 'https://dsfapi.protechmm.com';
+const _productionAuthOrigin = 'https://dsfapi.protechmm.com';
 
 class ApiConfig {
   const ApiConfig._({required this.apiBaseUrl, required this.authOrigin});
@@ -13,16 +10,28 @@ class ApiConfig {
   final String apiBaseUrl;
   final String authOrigin;
 
-  factory ApiConfig.fromEnvironment() {
+  factory ApiConfig.fromEnvironment({
+    TargetPlatform? targetPlatform,
+    bool? releaseMode,
+    String apiBaseUrlOverride = const String.fromEnvironment('API_BASE_URL'),
+    String authOriginOverride = const String.fromEnvironment('AUTH_ORIGIN'),
+  }) {
+    final isRelease = releaseMode ?? kReleaseMode;
+    final platform = targetPlatform ?? defaultTargetPlatform;
+    final defaultApiBaseUrl = isRelease
+        ? _productionApiBaseUrl
+        : _developmentApiBaseUrl(platform);
+    final defaultAuthOrigin = isRelease
+        ? _productionAuthOrigin
+        : _developmentAuthOrigin;
+
     return ApiConfig.fromValues(
-      apiBaseUrl: const String.fromEnvironment(
-        'API_BASE_URL',
-        defaultValue: _defaultApiBaseUrl,
-      ),
-      authOrigin: const String.fromEnvironment(
-        'AUTH_ORIGIN',
-        defaultValue: _defaultAuthOrigin,
-      ),
+      apiBaseUrl: apiBaseUrlOverride.trim().isEmpty
+          ? defaultApiBaseUrl
+          : apiBaseUrlOverride,
+      authOrigin: authOriginOverride.trim().isEmpty
+          ? defaultAuthOrigin
+          : authOriginOverride,
     );
   }
 
@@ -53,5 +62,13 @@ class ApiConfig {
     }
 
     return uri.origin;
+  }
+
+  static String _developmentApiBaseUrl(TargetPlatform platform) {
+    return switch (platform) {
+      TargetPlatform.iOS => 'http://thaws-mac-mini.local:8000',
+      TargetPlatform.android => 'http://10.0.2.2:8000',
+      _ => 'http://127.0.0.1:8000',
+    };
   }
 }

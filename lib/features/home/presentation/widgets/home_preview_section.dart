@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
+import '../../../ecommerce/domain/entities/commerce_models.dart';
+import '../../../ecommerce/presentation/widgets/ecommerce_widgets.dart';
 import '../models/home_preview_content.dart';
 import 'home_content_card.dart';
 
@@ -8,11 +12,15 @@ class HomePreviewSectionWidget extends StatelessWidget {
   const HomePreviewSectionWidget({
     required this.section,
     required this.items,
+    required this.shopItems,
+    required this.onShopRetry,
     super.key,
   });
 
   final HomePreviewSection section;
   final List<HomePreviewItem> items;
+  final AsyncValue<List<ShopItem>> shopItems;
+  final VoidCallback onShopRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -33,18 +41,68 @@ class HomePreviewSectionWidget extends StatelessWidget {
                 ),
               ),
             ),
-            const Text(
-              'အားလုံး ›',
-              style: TextStyle(
-                color: DsfColors.primary,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
+            if (section == HomePreviewSection.shop)
+              TextButton(
+                key: const ValueKey('home-section-shop-see-all'),
+                onPressed: () => context.go('/shop'),
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: DsfSpacing.xs,
+                  ),
+                ),
+                child: const Text('အားလုံး ›'),
+              )
+            else
+              const Text(
+                'အားလုံး ›',
+                style: TextStyle(
+                  color: DsfColors.primary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
           ],
         ),
         const SizedBox(height: DsfSpacing.sm),
-        if (items.isEmpty)
+        if (section == HomePreviewSection.shop)
+          shopItems.when(
+            loading: () => const SizedBox(
+              height: 128,
+              child: Center(child: CircularProgressIndicator()),
+            ),
+            error: (error, stackTrace) => Card(
+              child: Padding(
+                padding: const EdgeInsets.all(DsfSpacing.md),
+                child: Column(
+                  children: [
+                    const Text(
+                      'Shop items are unavailable right now.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: DsfColors.mutedText),
+                    ),
+                    TextButton(
+                      onPressed: onShopRetry,
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            data: (shopItems) => shopItems.isEmpty
+                ? const Card(
+                    child: Padding(
+                      padding: EdgeInsets.all(DsfSpacing.lg),
+                      child: Text(
+                        'Available items will appear here.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: DsfColors.mutedText),
+                      ),
+                    ),
+                  )
+                : _ShopItemsCarousel(items: shopItems),
+          )
+        else if (items.isEmpty)
           Card(
             child: Padding(
               padding: const EdgeInsets.all(DsfSpacing.lg),
@@ -54,16 +112,6 @@ class HomePreviewSectionWidget extends StatelessWidget {
                 style: const TextStyle(color: DsfColors.mutedText),
               ),
             ),
-          )
-        else if (section == HomePreviewSection.shop)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var index = 0; index < items.length; index++) ...[
-                if (index > 0) const SizedBox(width: DsfSpacing.sm),
-                Expanded(child: HomeContentCard(item: items[index])),
-              ],
-            ],
           )
         else
           Column(
@@ -75,6 +123,113 @@ class HomePreviewSectionWidget extends StatelessWidget {
             ],
           ),
       ],
+    );
+  }
+}
+
+class _ShopItemsCarousel extends StatelessWidget {
+  const _ShopItemsCarousel({required this.items});
+
+  final List<ShopItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const spacing = DsfSpacing.sm;
+        final cardWidth = items.length == 1
+            ? constraints.maxWidth
+            : (constraints.maxWidth - spacing) / 2;
+        final cards = [
+          for (final item in items)
+            SizedBox(
+              width: cardWidth,
+              child: _ShopItemCard(item: item),
+            ),
+        ];
+
+        if (items.length <= 2) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var index = 0; index < cards.length; index++) ...[
+                if (index > 0) const SizedBox(width: spacing),
+                cards[index],
+              ],
+            ],
+          );
+        }
+
+        return SingleChildScrollView(
+          key: const ValueKey('home-shop-carousel'),
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var index = 0; index < cards.length; index++) ...[
+                if (index > 0) const SizedBox(width: spacing),
+                cards[index],
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ShopItemCard extends StatelessWidget {
+  const _ShopItemCard({required this.item});
+
+  final ShopItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      key: ValueKey('home-card-${item.id}'),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push('/shop/items/${item.id}'),
+        child: Padding(
+          padding: const EdgeInsets.all(DsfSpacing.sm),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AspectRatio(
+                aspectRatio: 1.25,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(DsfRadii.card),
+                  child: ItemImage(
+                    key: ValueKey('home-image-${item.id}'),
+                    url: item.imageUrl,
+                  ),
+                ),
+              ),
+              const SizedBox(height: DsfSpacing.sm),
+              Text(
+                item.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: DsfColors.primary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  height: 1.25,
+                ),
+              ),
+              const SizedBox(height: DsfSpacing.xs),
+              Text(
+                formatMmk(item.price),
+                style: const TextStyle(
+                  color: DsfColors.primary,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

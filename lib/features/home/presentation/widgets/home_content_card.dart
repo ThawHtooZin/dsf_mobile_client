@@ -11,10 +11,6 @@ class HomeContentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (item.section == HomePreviewSection.shop) {
-      return _ShopCard(item: item);
-    }
-
     return Card(
       key: ValueKey('home-card-${item.id}'),
       child: Padding(
@@ -67,90 +63,6 @@ class HomeContentCard extends StatelessWidget {
                     ),
                   ],
                 ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ShopCard extends StatelessWidget {
-  const _ShopCard({required this.item});
-
-  final HomePreviewItem item;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      key: ValueKey('home-card-${item.id}'),
-      child: Padding(
-        padding: const EdgeInsets.all(DsfSpacing.sm),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AspectRatio(
-              aspectRatio: 1.25,
-              child: DsfAssetImage(
-                key: ValueKey('home-image-${item.id}'),
-                assetName: item.imageAsset,
-                width: double.infinity,
-                height: double.infinity,
-                borderRadius: BorderRadius.circular(DsfRadii.card),
-                semanticLabel: item.title,
-              ),
-            ),
-            const SizedBox(height: DsfSpacing.sm),
-            Text(
-              item.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: DsfColors.primary,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                height: 1.25,
-              ),
-            ),
-            if (item.priceLabel case final priceLabel?) ...[
-              const SizedBox(height: DsfSpacing.xs),
-              Text(
-                priceLabel,
-                style: const TextStyle(
-                  color: DsfColors.primary,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-            const SizedBox(height: DsfSpacing.sm),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: DsfColors.background,
-                borderRadius: BorderRadius.circular(DsfRadii.card),
-              ),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(vertical: DsfSpacing.xs),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.add, size: 15, color: DsfColors.primary),
-                    SizedBox(width: DsfSpacing.xs),
-                    Flexible(
-                      child: Text(
-                        'ထည့်ရန်',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: DsfColors.primary,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
               ),
             ),
           ],

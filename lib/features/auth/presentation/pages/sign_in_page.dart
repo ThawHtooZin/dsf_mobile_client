@@ -52,7 +52,12 @@ class _SignInPageState extends ConsumerState<SignInPage> {
             password: _passwordController.text,
           );
       if (mounted) {
-        context.go('/more');
+        final next = GoRouterState.of(context).uri.queryParameters['next'];
+        final destination =
+            next != null && next.startsWith('/') && !next.startsWith('//')
+            ? next
+            : '/more';
+        context.go(destination);
       }
     } catch (error) {
       if (mounted) {

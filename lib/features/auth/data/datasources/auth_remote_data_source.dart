@@ -1,6 +1,7 @@
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 
+import '../../../../core/network/csrf_token_manager.dart';
 import '../../domain/failures/auth_failure.dart';
 import '../models/auth_response_model.dart';
 import '../models/auth_user_model.dart';
@@ -93,32 +94,15 @@ class AuthRemoteDataSource {
 
   Future<String> _prepareStateChangingRequest() async {
     try {
-      await _dio.get<void>(
-        '/sanctum/csrf-cookie',
-        options: Options(headers: {'Accept': 'application/json'}),
-      );
+      return await CsrfTokenManager(
+        dio: _dio,
+        cookieJar: _cookieJar,
+      ).prepareStateChangingRequest();
     } on DioException catch (error) {
       throw _toFailure(error);
+    } on CsrfTokenException catch (error) {
+      throw AuthFailure(message: error.message);
     }
-
-    final cookies = await _cookieJar.loadForRequest(
-      Uri.parse(_dio.options.baseUrl),
-    );
-    for (final cookie in cookies) {
-      if (cookie.name == 'XSRF-TOKEN') {
-        try {
-          return Uri.decodeComponent(cookie.value);
-        } on FormatException {
-          throw const AuthFailure(
-            message: 'The secure session returned an invalid CSRF token.',
-          );
-        }
-      }
-    }
-
-    throw const AuthFailure(
-      message: 'The secure session could not be initialized. Please try again.',
-    );
   }
 
   Options _jsonOptions(String xsrfToken) {

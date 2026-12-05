@@ -1,0 +1,370 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../domain/entities/commerce_models.dart';
+import '../providers/ecommerce_providers.dart';
+import '../widgets/ecommerce_widgets.dart';
+
+class ShopPage extends ConsumerStatefulWidget {
+  const ShopPage({super.key});
+
+  @override
+  ConsumerState<ShopPage> createState() => _ShopPageState();
+}
+
+class _ShopPageState extends ConsumerState<ShopPage> {
+  final _searchController = TextEditingController();
+  final _quantities = <int, int>{};
+  String _category = 'All';
+  int? _addingItemId;
+  String _search = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final itemsState = ref.watch(shopItemsProvider);
+    final cartState = ref.watch(cartStateProvider);
+    final cart = cartState.asData?.value;
+
+    return EcommerceScaffold(
+      title: 'Shop',
+      showBack: false,
+      actions: [
+        IconButton(
+          tooltip: 'Orders',
+          onPressed: () => context.push('/orders'),
+          icon: const Icon(Icons.receipt_long_outlined),
+        ),
+        CartBadgeButton(
+          count: cart?.itemCount ?? 0,
+          onPressed: () => context.push('/cart'),
+        ),
+      ],
+      body: itemsState.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stackTrace) => CommerceErrorPanel(
+          error: error,
+          onRetry: () => ref.invalidate(shopItemsProvider),
+        ),
+        data: (items) => _buildShop(context, items, cart),
+      ),
+    );
+  }
+
+  Widget _buildShop(BuildContext context, List<ShopItem> items, Cart? cart) {
+    final categories = ['All', ...items.map((item) => item.category).toSet()];
+    final filtered = items.where((item) {
+      final matchesCategory = _category == 'All' || item.category == _category;
+      final term = _search.trim().toLowerCase();
+      final matchesSearch =
+          term.isEmpty ||
+          '${item.name} ${item.category} ${item.description ?? ''}'
+              .toLowerCase()
+              .contains(term);
+      return matchesCategory && matchesSearch;
+    }).toList();
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
+          child: TextField(
+            key: const ValueKey('shop-search-field'),
+            controller: _searchController,
+            onChanged: (value) => setState(() => _search = value),
+            decoration: InputDecoration(
+              hintText: 'Search products...',
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: _search.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: 'Clear search',
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() => _search = '');
+                      },
+                      icon: const Icon(Icons.close),
+                    ),
+              border: const OutlineInputBorder(),
+              isDense: true,
+            ),
+          ),
+        ),
+        SizedBox(
+          height: 44,
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            scrollDirection: Axis.horizontal,
+            itemCount: categories.length,
+            separatorBuilder: (context, index) => const SizedBox(width: 6),
+            itemBuilder: (context, index) {
+              final category = categories[index];
+              return ChoiceChip(
+                label: Text(category),
+                selected: category == _category,
+                onSelected: (_) => setState(() => _category = category),
+              );
+            },
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text('${filtered.length} products'),
+          ),
+        ),
+        Expanded(
+          child: filtered.isEmpty
+              ? CommerceEmptyPanel(
+                  title: items.isEmpty ? 'Shop is empty' : 'No products found',
+                  message: items.isEmpty
+                      ? 'Available items will appear here.'
+                      : 'Try a different search or category.',
+                  action: items.isEmpty
+                      ? null
+                      : TextButton(
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() {
+                              _search = '';
+                              _category = 'All';
+                            });
+                          },
+                          child: const Text('Clear filters'),
+                        ),
+                )
+              : LayoutBuilder(
+                  builder: (context, constraints) {
+                    final columns = constraints.maxWidth >= 600 ? 3 : 2;
+                    final textScale = MediaQuery.textScalerOf(context).scale(1);
+                    final cardAspectRatio = columns == 2
+                        ? 0.63 -
+                              ((textScale - 1).clamp(0.0, 0.5) * 0.2).toDouble()
+                        : 0.75;
+                    return GridView.builder(
+                      key: const ValueKey('shop-product-grid'),
+                      padding: const EdgeInsets.fromLTRB(10, 4, 10, 12),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: columns,
+                        crossAxisSpacing: 8,
+                        mainAxisSpacing: 8,
+                        childAspectRatio: cardAspectRatio,
+                      ),
+                      itemCount: filtered.length,
+                      itemBuilder: (context, index) {
+                        final item = filtered[index];
+                        return _ShopItemCard(
+                          item: item,
+                          quantity: _quantities[item.id] ?? 1,
+                          isAdding: _addingItemId == item.id,
+                          onOpen: () => context.push('/shop/items/${item.id}'),
+                          onQuantityChanged: (quantity) {
+                            setState(() => _quantities[item.id] = quantity);
+                          },
+                          onAdd: () => _addToCart(item),
+                        );
+                      },
+                    );
+                  },
+                ),
+        ),
+        if (cart != null && cart.itemCount > 0) _CartSummaryBar(cart: cart),
+      ],
+    );
+  }
+
+  Future<void> _addToCart(ShopItem item) async {
+    if (_addingItemId != null) {
+      return;
+    }
+    setState(() => _addingItemId = item.id);
+    try {
+      if (!await ensureCustomerSignIn(context, ref)) {
+        return;
+      }
+      if (!mounted) {
+        return;
+      }
+      await ref
+          .read(cartStateProvider.notifier)
+          .addItem(item.id, _quantities[item.id] ?? 1);
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Added to your cart.')));
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      ref.invalidate(shopItemsProvider);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(commerceErrorMessage(error))));
+    } finally {
+      if (mounted) {
+        setState(() => _addingItemId = null);
+      }
+    }
+  }
+}
+
+class _ShopItemCard extends StatelessWidget {
+  const _ShopItemCard({
+    required this.item,
+    required this.quantity,
+    required this.isAdding,
+    required this.onOpen,
+    required this.onQuantityChanged,
+    required this.onAdd,
+  });
+
+  final ShopItem item;
+  final int quantity;
+  final bool isAdding;
+  final VoidCallback onOpen;
+  final ValueChanged<int> onQuantityChanged;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: InkWell(
+              onTap: onOpen,
+              child: ItemImage(url: item.imageUrl),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(7, 5, 7, 2),
+            child: InkWell(
+              onTap: onOpen,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.category,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                  Text(
+                    item.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    formatMmk(item.price),
+                    maxLines: 1,
+                    style: const TextStyle(
+                      color: Color(0xFF126B36),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(
+            height: 34,
+            child: QuantityControl(
+              quantity: quantity,
+              maximum: item.maxStock,
+              onChanged: onQuantityChanged,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(6, 0, 6, 6),
+            child: FilledButton(
+              onPressed: isAdding || item.maxStock < 1 ? null : onAdd,
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                minimumSize: const Size.fromHeight(34),
+              ),
+              child: isAdding
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Text('Add to Cart', maxLines: 1),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CartSummaryBar extends StatelessWidget {
+  const _CartSummaryBar({required this.cart});
+
+  final Cart cart;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      elevation: 3,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final compact =
+                constraints.maxWidth < 380 ||
+                MediaQuery.textScalerOf(context).scale(1) > 1.2;
+            final summary = Text(
+              'In Cart\n${cart.itemCount} items • ${formatMmk(cart.subtotal)}',
+              style: Theme.of(context).textTheme.bodySmall,
+            );
+            final viewCartButton = FilledButton(
+              onPressed: () => context.push('/cart'),
+              child: const Text('View Cart'),
+            );
+
+            if (compact) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  summary,
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: viewCartButton,
+                  ),
+                ],
+              );
+            }
+
+            return Row(
+              children: [
+                Expanded(child: summary),
+                viewCartButton,
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}

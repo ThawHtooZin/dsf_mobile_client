@@ -56,22 +56,6 @@ class HomePreviewContent {
         imageAsset: 'assets/images/activity_2.jpg',
         order: 1,
       ),
-      HomePreviewItem(
-        id: 'shop-book-1',
-        section: HomePreviewSection.shop,
-        title: 'စီမံခန့်ခွဲမှု လမ်းညွှန်စာအုပ်',
-        imageAsset: 'assets/images/shop_1.jpg',
-        priceLabel: '၂,၂၀၀ ကျပ်',
-        order: 0,
-      ),
-      HomePreviewItem(
-        id: 'shop-book-2',
-        section: HomePreviewSection.shop,
-        title: 'ဆရာဖြစ်သင်တန်း လမ်းညွှန်စာအုပ်',
-        imageAsset: 'assets/images/shop_2.jpg',
-        priceLabel: '၃,၀၀၀ ကျပ်',
-        order: 1,
-      ),
     ],
   );
 

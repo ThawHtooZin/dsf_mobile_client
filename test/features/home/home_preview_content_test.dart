@@ -5,15 +5,19 @@ void main() {
   group('HomePreviewContent', () {
     const content = HomePreviewContent.preview;
 
-    test('keeps two ordered cards in each approved section', () {
-      for (final section in HomePreviewSection.values) {
+    test('keeps two ordered cards in each static preview section', () {
+      for (final section in [
+        HomePreviewSection.news,
+        HomePreviewSection.activities,
+      ]) {
         final items = content.itemsFor(section);
 
         expect(items, hasLength(2));
         expect(items.map((item) => item.order), orderedEquals([0, 1]));
       }
 
-      expect(content.items.map((item) => item.id).toSet(), hasLength(6));
+      expect(content.itemsFor(HomePreviewSection.shop), isEmpty);
+      expect(content.items.map((item) => item.id).toSet(), hasLength(4));
     });
 
     test('uses the approved section labels', () {
@@ -22,20 +26,9 @@ void main() {
       expect(HomePreviewSection.shop.label, 'ဈေးဝယ်ရန်');
     });
 
-    test('contains four shortcuts and the approved shop prices', () {
+    test('contains four shortcuts without mock shop catalog data', () {
       expect(content.shortcuts, hasLength(4));
-      expect(
-        content
-            .itemsFor(HomePreviewSection.shop)
-            .map((item) => item.priceLabel),
-        orderedEquals(['၂,၂၀၀ ကျပ်', '၃,၀၀၀ ကျပ်']),
-      );
-      expect(
-        content
-            .itemsFor(HomePreviewSection.shop)
-            .map((item) => item.imageAsset),
-        orderedEquals(['assets/images/shop_1.jpg', 'assets/images/shop_2.jpg']),
-      );
+      expect(content.itemsFor(HomePreviewSection.shop), isEmpty);
     });
 
     test('assigns supplied images to news and training cards', () {

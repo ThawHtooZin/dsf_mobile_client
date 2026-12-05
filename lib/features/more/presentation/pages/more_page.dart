@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/dsf_theme.dart';
 import '../../../auth/domain/failures/auth_failure.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
+import '../../../ecommerce/presentation/providers/ecommerce_providers.dart';
 import '../models/more_menu_content.dart';
 import '../widgets/more_menu_group.dart';
 import '../widgets/more_profile_card.dart';
@@ -15,9 +16,13 @@ class MorePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final content = MoreMenuContent.preview;
     final authState = ref.watch(authStateProvider);
     final user = authState.asData?.value;
+    final cartState = ref.watch(cartStateProvider);
+    final content = MoreMenuContent.preview.forSession(
+      isLoggedIn: user != null,
+      cartItemCount: cartState.asData?.value.itemCount ?? 0,
+    );
     final profileError = authState.hasError
         ? _errorMessage(authState.error!)
         : null;
@@ -115,7 +120,15 @@ class MorePage extends ConsumerWidget {
                             ) ...[
                               if (index > 0)
                                 const SizedBox(height: DsfSpacing.sm),
-                              MoreMenuGroupWidget(group: content.groups[index]),
+                              MoreMenuGroupWidget(
+                                group: content.groups[index],
+                                onItemSelected: (item) {
+                                  final route = item.routePath;
+                                  if (route != null) {
+                                    context.push(route);
+                                  }
+                                },
+                              ),
                             ],
                           ],
                         ),

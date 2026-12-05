@@ -28,6 +28,30 @@ class MoreMenuContent {
         ],
       ),
       MoreMenuGroup(
+        id: 'shop',
+        heading: 'SHOP',
+        items: [
+          MoreMenuItem(
+            id: 'shop',
+            label: 'Shop',
+            icon: Icons.storefront_outlined,
+            routePath: '/shop',
+          ),
+          MoreMenuItem(
+            id: 'cart',
+            label: 'Cart',
+            icon: Icons.shopping_cart_outlined,
+            routePath: '/cart',
+          ),
+          MoreMenuItem(
+            id: 'orders',
+            label: 'အော်ဒါများ',
+            icon: Icons.receipt_long_outlined,
+            routePath: '/orders',
+          ),
+        ],
+      ),
+      MoreMenuGroup(
         id: 'account',
         heading: 'ACCOUNT',
         items: [
@@ -46,11 +70,6 @@ class MoreMenuContent {
             label: 'အသိပေးချက်',
             icon: Icons.inventory_2_outlined,
             badgeCount: 5,
-          ),
-          MoreMenuItem(
-            id: 'orders',
-            label: 'အော်ဒါများ',
-            icon: Icons.receipt_long_outlined,
           ),
         ],
       ),
@@ -80,6 +99,34 @@ class MoreMenuContent {
   );
 
   final List<MoreMenuGroup> groups;
+
+  MoreMenuContent forSession({
+    required bool isLoggedIn,
+    required int cartItemCount,
+  }) {
+    return MoreMenuContent(
+      groups: [
+        for (final group in groups)
+          MoreMenuGroup(
+            id: group.id,
+            heading: group.heading,
+            items: [
+              for (final item in group.items)
+                if (item.id != 'orders' || isLoggedIn)
+                  MoreMenuItem(
+                    id: item.id,
+                    label: item.label,
+                    icon: item.icon,
+                    routePath: item.routePath,
+                    badgeCount: item.id == 'cart'
+                        ? (cartItemCount > 0 ? cartItemCount : null)
+                        : item.badgeCount,
+                  ),
+            ],
+          ),
+      ].where((group) => group.items.isNotEmpty).toList(),
+    );
+  }
 }
 
 @immutable
@@ -102,10 +149,12 @@ class MoreMenuItem {
     required this.label,
     required this.icon,
     this.badgeCount,
+    this.routePath,
   });
 
   final String id;
   final String label;
   final IconData icon;
   final int? badgeCount;
+  final String? routePath;
 }
