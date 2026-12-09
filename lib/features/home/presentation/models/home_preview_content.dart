@@ -5,7 +5,7 @@ enum HomePreviewSection { news, activities, shop }
 extension HomePreviewSectionLabel on HomePreviewSection {
   String get label => switch (this) {
     HomePreviewSection.news => 'သတင်းများ',
-    HomePreviewSection.activities => 'ဆရာဖြစ်သင်တန်း',
+    HomePreviewSection.activities => 'လုပ်ဆောင်ချက်များ',
     HomePreviewSection.shop => 'ဈေးဝယ်ရန်',
   };
 }

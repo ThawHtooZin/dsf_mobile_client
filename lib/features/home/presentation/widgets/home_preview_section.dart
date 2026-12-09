@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/dsf_theme.dart';
 import '../../../ecommerce/domain/entities/commerce_models.dart';
 import '../../../ecommerce/presentation/widgets/ecommerce_widgets.dart';
+import '../../../public_content/domain/entities/public_content_models.dart';
+import '../../../public_content/presentation/widgets/public_content_preview_cards.dart';
+import '../../../public_content/presentation/widgets/public_content_state_widgets.dart';
 import '../models/home_preview_content.dart';
-import 'home_content_card.dart';
 
 class HomePreviewSectionWidget extends StatelessWidget {
   const HomePreviewSectionWidget({
@@ -14,6 +16,10 @@ class HomePreviewSectionWidget extends StatelessWidget {
     required this.items,
     required this.shopItems,
     required this.onShopRetry,
+    required this.announcements,
+    required this.activities,
+    required this.onAnnouncementRetry,
+    required this.onActivityRetry,
     super.key,
   });
 
@@ -21,6 +27,10 @@ class HomePreviewSectionWidget extends StatelessWidget {
   final List<HomePreviewItem> items;
   final AsyncValue<List<ShopItem>> shopItems;
   final VoidCallback onShopRetry;
+  final AsyncValue<List<Announcement>> announcements;
+  final AsyncValue<List<Activity>> activities;
+  final VoidCallback onAnnouncementRetry;
+  final VoidCallback onActivityRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -53,14 +63,29 @@ class HomePreviewSectionWidget extends StatelessWidget {
                 ),
                 child: const Text('အားလုံး ›'),
               )
-            else
-              const Text(
-                'အားလုံး ›',
-                style: TextStyle(
-                  color: DsfColors.primary,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
+            else if (section == HomePreviewSection.news)
+              TextButton(
+                key: const ValueKey('home-section-announcements-see-all'),
+                onPressed: () => context.push('/announcements'),
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: DsfSpacing.xs,
+                  ),
                 ),
+                child: const Text('အားလုံး ›'),
+              )
+            else
+              TextButton(
+                key: const ValueKey('home-section-activities-see-all'),
+                onPressed: () => context.push('/activities'),
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: DsfSpacing.xs,
+                  ),
+                ),
+                child: const Text('အားလုံး ›'),
               ),
           ],
         ),
@@ -102,25 +127,51 @@ class HomePreviewSectionWidget extends StatelessWidget {
                   )
                 : _ShopItemsCarousel(items: shopItems),
           )
-        else if (items.isEmpty)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(DsfSpacing.lg),
-              child: Text(
-                HomePreviewContent.emptyMessage,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: DsfColors.mutedText),
-              ),
+        else if (section == HomePreviewSection.news)
+          announcements.when(
+            loading: () => const SizedBox(
+              height: 128,
+              child: Center(child: CircularProgressIndicator()),
             ),
+            error: (error, stackTrace) =>
+                PublicContentError(error: error, onRetry: onAnnouncementRetry),
+            data: (items) => items.isEmpty
+                ? const PublicContentEmpty(
+                    title: 'Announcements',
+                    message: 'No announcements are available.',
+                  )
+                : Column(
+                    children: [
+                      for (final item in items.take(3)) ...[
+                        AnnouncementPreviewCard(item: item),
+                        if (item != items.take(3).last)
+                          const SizedBox(height: DsfSpacing.sm),
+                      ],
+                    ],
+                  ),
           )
         else
-          Column(
-            children: [
-              for (final item in items) ...[
-                HomeContentCard(item: item),
-                if (item != items.last) const SizedBox(height: DsfSpacing.sm),
-              ],
-            ],
+          activities.when(
+            loading: () => const SizedBox(
+              height: 128,
+              child: Center(child: CircularProgressIndicator()),
+            ),
+            error: (error, stackTrace) =>
+                PublicContentError(error: error, onRetry: onActivityRetry),
+            data: (items) => items.isEmpty
+                ? const PublicContentEmpty(
+                    title: 'Activities',
+                    message: 'No activities are available.',
+                  )
+                : Column(
+                    children: [
+                      for (final item in items.take(3)) ...[
+                        ActivityPreviewCard(item: item),
+                        if (item != items.take(3).last)
+                          const SizedBox(height: DsfSpacing.sm),
+                      ],
+                    ],
+                  ),
           ),
       ],
     );

@@ -22,7 +22,7 @@ void main() {
 
     test('uses the approved section labels', () {
       expect(HomePreviewSection.news.label, 'သတင်းများ');
-      expect(HomePreviewSection.activities.label, 'ဆရာဖြစ်သင်တန်း');
+      expect(HomePreviewSection.activities.label, 'လုပ်ဆောင်ချက်များ');
       expect(HomePreviewSection.shop.label, 'ဈေးဝယ်ရန်');
     });
 

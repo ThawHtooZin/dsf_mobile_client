@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../../../ecommerce/presentation/providers/ecommerce_providers.dart';
+import '../../../public_content/presentation/providers/public_content_providers.dart';
 import '../models/home_preview_content.dart';
 import '../providers/home_preview_provider.dart';
 import '../widgets/home_bottom_navigation.dart';
@@ -20,6 +21,8 @@ class HomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final content = ref.watch(homePreviewContentProvider);
     final shopItems = ref.watch(shopItemsProvider);
+    final announcements = ref.watch(announcementPreviewProvider);
+    final activities = ref.watch(activityPreviewProvider);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -60,6 +63,12 @@ class HomePage extends ConsumerWidget {
                         ),
                         shopItems: shopItems,
                         onShopRetry: () => ref.invalidate(shopItemsProvider),
+                        announcements: announcements,
+                        activities: activities,
+                        onAnnouncementRetry: () =>
+                            ref.invalidate(announcementPreviewProvider),
+                        onActivityRetry: () =>
+                            ref.invalidate(activityPreviewProvider),
                       ),
                     ],
                   ],

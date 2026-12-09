@@ -1,0 +1,126 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/theme/dsf_theme.dart';
+import '../../domain/entities/public_content_models.dart';
+import '../../public_content_dependencies.dart';
+import '../widgets/activity_card.dart';
+import '../widgets/public_content_state_widgets.dart';
+
+class ActivityListPage extends ConsumerStatefulWidget {
+  const ActivityListPage({super.key});
+
+  @override
+  ConsumerState<ActivityListPage> createState() => _ActivityListPageState();
+}
+
+class _ActivityListPageState extends ConsumerState<ActivityListPage> {
+  final _items = <Activity>[];
+  int _page = 1;
+  int _lastPage = 1;
+  bool _loading = true;
+  bool _loadingMore = false;
+  Object? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(_load);
+  }
+
+  Future<void> _load({bool refresh = false}) async {
+    if (refresh) {
+      setState(() {
+        _error = null;
+      });
+    }
+    try {
+      final page = await ref
+          .read(publicContentRepositoryProvider)
+          .getActivities(page: 1, perPage: 15);
+      if (!mounted) return;
+      setState(() {
+        _items
+          ..clear()
+          ..addAll(page.items);
+        _page = page.currentPage;
+        _lastPage = page.lastPage;
+        _loading = false;
+        _error = null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = error;
+      });
+    }
+  }
+
+  Future<void> _loadMore() async {
+    if (_loadingMore || _page >= _lastPage) return;
+    setState(() => _loadingMore = true);
+    try {
+      final page = await ref
+          .read(publicContentRepositoryProvider)
+          .getActivities(page: _page + 1, perPage: 15);
+      if (!mounted) return;
+      setState(() {
+        _items.addAll(page.items);
+        _page = page.currentPage;
+        _lastPage = page.lastPage;
+        _loadingMore = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loadingMore = false;
+        _error = error;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PublicContentScaffold(
+      title: 'လုပ်ဆောင်ချက်များ',
+      body: SafeArea(
+        top: false,
+        child: RefreshIndicator(
+          onRefresh: () => _load(refresh: true),
+          child: _loading
+              ? const PublicContentLoading()
+              : _error != null && _items.isEmpty
+              ? PublicContentError(error: _error!, onRetry: _load)
+              : _items.isEmpty
+              ? const PublicContentEmpty(
+                  title: 'No activities',
+                  message: 'Active activities will appear here.',
+                )
+              : ListView.builder(
+                  key: const ValueKey('activity-list'),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(DsfSpacing.sm),
+                  itemCount: _items.length + (_loadingMore ? 1 : 0),
+                  itemBuilder: (context, index) {
+                    if (index == _items.length) {
+                      return const Padding(
+                        padding: EdgeInsets.all(DsfSpacing.lg),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+                    if (index == _items.length - 2) {
+                      Future.microtask(_loadMore);
+                    }
+                    final item = _items[index];
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: DsfSpacing.sm),
+                      child: ActivityCard(item: item),
+                    );
+                  },
+                ),
+        ),
+      ),
+    );
+  }
+}
