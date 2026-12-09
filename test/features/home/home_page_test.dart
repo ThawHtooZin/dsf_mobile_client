@@ -9,6 +9,8 @@ import 'package:dsf_mobile_client/features/home/presentation/models/home_preview
 import 'package:dsf_mobile_client/features/home/presentation/pages/home_page.dart';
 import 'package:dsf_mobile_client/features/home/presentation/providers/home_preview_provider.dart';
 import 'package:dsf_mobile_client/features/home/presentation/widgets/home_hero_banner.dart';
+import 'package:dsf_mobile_client/features/public_content/domain/entities/public_content_models.dart';
+import 'package:dsf_mobile_client/features/public_content/presentation/providers/public_content_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,10 +40,15 @@ void main() {
         find.byKey(ValueKey('home-section-${section.name}')),
         findsOneWidget,
       );
-      for (final item in HomePreviewContent.preview.itemsFor(section)) {
-        expect(find.byKey(ValueKey('home-card-${item.id}')), findsOneWidget);
-      }
     }
+    expect(
+      find.byKey(const ValueKey('home-section-announcements-see-all')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('home-section-activities-see-all')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('More navigation opens the approved More route', (tester) async {
@@ -124,10 +131,8 @@ void main() {
     const emptyContent = HomePreviewContent(items: [], shortcuts: []);
     await _pumpAppAtHome(tester, content: emptyContent);
 
-    expect(
-      find.text(HomePreviewContent.emptyMessage),
-      findsNWidgets(HomePreviewSection.values.length - 1),
-    );
+    expect(find.text('No announcements are available.'), findsOneWidget);
+    expect(find.text('No activities are available.'), findsOneWidget);
     expect(find.text('Available items will appear here.'), findsOneWidget);
     for (final section in HomePreviewSection.values) {
       expect(
@@ -149,6 +154,12 @@ void main() {
       ProviderScope(
         overrides: [
           shopItemsProvider.overrideWith((ref) async => const <ShopItem>[]),
+          announcementPreviewProvider.overrideWith(
+            (ref) async => const <Announcement>[],
+          ),
+          activityPreviewProvider.overrideWith(
+            (ref) async => const <Activity>[],
+          ),
         ],
         child: MaterialApp(
           home: MediaQuery(
@@ -182,6 +193,12 @@ void main() {
         ProviderScope(
           overrides: [
             shopItemsProvider.overrideWith((ref) async => const <ShopItem>[]),
+            announcementPreviewProvider.overrideWith(
+              (ref) async => const <Announcement>[],
+            ),
+            activityPreviewProvider.overrideWith(
+              (ref) async => const <Activity>[],
+            ),
           ],
           child: MaterialApp(
             home: MediaQuery(
@@ -221,17 +238,6 @@ void main() {
         reason: 'Hero-to-shortcut spacing is too large at $viewport',
       );
 
-      for (final item in HomePreviewContent.preview.items) {
-        final imageSize = tester.getSize(
-          find.byKey(ValueKey('home-image-${item.id}')),
-        );
-        expect(
-          imageSize.width / imageSize.height,
-          closeTo(item.section == HomePreviewSection.shop ? 1.25 : 1.5, 0.02),
-          reason: 'Image aspect ratio changed for ${item.id} at $viewport',
-        );
-      }
-
       final moreButton = find.byKey(const ValueKey('home-more-button'));
       expect(tester.getSize(moreButton).height, greaterThanOrEqualTo(48));
       final bottomNavigation = find.byKey(
@@ -261,6 +267,10 @@ Future<void> _pumpAppAtHome(
         shopItemsProvider.overrideWith(
           (ref) async => shopItems ?? const <ShopItem>[],
         ),
+        announcementPreviewProvider.overrideWith(
+          (ref) async => const <Announcement>[],
+        ),
+        activityPreviewProvider.overrideWith((ref) async => const <Activity>[]),
         if (shopItems != null)
           shopItemProvider.overrideWith(
             (ref, itemId) async =>

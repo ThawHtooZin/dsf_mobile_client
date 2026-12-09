@@ -15,6 +15,14 @@ import '../features/ecommerce/presentation/pages/shop_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/landing/presentation/pages/landing_page.dart';
 import '../features/more/presentation/pages/more_page.dart';
+import '../features/public_content/presentation/pages/announcement_detail_page.dart';
+import '../features/public_content/presentation/pages/announcement_list_page.dart';
+import '../features/public_content/presentation/pages/activity_detail_page.dart';
+import '../features/public_content/presentation/pages/activity_list_page.dart';
+import '../features/public_content/presentation/pages/tot_info_page.dart';
+import '../features/public_content/presentation/pages/training_collection_page.dart';
+import '../features/public_content/presentation/pages/training_course_page.dart';
+import '../features/public_content/presentation/pages/training_lesson_page.dart';
 
 final pendingEcommerceLocationProvider =
     NotifierProvider<PendingEcommerceLocationController, String?>(
@@ -126,6 +134,89 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
             return SlideTransition(position: position, child: child);
           },
+        ),
+      ),
+      GoRoute(
+        path: '/announcements',
+        name: 'announcements',
+        builder: (context, state) => const AnnouncementListPage(),
+      ),
+      GoRoute(
+        path: '/announcements/:announcementId',
+        name: 'announcement-detail',
+        builder: (context, state) => AnnouncementDetailPage(
+          announcementId: int.parse(state.pathParameters['announcementId']!),
+        ),
+      ),
+      GoRoute(
+        path: '/activities',
+        name: 'activities',
+        builder: (context, state) => const ActivityListPage(),
+      ),
+      GoRoute(
+        path: '/activities/:activityId',
+        name: 'activity-detail',
+        builder: (context, state) => ActivityDetailPage(
+          activityId: int.parse(state.pathParameters['activityId']!),
+        ),
+      ),
+      GoRoute(
+        path: '/training/tot',
+        name: 'training-tot',
+        builder: (context, state) => const TotInfoPage(),
+      ),
+      GoRoute(
+        path: '/training/student-videos',
+        name: 'training-student-videos',
+        builder: (context, state) => TrainingCollectionPage(
+          collectionId: 'student',
+          selectedSection: state.uri.queryParameters['section'] ?? 'primary',
+        ),
+      ),
+      GoRoute(
+        path: '/training/student-videos/:courseId',
+        name: 'training-student-course',
+        builder: (context, state) => TrainingCoursePage(
+          collectionId: 'student',
+          courseId: int.tryParse(state.pathParameters['courseId'] ?? '') ?? -1,
+          section: state.uri.queryParameters['section'] ?? 'primary',
+        ),
+      ),
+      GoRoute(
+        path: '/training/student-videos/:courseId/lessons/:lessonId',
+        name: 'training-student-lesson',
+        builder: (context, state) => TrainingLessonPage(
+          collectionId: 'student',
+          courseId: int.tryParse(state.pathParameters['courseId'] ?? '') ?? -1,
+          lessonId: int.tryParse(state.pathParameters['lessonId'] ?? '') ?? -1,
+          section: state.uri.queryParameters['section'] ?? 'primary',
+        ),
+      ),
+      GoRoute(
+        path: '/training/teacher-videos',
+        name: 'training-teacher-videos',
+        builder: (context, state) => TrainingCollectionPage(
+          collectionId: 'teacher',
+          selectedSection: state.uri.queryParameters['section'] ?? 'primary',
+        ),
+      ),
+      GoRoute(
+        path: '/training/teacher-videos/:courseId',
+        name: 'training-teacher-course',
+        builder: (context, state) => TrainingCoursePage(
+          collectionId: 'teacher',
+          courseId: int.tryParse(state.pathParameters['courseId'] ?? '') ?? -1,
+          section: state.uri.queryParameters['section'] ?? 'primary',
+        ),
+      ),
+      GoRoute(
+        path: '/training/teacher-videos/:courseId/lessons/:lessonId',
+        name: 'training-teacher-lesson',
+        builder: (context, state) => TrainingLessonPage(
+          collectionId: 'teacher',
+          courseId: int.tryParse(state.pathParameters['courseId'] ?? '') ?? -1,
+          lessonId: int.tryParse(state.pathParameters['lessonId'] ?? '') ?? -1,
+          section: state.uri.queryParameters['section'] ?? 'primary',
         ),
       ),
       GoRoute(

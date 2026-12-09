@@ -28,6 +28,30 @@ class MoreMenuContent {
         ],
       ),
       MoreMenuGroup(
+        id: 'training',
+        heading: 'TRAINING',
+        items: [
+          MoreMenuItem(
+            id: 'tot',
+            label: 'ToT',
+            icon: Icons.school_outlined,
+            routePath: '/training/tot',
+          ),
+          MoreMenuItem(
+            id: 'student-videos',
+            label: 'Student Teaching Videos',
+            icon: Icons.video_library_outlined,
+            routePath: '/training/student-videos',
+          ),
+          MoreMenuItem(
+            id: 'teacher-videos',
+            label: 'Teacher Training Videos',
+            icon: Icons.play_lesson_outlined,
+            routePath: '/training/teacher-videos',
+          ),
+        ],
+      ),
+      MoreMenuGroup(
         id: 'shop',
         heading: 'SHOP',
         items: [
@@ -70,6 +94,24 @@ class MoreMenuContent {
             label: 'အသိပေးချက်',
             icon: Icons.inventory_2_outlined,
             badgeCount: 5,
+          ),
+        ],
+      ),
+      MoreMenuGroup(
+        id: 'info',
+        heading: 'INFO',
+        items: [
+          MoreMenuItem(
+            id: 'announcements',
+            label: 'ကြေညာချက်များ',
+            icon: Icons.campaign_outlined,
+            routePath: '/announcements',
+          ),
+          MoreMenuItem(
+            id: 'activities',
+            label: 'လုပ်ဆောင်ချက်များ',
+            icon: Icons.event_note_outlined,
+            routePath: '/activities',
           ),
         ],
       ),

@@ -10,14 +10,118 @@ import 'package:dsf_mobile_client/features/ecommerce/presentation/providers/ecom
 import 'package:dsf_mobile_client/features/ecommerce/presentation/pages/item_detail_page.dart';
 import 'package:dsf_mobile_client/features/more/presentation/models/more_menu_content.dart';
 import 'package:dsf_mobile_client/features/more/presentation/pages/more_page.dart';
+import 'package:dsf_mobile_client/features/more/presentation/widgets/more_menu_group.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../support/responsive_test_helpers.dart';
 import '../ecommerce/ecommerce_test_support.dart';
 
 void main() {
+  testWidgets('Training menu items open their destination routes', (
+    tester,
+  ) async {
+    final trainingGroup = MoreMenuContent.preview.groups.firstWhere(
+      (group) => group.id == 'training',
+    );
+    String? selectedRoute;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => Column(
+              children: [
+                MoreMenuGroupWidget(
+                  group: trainingGroup,
+                  onItemSelected: (item) {
+                    setState(() => selectedRoute = item.routePath);
+                  },
+                ),
+                Text(selectedRoute ?? 'No destination selected'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    for (final destination in [
+      ('tot', 'ToT'),
+      ('student-videos', 'Student Teaching Videos'),
+      ('teacher-videos', 'Teacher Training Videos'),
+    ]) {
+      final item = find.text(destination.$2);
+      final row = tester.widget<InkWell>(
+        find.descendant(
+          of: find.byKey(ValueKey('more-item-training-${destination.$1}')),
+          matching: find.byType(InkWell),
+        ),
+      );
+      expect(row.onTap, isNotNull);
+      await tester.tap(item);
+      await tester.pump();
+      expect(
+        selectedRoute,
+        destination.$1 == 'tot'
+            ? '/training/tot'
+            : '/training/${destination.$1}',
+      );
+      expect(find.text(destination.$2), findsOneWidget);
+    }
+  });
+
+  testWidgets('More Info shortcuts open their public list routes', (
+    tester,
+  ) async {
+    final router = GoRouter(
+      initialLocation: '/more',
+      routes: [
+        GoRoute(path: '/more', builder: (_, _) => const MorePage()),
+        GoRoute(
+          path: '/announcements',
+          builder: (_, _) =>
+              const Scaffold(body: Text('Announcement list destination')),
+        ),
+        GoRoute(
+          path: '/activities',
+          builder: (_, _) =>
+              const Scaffold(body: Text('Activity list destination')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(_GuestRepository()),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final announcements = find.byKey(
+      const ValueKey('more-item-info-announcements'),
+    );
+    await tester.ensureVisible(announcements);
+    await tester.tap(announcements);
+    await tester.pumpAndSettle();
+    expect(find.text('Announcement list destination'), findsOneWidget);
+
+    router.go('/more');
+    await tester.pumpAndSettle();
+    final activities = find.byKey(const ValueKey('more-item-info-activities'));
+    await tester.ensureVisible(activities);
+    await tester.tap(activities);
+    await tester.pumpAndSettle();
+    expect(find.text('Activity list destination'), findsOneWidget);
+  });
+
   testWidgets('renders profile, ecommerce entries, and the badge', (
     tester,
   ) async {
@@ -30,6 +134,7 @@ void main() {
     expect(find.text('LEARN'), findsOneWidget);
     expect(find.text('SHOP'), findsOneWidget);
     expect(find.text('ACCOUNT'), findsOneWidget);
+    expect(find.text('INFO'), findsOneWidget);
     expect(find.text('ABOUT DSF'), findsOneWidget);
     expect(find.text('5'), findsOneWidget);
 

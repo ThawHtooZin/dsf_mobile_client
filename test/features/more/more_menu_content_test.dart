@@ -7,19 +7,57 @@ void main() {
 
     expect(
       groups.map((group) => group.id),
-      orderedEquals(['learn', 'shop', 'account', 'aboutDsf']),
+      orderedEquals([
+        'learn',
+        'training',
+        'shop',
+        'account',
+        'info',
+        'aboutDsf',
+      ]),
     );
     expect(
       groups.map((group) => group.heading),
-      orderedEquals(['LEARN', 'SHOP', 'ACCOUNT', 'ABOUT DSF']),
+      orderedEquals([
+        'LEARN',
+        'TRAINING',
+        'SHOP',
+        'ACCOUNT',
+        'INFO',
+        'ABOUT DSF',
+      ]),
     );
     expect(
       groups.map((group) => group.items.length),
-      orderedEquals([3, 3, 3, 4]),
+      orderedEquals([3, 3, 3, 3, 2, 4]),
     );
     expect(
       groups[1].items.map((item) => item.id),
+      orderedEquals(['tot', 'student-videos', 'teacher-videos']),
+    );
+    expect(
+      groups[1].items.map((item) => item.routePath),
+      orderedEquals([
+        '/training/tot',
+        '/training/student-videos',
+        '/training/teacher-videos',
+      ]),
+    );
+    expect(
+      groups[2].items.map((item) => item.id),
       orderedEquals(['shop', 'cart', 'orders']),
+    );
+    expect(
+      groups[4].items.map((item) => item.id),
+      orderedEquals(['announcements', 'activities']),
+    );
+    expect(
+      groups[4].items.map((item) => item.label),
+      orderedEquals(['ကြေညာချက်များ', 'လုပ်ဆောင်ချက်များ']),
+    );
+    expect(
+      groups[4].items.map((item) => item.routePath),
+      orderedEquals(['/announcements', '/activities']),
     );
     expect(
       groups
