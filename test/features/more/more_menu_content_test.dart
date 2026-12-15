@@ -91,6 +91,15 @@ void main() {
           .any((item) => item.id == 'orders'),
       isTrue,
     );
+    final accountItems = authenticated.groups
+        .firstWhere((group) => group.id == 'account')
+        .items;
+    expect(accountItems.any((item) => item.id == 'sign-in'), isFalse);
+    expect(
+      accountItems.firstWhere((item) => item.id == 'profile').routePath,
+      '/profile',
+    );
+    expect(guestItems.any((item) => item.id == 'profile'), isFalse);
   });
 
   test('one preview item carries the approved badge count', () {

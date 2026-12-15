@@ -7,6 +7,10 @@ class ShopItem {
     required this.price,
     required this.imageUrl,
     required this.maxStock,
+    this.categoryId,
+    this.categoryNameMm,
+    this.optionGroups = const {},
+    this.variants = const [],
   });
 
   final int id;
@@ -16,6 +20,10 @@ class ShopItem {
   final int price;
   final String imageUrl;
   final int maxStock;
+  final int? categoryId;
+  final String? categoryNameMm;
+  final Map<String, Map<String, String?>> optionGroups;
+  final List<ShopVariant> variants;
 
   factory ShopItem.fromJson(Map<String, dynamic> json) {
     return ShopItem(
@@ -26,8 +34,72 @@ class ShopItem {
       price: _intValue(json, 'price'),
       imageUrl: _stringValue(json, 'image_url'),
       maxStock: _nonNegativeInt(json, 'max_stock'),
+      categoryId: _optionalInt(json['category_id']),
+      categoryNameMm: json['category_name_mm'] as String?,
+      optionGroups: _optionGroups(json['options']),
+      variants: _records(json['variants']).map(ShopVariant.fromJson).toList(),
     );
   }
+}
+
+class ShopVariant {
+  const ShopVariant({
+    required this.id,
+    required this.optionValues,
+    required this.price,
+    required this.stock,
+    required this.isActive,
+    required this.isDefault,
+    required this.images,
+    this.buttonImages = const {},
+  });
+
+  final int id;
+  final Map<String, String> optionValues;
+  final int price;
+  final int stock;
+  final bool isActive;
+  final bool isDefault;
+  final List<String> images;
+  final Map<String, String> buttonImages;
+
+  bool get purchasable => isActive && stock > 0;
+
+  factory ShopVariant.fromJson(Map<String, dynamic> json) {
+    return ShopVariant(
+      id: _intValue(json, 'id'),
+      optionValues: _stringMap(json['option_values']),
+      price: _nonNegativeInt(json, 'price'),
+      stock: _nonNegativeInt(json, 'stock_quantity'),
+      isActive: json['is_active'] == true,
+      isDefault: json['is_default'] == true,
+      images: _records(
+        json['images'],
+      ).map((image) => _stringValue(image, 'image_url')).toList(),
+      buttonImages: _stringMap(json['button_images']),
+    );
+  }
+}
+
+class ShopCategory {
+  const ShopCategory({
+    required this.id,
+    required this.name,
+    this.nameMm,
+    this.imageUrl,
+  });
+
+  final int id;
+  final String name;
+  final String? nameMm;
+  final String? imageUrl;
+
+  factory ShopCategory.fromJson(Map<String, dynamic> json) => ShopCategory(
+    id: _intValue(json, 'id'),
+    name: _stringValue(json, 'name'),
+    nameMm: json['name_mm'] as String?,
+    imageUrl: json['image_url'] as String?,
+  );
 }
 
 class CartLine {
@@ -41,6 +113,10 @@ class CartLine {
     required this.unitPrice,
     required this.quantity,
     required this.subtotal,
+    this.cartItemId,
+    this.variantId,
+    this.optionValues = const {},
+    this.categoryNameMm,
   });
 
   final int itemId;
@@ -52,6 +128,11 @@ class CartLine {
   final int unitPrice;
   final int quantity;
   final int subtotal;
+  final int? cartItemId;
+  final int? variantId;
+  final Map<String, String> optionValues;
+  final String? categoryNameMm;
+  int get lineId => cartItemId ?? itemId;
 
   factory CartLine.fromJson(Map<String, dynamic> json) {
     return CartLine(
@@ -64,6 +145,10 @@ class CartLine {
       unitPrice: _intValue(json, 'unit_price'),
       quantity: _intValue(json, 'quantity'),
       subtotal: _intValue(json, 'subtotal'),
+      cartItemId: _optionalInt(json['cart_item_id']),
+      variantId: _optionalInt(json['variant_id']),
+      optionValues: _stringMap(json['option_values']),
+      categoryNameMm: json['category_name_mm'] as String?,
     );
   }
 }
@@ -125,12 +210,16 @@ class OrderLine {
     required this.unitPrice,
     required this.quantity,
     required this.subtotal,
+    this.optionValues = const {},
+    this.variantId,
   });
 
   final String name;
   final int unitPrice;
   final int quantity;
   final int subtotal;
+  final Map<String, String> optionValues;
+  final int? variantId;
 
   factory OrderLine.fromJson(Map<String, dynamic> json) {
     return OrderLine(
@@ -138,9 +227,48 @@ class OrderLine {
       unitPrice: _intValue(json, 'unit_price'),
       quantity: _intValue(json, 'quantity'),
       subtotal: _intValue(json, 'subtotal'),
+      optionValues: _stringMap(json['option_values']),
+      variantId: _optionalInt(json['variant_id']),
     );
   }
 }
+
+int? _optionalInt(Object? value) =>
+    value is num && value.isFinite && value == value.roundToDouble()
+    ? value.toInt()
+    : null;
+
+List<Map<String, dynamic>> _records(Object? value) {
+  if (value == null) return const [];
+  if (value is! List) throw const FormatException('Invalid record list.');
+  return value.map(_mapValue).toList();
+}
+
+Map<String, String> _stringMap(Object? value) {
+  if (value == null || value is List && value.isEmpty) return const {};
+  final map = _mapValue(value);
+  return {
+    for (final entry in map.entries)
+      if (entry.value is String) entry.key: entry.value as String,
+  };
+}
+
+Map<String, Map<String, String?>> _optionGroups(Object? value) {
+  if (value == null || value is List && value.isEmpty) return const {};
+  final groups = _mapValue(value);
+  return {
+    for (final group in groups.entries)
+      group.key: {
+        for (final option in _mapValue(group.value).entries)
+          option.key: option.value is Map
+              ? _mapValue(option.value)['thumbnail_url'] as String?
+              : null,
+      },
+  };
+}
+
+String formatOptions(Map<String, String> options) =>
+    options.entries.map((entry) => '${entry.key}: ${entry.value}').join(' · ');
 
 class OrderPayment {
   const OrderPayment({

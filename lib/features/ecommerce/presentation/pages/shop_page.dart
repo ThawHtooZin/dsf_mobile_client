@@ -16,7 +16,8 @@ class ShopPage extends ConsumerStatefulWidget {
 class _ShopPageState extends ConsumerState<ShopPage> {
   final _searchController = TextEditingController();
   final _quantities = <int, int>{};
-  String _category = 'All';
+  int? _categoryId;
+  String? _legacyCategory;
   int? _addingItemId;
   String _search = '';
 
@@ -29,6 +30,7 @@ class _ShopPageState extends ConsumerState<ShopPage> {
   @override
   Widget build(BuildContext context) {
     final itemsState = ref.watch(shopItemsProvider);
+    final categoriesState = ref.watch(shopCategoriesProvider);
     final cartState = ref.watch(cartStateProvider);
     final cart = cartState.asData?.value;
 
@@ -52,15 +54,26 @@ class _ShopPageState extends ConsumerState<ShopPage> {
           error: error,
           onRetry: () => ref.invalidate(shopItemsProvider),
         ),
-        data: (items) => _buildShop(context, items, cart),
+        data: (items) => _buildShop(
+          context,
+          items,
+          categoriesState.asData?.value ?? const [],
+          cart,
+        ),
       ),
     );
   }
 
-  Widget _buildShop(BuildContext context, List<ShopItem> items, Cart? cart) {
-    final categories = ['All', ...items.map((item) => item.category).toSet()];
+  Widget _buildShop(
+    BuildContext context,
+    List<ShopItem> items,
+    List<ShopCategory> categories,
+    Cart? cart,
+  ) {
     final filtered = items.where((item) {
-      final matchesCategory = _category == 'All' || item.category == _category;
+      final matchesCategory =
+          (_categoryId == null || item.categoryId == _categoryId) &&
+          (_legacyCategory == null || item.category == _legacyCategory);
       final term = _search.trim().toLowerCase();
       final matchesSearch =
           term.isEmpty ||
@@ -96,21 +109,38 @@ class _ShopPageState extends ConsumerState<ShopPage> {
             ),
           ),
         ),
-        SizedBox(
-          height: 44,
-          child: ListView.separated(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            scrollDirection: Axis.horizontal,
-            itemCount: categories.length,
-            separatorBuilder: (context, index) => const SizedBox(width: 6),
-            itemBuilder: (context, index) {
-              final category = categories[index];
-              return ChoiceChip(
-                label: Text(category),
-                selected: category == _category,
-                onSelected: (_) => setState(() => _category = category),
-              );
-            },
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Row(
+            children: [
+              _CategoryLabel(
+                label: 'All',
+                selected: _categoryId == null && _legacyCategory == null,
+                onTap: () => setState(() {
+                  _categoryId = null;
+                  _legacyCategory = null;
+                }),
+              ),
+              if (categories.isNotEmpty)
+                for (final category in categories)
+                  _CategoryLabel(
+                    label: category.name,
+                    selected: _categoryId == category.id,
+                    onTap: () => setState(() {
+                      _categoryId = category.id;
+                      _legacyCategory = null;
+                    }),
+                  )
+              else
+                for (final category
+                    in items.map((item) => item.category).toSet())
+                  _CategoryLabel(
+                    label: category,
+                    selected: _legacyCategory == category,
+                    onTap: () => setState(() => _legacyCategory = category),
+                  ),
+            ],
           ),
         ),
         Padding(
@@ -134,7 +164,8 @@ class _ShopPageState extends ConsumerState<ShopPage> {
                             _searchController.clear();
                             setState(() {
                               _search = '';
-                              _category = 'All';
+                              _categoryId = null;
+                              _legacyCategory = null;
                             });
                           },
                           child: const Text('Clear filters'),
@@ -168,7 +199,9 @@ class _ShopPageState extends ConsumerState<ShopPage> {
                           onQuantityChanged: (quantity) {
                             setState(() => _quantities[item.id] = quantity);
                           },
-                          onAdd: () => _addToCart(item),
+                          onAdd: item.optionGroups.isNotEmpty
+                              ? () => context.push('/shop/items/${item.id}')
+                              : () => _addToCart(item),
                         );
                       },
                     );
@@ -194,7 +227,14 @@ class _ShopPageState extends ConsumerState<ShopPage> {
       }
       await ref
           .read(cartStateProvider.notifier)
-          .addItem(item.id, _quantities[item.id] ?? 1);
+          .addItem(
+            item.id,
+            _quantities[item.id] ?? 1,
+            variantId: item.variants
+                .where((v) => v.isDefault && v.purchasable)
+                .firstOrNull
+                ?.id,
+          );
       if (!mounted) {
         return;
       }
@@ -282,14 +322,15 @@ class _ShopItemCard extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(
-            height: 34,
-            child: QuantityControl(
-              quantity: quantity,
-              maximum: item.maxStock,
-              onChanged: onQuantityChanged,
+          if (item.optionGroups.isEmpty)
+            SizedBox(
+              height: 34,
+              child: QuantityControl(
+                quantity: quantity,
+                maximum: item.maxStock,
+                onChanged: onQuantityChanged,
+              ),
             ),
-          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(6, 0, 6, 6),
             child: FilledButton(
@@ -365,6 +406,36 @@ class _CartSummaryBar extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+class _CategoryLabel extends StatelessWidget {
+  const _CategoryLabel({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    return TextButton(
+      onPressed: onTap,
+      style: TextButton.styleFrom(
+        foregroundColor: selected
+            ? color
+            : Theme.of(context).colorScheme.onSurface,
+        textStyle: TextStyle(
+          fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+          decoration: selected ? TextDecoration.underline : TextDecoration.none,
+        ),
+      ),
+      child: Text(label),
     );
   }
 }

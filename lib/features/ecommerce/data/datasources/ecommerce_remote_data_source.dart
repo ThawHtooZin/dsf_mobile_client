@@ -42,32 +42,55 @@ class EcommerceRemoteDataSource {
     return _shopItem(_map(_map(response.data)['data']));
   });
 
+  Future<List<ShopCategory>> getCategories() => _run(() async {
+    final response = await _dio.get<Object?>('/api/categories');
+    final data = _map(response.data)['data'];
+    if (data is! List) throw const FormatException('Invalid categories.');
+    return data.map((entry) {
+      final category = _map(entry);
+      return ShopCategory.fromJson({
+        ...category,
+        'image_url': _resolveImageUrl(category['image_url']),
+      });
+    }).toList();
+  });
+
   Future<Cart> getCart() => _run(() async {
     final response = await _dio.get<Object?>('/api/cart');
     return _cart(_map(_map(response.data)['data']));
   });
 
-  Future<Cart> addCartItem(int itemId, int quantity) => _run(() async {
-    final response = await _dio.post<Object?>(
-      '/api/cart/items',
-      data: {'item_id': itemId, 'quantity': quantity},
-      options: await _stateChangingOptions(),
-    );
-    return _cart(_map(_map(response.data)['data']));
-  });
+  Future<Cart> addCartItem(int itemId, int quantity, {int? variantId}) =>
+      _run(() async {
+        final response = await _dio.post<Object?>(
+          '/api/cart/items',
+          data: {
+            'item_id': itemId,
+            'quantity': quantity,
+            if (variantId != null) 'variant_id': variantId,
+          },
+          options: await _stateChangingOptions(),
+        );
+        return _cart(_map(_map(response.data)['data']));
+      });
 
-  Future<Cart> updateCartItem(int itemId, int quantity) => _run(() async {
-    final response = await _dio.patch<Object?>(
-      '/api/cart/items/$itemId',
-      data: {'quantity': quantity},
-      options: await _stateChangingOptions(),
-    );
-    return _cart(_map(_map(response.data)['data']));
-  });
+  Future<Cart> updateCartItem(int lineId, int quantity, {int? variantId}) =>
+      _run(() async {
+        final response = await _dio.patch<Object?>(
+          '/api/cart/items/$lineId',
+          data: {
+            'quantity': quantity,
+            if (variantId != null) 'variant_id': variantId,
+          },
+          options: await _stateChangingOptions(),
+        );
+        return _cart(_map(_map(response.data)['data']));
+      });
 
-  Future<Cart> removeCartItem(int itemId) => _run(() async {
+  Future<Cart> removeCartItem(int lineId, {int? variantId}) => _run(() async {
     final response = await _dio.delete<Object?>(
-      '/api/cart/items/$itemId',
+      '/api/cart/items/$lineId',
+      queryParameters: {if (variantId != null) 'variant_id': variantId},
       options: await _stateChangingOptions(),
     );
     return _cart(_map(_map(response.data)['data']));
@@ -276,9 +299,46 @@ class EcommerceRemoteDataSource {
   }
 
   ShopItem _shopItem(Map<String, dynamic> json) {
+    final variants = json['variants'];
+    final options = json['options'];
     return ShopItem.fromJson({
       ...json,
       'image_url': _resolveImageUrl(json['image_url']),
+      if (variants is List)
+        'variants': variants.map((entry) {
+          final variant = _map(entry);
+          final images = variant['images'];
+          final buttons = variant['button_images'];
+          return {
+            ...variant,
+            if (images is List)
+              'images': images.map((entry) {
+                final image = _map(entry);
+                return {
+                  ...image,
+                  'image_url': _resolveImageUrl(image['image_url']),
+                };
+              }).toList(),
+            if (buttons is Map)
+              'button_images': buttons.map(
+                (key, value) => MapEntry(key, _resolveImageUrl(value)),
+              ),
+          };
+        }).toList(),
+      if (options is Map)
+        'options': options.map((group, values) {
+          if (values is! Map) return MapEntry(group, values);
+          return MapEntry(
+            group,
+            values.map((name, value) {
+              if (value is! Map) return MapEntry(name, value);
+              return MapEntry(name, {
+                ...value,
+                'thumbnail_url': _resolveImageUrl(value['thumbnail_url']),
+              });
+            }),
+          );
+        }),
     });
   }
 

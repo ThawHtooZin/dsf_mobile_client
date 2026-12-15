@@ -52,7 +52,7 @@ class MoreProfileCard extends StatelessWidget {
               Expanded(child: _profileContent(context)),
             ],
           ),
-          if (!isLoading) ...[
+          if (!isLoading && errorMessage == null) ...[
             const SizedBox(height: DsfSpacing.md),
             if (isLoggedIn)
               SizedBox(

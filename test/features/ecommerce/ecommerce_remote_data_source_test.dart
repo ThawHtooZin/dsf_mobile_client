@@ -9,6 +9,55 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test(
+    'variant cart mutations use the cart line and variant identifiers',
+    () async {
+      final cookieJar = CookieJar();
+      final requests = <RequestOptions>[];
+      final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) async {
+            requests.add(options);
+            if (options.path == '/sanctum/csrf-cookie') {
+              await cookieJar.saveFromResponse(options.uri, [
+                Cookie.fromSetCookieValue('XSRF-TOKEN=token; Path=/'),
+              ]);
+              handler.resolve(
+                Response<void>(requestOptions: options, statusCode: 204),
+              );
+              return;
+            }
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                data: {
+                  'data': {'id': 4, 'items': [], 'subtotal': 0},
+                },
+              ),
+            );
+          },
+        ),
+      );
+      final source = EcommerceRemoteDataSource(dio, cookieJar);
+      await source.addCartItem(8, 2, variantId: 22);
+      await source.updateCartItem(11, 3, variantId: 22);
+      await source.removeCartItem(11, variantId: 22);
+      final mutations = requests
+          .where((request) => request.path != '/sanctum/csrf-cookie')
+          .toList();
+      expect(mutations[0].data, {
+        'item_id': 8,
+        'variant_id': 22,
+        'quantity': 2,
+      });
+      expect(mutations[1].path, '/api/cart/items/11');
+      expect(mutations[1].data, {'quantity': 3, 'variant_id': 22});
+      expect(mutations[2].path, '/api/cart/items/11');
+      expect(mutations[2].queryParameters['variant_id'], 22);
+    },
+  );
+
+  test(
     'catalog loading follows Laravel pagination and preserves max_stock',
     () async {
       final requests = <RequestOptions>[];

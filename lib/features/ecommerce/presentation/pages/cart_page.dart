@@ -67,17 +67,21 @@ class _CartPageState extends ConsumerState<CartPage> {
                 final line = cart.items[index];
                 return _CartLineCard(
                   line: line,
-                  busy: _pendingItemIds.contains(line.itemId),
+                  busy: _pendingItemIds.contains(line.lineId),
                   onQuantityChanged: (quantity) =>
-                      _mutate(line.itemId, () async {
+                      _mutate(line.lineId, () async {
                         await ref
                             .read(cartStateProvider.notifier)
-                            .updateItem(line.itemId, quantity);
+                            .updateItem(
+                              line.lineId,
+                              quantity,
+                              variantId: line.variantId,
+                            );
                       }),
-                  onRemove: () => _mutate(line.itemId, () async {
+                  onRemove: () => _mutate(line.lineId, () async {
                     await ref
                         .read(cartStateProvider.notifier)
-                        .removeItem(line.itemId);
+                        .removeItem(line.lineId, variantId: line.variantId);
                   }),
                 );
               },
@@ -295,6 +299,8 @@ class _CartLineCard extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
+        if (line.optionValues.isNotEmpty)
+          Text(formatOptions(line.optionValues)),
         Text(
           formatMmk(line.unitPrice),
           style: const TextStyle(

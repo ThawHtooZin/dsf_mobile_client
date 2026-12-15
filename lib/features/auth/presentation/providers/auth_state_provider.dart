@@ -53,11 +53,12 @@ class AuthStateController extends AsyncNotifier<AuthUser?> {
   }
 
   Future<void> _run(Future<AuthUser?> Function() action) async {
+    final previousState = state;
     state = const AsyncLoading();
     try {
       state = AsyncData(await action());
-    } catch (error, stackTrace) {
-      state = AsyncError(error, stackTrace);
+    } catch (_) {
+      state = previousState;
       rethrow;
     }
   }

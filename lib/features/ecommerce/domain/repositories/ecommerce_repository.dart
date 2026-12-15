@@ -4,11 +4,12 @@ import '../entities/commerce_models.dart';
 
 abstract interface class EcommerceRepository {
   Future<List<ShopItem>> getShopItems();
+  Future<List<ShopCategory>> getCategories();
   Future<ShopItem> getShopItem(int itemId);
   Future<Cart> getCart();
-  Future<Cart> addCartItem(int itemId, int quantity);
-  Future<Cart> updateCartItem(int itemId, int quantity);
-  Future<Cart> removeCartItem(int itemId);
+  Future<Cart> addCartItem(int itemId, int quantity, {int? variantId});
+  Future<Cart> updateCartItem(int lineId, int quantity, {int? variantId});
+  Future<Cart> removeCartItem(int lineId, {int? variantId});
   Future<Cart> clearCart();
   Future<ShopOrder> checkout(Map<String, String> delivery);
   Future<List<PaymentMethod>> getPaymentMethods();

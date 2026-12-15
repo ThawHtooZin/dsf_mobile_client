@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../features/auth/presentation/providers/auth_state_provider.dart';
 import '../features/auth/presentation/pages/register_page.dart';
 import '../features/auth/presentation/pages/sign_in_page.dart';
+import '../features/auth/presentation/pages/profile_page.dart';
 import '../features/ecommerce/presentation/pages/cart_page.dart';
 import '../features/ecommerce/presentation/pages/checkout_page.dart';
 import '../features/ecommerce/presentation/pages/item_detail_page.dart';
@@ -230,6 +231,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const RegisterPage(),
       ),
       GoRoute(
+        path: '/profile',
+        name: 'profile',
+        builder: (context, state) => const ProfilePage(),
+      ),
+      GoRoute(
         path: '/shop',
         name: 'shop',
         builder: (context, state) => const ShopPage(),
@@ -278,6 +284,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
 bool _isProtectedEcommerceLocation(String location) {
   return location == '/cart' ||
+      location == '/profile' ||
       location == '/checkout' ||
       location == '/orders' ||
       location.startsWith('/orders/') ||

@@ -131,7 +131,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                         children: [
                           Expanded(
                             child: Text(
-                              '${line.name} × ${line.quantity}',
+                              '${line.name} × ${line.quantity}${line.optionValues.isEmpty ? '' : '\n${formatOptions(line.optionValues)}'}',
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),

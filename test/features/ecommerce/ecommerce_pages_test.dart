@@ -26,6 +26,71 @@ import 'ecommerce_test_support.dart';
 import '../../support/responsive_test_helpers.dart';
 
 void main() {
+  testWidgets('Item detail selects the variant price and sends its ID', (
+    tester,
+  ) async {
+    const item = ShopItem(
+      id: 8,
+      name: 'Textbook',
+      category: 'Books',
+      description: null,
+      price: 3500,
+      imageUrl: '',
+      maxStock: 4,
+      optionGroups: {
+        'Grade': {'G1': null, 'G2': null, 'G3': null},
+      },
+      variants: [
+        ShopVariant(
+          id: 21,
+          optionValues: {'Grade': 'G1'},
+          price: 3500,
+          stock: 4,
+          isActive: true,
+          isDefault: true,
+          images: [],
+        ),
+        ShopVariant(
+          id: 22,
+          optionValues: {'Grade': 'G2'},
+          price: 5000,
+          stock: 2,
+          isActive: true,
+          isDefault: false,
+          images: [],
+        ),
+        ShopVariant(
+          id: 23,
+          optionValues: {'Grade': 'G3'},
+          price: 6000,
+          stock: 0,
+          isActive: true,
+          isDefault: false,
+          images: [],
+        ),
+      ],
+    );
+    final repository = FakeEcommerceRepository(items: const [item]);
+    await _pumpPage(tester, const ItemDetailPage(itemId: 8), repository);
+    expect(find.text('3,500 MMK'), findsOneWidget);
+    await tester.tap(find.text('G2'));
+    await tester.pumpAndSettle();
+    expect(find.text('5,000 MMK'), findsOneWidget);
+    expect(find.text('2 available'), findsOneWidget);
+    final unavailable = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, 'G3'),
+    );
+    expect(unavailable.onPressed, isNull);
+    await tester.scrollUntilVisible(
+      find.text('Add to Cart'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Add to Cart'));
+    await tester.pumpAndSettle();
+    expect(repository.addedVariantId, 22);
+  });
+
   testWidgets('Cart badge animates changes unless motion is disabled', (
     tester,
   ) async {

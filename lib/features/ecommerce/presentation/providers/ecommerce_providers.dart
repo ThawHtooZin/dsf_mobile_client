@@ -8,6 +8,10 @@ final shopItemsProvider = FutureProvider<List<ShopItem>>((ref) {
   return ref.watch(ecommerceRepositoryProvider).getShopItems();
 });
 
+final shopCategoriesProvider = FutureProvider<List<ShopCategory>>((ref) {
+  return ref.watch(ecommerceRepositoryProvider).getCategories();
+});
+
 final shopItemProvider = FutureProvider.family<ShopItem, int>((ref, itemId) {
   return ref.watch(ecommerceRepositoryProvider).getShopItem(itemId);
 });
@@ -45,23 +49,27 @@ class CartStateController extends AsyncNotifier<Cart> {
     );
   }
 
-  Future<void> addItem(int itemId, int quantity) {
-    return _mutate(
-      () => ref.read(ecommerceRepositoryProvider).addCartItem(itemId, quantity),
-    );
-  }
-
-  Future<void> updateItem(int itemId, int quantity) {
+  Future<void> addItem(int itemId, int quantity, {int? variantId}) {
     return _mutate(
       () => ref
           .read(ecommerceRepositoryProvider)
-          .updateCartItem(itemId, quantity),
+          .addCartItem(itemId, quantity, variantId: variantId),
     );
   }
 
-  Future<void> removeItem(int itemId) {
+  Future<void> updateItem(int lineId, int quantity, {int? variantId}) {
     return _mutate(
-      () => ref.read(ecommerceRepositoryProvider).removeCartItem(itemId),
+      () => ref
+          .read(ecommerceRepositoryProvider)
+          .updateCartItem(lineId, quantity, variantId: variantId),
+    );
+  }
+
+  Future<void> removeItem(int lineId, {int? variantId}) {
+    return _mutate(
+      () => ref
+          .read(ecommerceRepositoryProvider)
+          .removeCartItem(lineId, variantId: variantId),
     );
   }
 

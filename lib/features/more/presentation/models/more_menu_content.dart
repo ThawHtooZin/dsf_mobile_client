@@ -83,11 +83,13 @@ class MoreMenuContent {
             id: 'sign-in',
             label: 'အကောင့် ဝင်ရန်',
             icon: Icons.login_outlined,
+            routePath: '/sign-in',
           ),
           MoreMenuItem(
             id: 'profile',
             label: 'ပရိုဖိုင်',
             icon: Icons.badge_outlined,
+            routePath: '/profile',
           ),
           MoreMenuItem(
             id: 'notifications',
@@ -145,6 +147,7 @@ class MoreMenuContent {
   MoreMenuContent forSession({
     required bool isLoggedIn,
     required int cartItemCount,
+    bool authReady = true,
   }) {
     return MoreMenuContent(
       groups: [
@@ -154,7 +157,11 @@ class MoreMenuContent {
             heading: group.heading,
             items: [
               for (final item in group.items)
-                if (item.id != 'orders' || isLoggedIn)
+                if ((item.id != 'orders' || isLoggedIn) &&
+                    (item.id != 'profile' || isLoggedIn) &&
+                    (item.id != 'sign-in' || !isLoggedIn) &&
+                    (authReady ||
+                        !{'sign-in', 'profile', 'orders'}.contains(item.id)))
                   MoreMenuItem(
                     id: item.id,
                     label: item.label,

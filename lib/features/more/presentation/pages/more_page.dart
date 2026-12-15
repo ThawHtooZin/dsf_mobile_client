@@ -22,6 +22,7 @@ class MorePage extends ConsumerWidget {
     final content = MoreMenuContent.preview.forSession(
       isLoggedIn: user != null,
       cartItemCount: cartState.asData?.value.itemCount ?? 0,
+      authReady: !authState.isLoading && !authState.hasError,
     );
     final profileError = authState.hasError
         ? _errorMessage(authState.error!)

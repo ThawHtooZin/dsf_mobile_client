@@ -105,6 +105,7 @@ class FakeEcommerceRepository implements EcommerceRepository {
   Object? paymentError;
   Object? slipError;
   int? addedItemId;
+  int? addedVariantId;
   int? addedQuantity;
   Map<String, String>? delivery;
   int checkoutCalls = 0;
@@ -113,6 +114,9 @@ class FakeEcommerceRepository implements EcommerceRepository {
 
   @override
   Future<List<ShopItem>> getShopItems() async => items;
+
+  @override
+  Future<List<ShopCategory>> getCategories() async => const [];
 
   @override
   Future<ShopItem> getShopItem(int itemId) async => items.firstWhere(
@@ -124,11 +128,12 @@ class FakeEcommerceRepository implements EcommerceRepository {
   Future<Cart> getCart() async => cart;
 
   @override
-  Future<Cart> addCartItem(int itemId, int quantity) async {
+  Future<Cart> addCartItem(int itemId, int quantity, {int? variantId}) async {
     if (cartMutationError case final error?) {
       throw error;
     }
     addedItemId = itemId;
+    addedVariantId = variantId;
     addedQuantity = quantity;
     final item = items.firstWhere((value) => value.id == itemId);
     final current = cart.items.where((line) => line.itemId != itemId).toList();
@@ -159,7 +164,11 @@ class FakeEcommerceRepository implements EcommerceRepository {
   }
 
   @override
-  Future<Cart> updateCartItem(int itemId, int quantity) async {
+  Future<Cart> updateCartItem(
+    int itemId,
+    int quantity, {
+    int? variantId,
+  }) async {
     if (cartMutationError case final error?) {
       throw error;
     }
@@ -188,7 +197,7 @@ class FakeEcommerceRepository implements EcommerceRepository {
   }
 
   @override
-  Future<Cart> removeCartItem(int itemId) async {
+  Future<Cart> removeCartItem(int itemId, {int? variantId}) async {
     if (cartMutationError case final error?) {
       throw error;
     }

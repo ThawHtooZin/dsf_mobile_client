@@ -13,6 +13,10 @@ class EcommerceRepositoryImpl implements EcommerceRepository {
   Future<List<ShopItem>> getShopItems() => _remoteDataSource.getShopItems();
 
   @override
+  Future<List<ShopCategory>> getCategories() =>
+      _remoteDataSource.getCategories();
+
+  @override
   Future<ShopItem> getShopItem(int itemId) =>
       _remoteDataSource.getShopItem(itemId);
 
@@ -20,16 +24,16 @@ class EcommerceRepositoryImpl implements EcommerceRepository {
   Future<Cart> getCart() => _remoteDataSource.getCart();
 
   @override
-  Future<Cart> addCartItem(int itemId, int quantity) =>
-      _remoteDataSource.addCartItem(itemId, quantity);
+  Future<Cart> addCartItem(int itemId, int quantity, {int? variantId}) =>
+      _remoteDataSource.addCartItem(itemId, quantity, variantId: variantId);
 
   @override
-  Future<Cart> updateCartItem(int itemId, int quantity) =>
-      _remoteDataSource.updateCartItem(itemId, quantity);
+  Future<Cart> updateCartItem(int lineId, int quantity, {int? variantId}) =>
+      _remoteDataSource.updateCartItem(lineId, quantity, variantId: variantId);
 
   @override
-  Future<Cart> removeCartItem(int itemId) =>
-      _remoteDataSource.removeCartItem(itemId);
+  Future<Cart> removeCartItem(int lineId, {int? variantId}) =>
+      _remoteDataSource.removeCartItem(lineId, variantId: variantId);
 
   @override
   Future<Cart> clearCart() => _remoteDataSource.clearCart();

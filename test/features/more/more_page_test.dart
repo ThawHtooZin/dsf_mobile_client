@@ -1,5 +1,7 @@
 import 'package:dsf_mobile_client/app/dsf_app.dart';
 import 'package:dsf_mobile_client/features/auth/auth_dependencies.dart';
+import 'package:dsf_mobile_client/features/auth/presentation/pages/profile_page.dart';
+import 'package:dsf_mobile_client/features/ecommerce/domain/entities/commerce_models.dart';
 import 'package:dsf_mobile_client/core/network/api_client.dart';
 import 'package:dsf_mobile_client/features/auth/domain/entities/auth_user.dart';
 import 'package:dsf_mobile_client/features/auth/domain/failures/auth_failure.dart';
@@ -20,6 +22,41 @@ import '../../support/responsive_test_helpers.dart';
 import '../ecommerce/ecommerce_test_support.dart';
 
 void main() {
+  testWidgets('signed-in account opens a read-only profile', (tester) async {
+    final router = GoRouter(
+      initialLocation: '/more',
+      routes: [
+        GoRoute(path: '/more', builder: (_, _) => const MorePage()),
+        GoRoute(path: '/profile', builder: (_, _) => const ProfilePage()),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(_MemberRepository()),
+          cartStateProvider.overrideWith(
+            () => TestCartStateController(const Cart.empty()),
+          ),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('guest-sign-in-button')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('more-item-account-sign-in')),
+      findsNothing,
+    );
+    final profile = find.byKey(const ValueKey('more-item-account-profile'));
+    await tester.ensureVisible(profile);
+    await tester.tap(profile);
+    await tester.pumpAndSettle();
+    expect(find.byType(ProfilePage), findsOneWidget);
+    expect(find.text('Aung Aung'), findsOneWidget);
+    expect(find.text('member@example.com'), findsOneWidget);
+  });
+
   testWidgets('Training menu items open their destination routes', (
     tester,
   ) async {
@@ -236,7 +273,7 @@ void main() {
     );
   });
 
-  testWidgets('session lookup errors remain visible with guest actions', (
+  testWidgets('session lookup errors show retry without guest actions', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -254,8 +291,8 @@ void main() {
       find.byKey(const ValueKey('more-auth-retry-button')),
       findsOneWidget,
     );
-    expect(find.byKey(const ValueKey('guest-sign-in-button')), findsOneWidget);
-    expect(find.byKey(const ValueKey('guest-register-button')), findsOneWidget);
+    expect(find.byKey(const ValueKey('guest-sign-in-button')), findsNothing);
+    expect(find.byKey(const ValueKey('guest-register-button')), findsNothing);
   });
 
   testWidgets('configuration errors are shown without a provider crash', (
@@ -427,4 +464,10 @@ class _UnavailableRepository extends _GuestRepository {
       const AuthFailure(message: 'Authentication service is unavailable.'),
     );
   }
+}
+
+class _MemberRepository extends _GuestRepository {
+  @override
+  Future<AuthUser?> getCurrentUser() async =>
+      const AuthUser(id: 1, name: 'Aung Aung', email: 'member@example.com');
 }

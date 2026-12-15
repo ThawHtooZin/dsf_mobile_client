@@ -107,7 +107,7 @@ class _OrderDetailContent extends ConsumerWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              '${item.name}\n${formatMmk(item.unitPrice)} × ${item.quantity}',
+                              '${item.name}${item.optionValues.isEmpty ? '' : '\n${formatOptions(item.optionValues)}'}\n${formatMmk(item.unitPrice)} × ${item.quantity}',
                             ),
                           ),
                           Flexible(

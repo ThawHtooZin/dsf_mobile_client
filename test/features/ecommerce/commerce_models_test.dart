@@ -2,6 +2,62 @@ import 'package:dsf_mobile_client/features/ecommerce/domain/entities/commerce_mo
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('catalog and cart preserve variant options from Laravel', () {
+    final item = ShopItem.fromJson({
+      'id': 8,
+      'name': 'Book',
+      'category': 'Books',
+      'category_id': 3,
+      'category_name_mm': null,
+      'description': null,
+      'price': 3500,
+      'image_url': 'book.jpg',
+      'max_stock': 4,
+      'options': {
+        'Grade': {
+          'G1': {'thumbnail_url': 'g1.jpg'},
+          'G2': {'thumbnail_url': null},
+        },
+      },
+      'variants': [
+        {
+          'id': 22,
+          'option_values': {'Grade': 'G2'},
+          'price': 5000,
+          'stock_quantity': 2,
+          'is_active': true,
+          'is_default': false,
+          'button_images': {'Grade': 'g2.jpg'},
+          'images': [
+            {'id': 1, 'image_url': 'g2.jpg'},
+            {'id': 2, 'image_url': 'back.jpg'},
+          ],
+        },
+      ],
+    });
+    expect(item.categoryId, 3);
+    expect(item.optionGroups['Grade']?['G1'], 'g1.jpg');
+    expect(item.variants.single.images, ['g2.jpg', 'back.jpg']);
+    expect(item.variants.single.optionValues, {'Grade': 'G2'});
+    final line = CartLine.fromJson({
+      'cart_item_id': 11,
+      'variant_id': 22,
+      'item_id': 8,
+      'name': 'Book',
+      'category': 'Books',
+      'image_url': '',
+      'is_active': true,
+      'max_stock': 2,
+      'unit_price': 5000,
+      'quantity': 1,
+      'subtotal': 5000,
+      'option_values': {'Grade': 'G2'},
+    });
+    expect(line.lineId, 11);
+    expect(line.variantId, 22);
+    expect(formatOptions(line.optionValues), 'Grade: G2');
+  });
+
   test(
     'shop items preserve API stock boundaries and nullable descriptions',
     () {
