@@ -9,11 +9,15 @@ class HomeHeader extends StatefulWidget {
     this.onLanguageTap,
     this.onNotificationsTap,
     this.onProfileTap,
+    this.unreadCount,
+    this.hasUnread = false,
   });
 
   final VoidCallback? onLanguageTap;
   final VoidCallback? onNotificationsTap;
   final VoidCallback? onProfileTap;
+  final int? unreadCount;
+  final bool hasUnread;
 
   @override
   State<HomeHeader> createState() => _HomeHeaderState();
@@ -75,9 +79,37 @@ class _HomeHeaderState extends State<HomeHeader> {
                   onPressedChange: (v) =>
                       setState(() => _pressedNotifications = v),
                   onTap: widget.onNotificationsTap,
-                  child: const _HeaderIcon(
-                    icon: Icons.notifications_none_outlined,
-                    label: 'Notifications',
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      const _HeaderIcon(
+                        icon: Icons.notifications_none_outlined,
+                        label: 'Notifications',
+                      ),
+                      if (widget.hasUnread)
+                        Positioned(
+                          right: -3,
+                          top: -4,
+                          child: Container(
+                            padding: const EdgeInsets.all(3),
+                            decoration: const BoxDecoration(
+                              color: Colors.amber,
+                              shape: BoxShape.circle,
+                            ),
+                            child: widget.unreadCount != null
+                                ? Text(
+                                    widget.unreadCount! > 99
+                                        ? '99+'
+                                        : widget.unreadCount.toString(),
+                                    style: const TextStyle(
+                                      color: Colors.black,
+                                      fontSize: 9,
+                                    ),
+                                  )
+                                : const SizedBox(width: 4, height: 4),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
                 const SizedBox(width: 4),

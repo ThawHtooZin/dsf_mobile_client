@@ -28,6 +28,10 @@ void main() {
 
     test('contains four shortcuts without mock shop catalog data', () {
       expect(content.shortcuts, hasLength(4));
+      expect(
+        content.shortcuts.firstWhere((item) => item.id == 'donate').routePath,
+        '/donate',
+      );
       expect(content.itemsFor(HomePreviewSection.shop), isEmpty);
     });
 

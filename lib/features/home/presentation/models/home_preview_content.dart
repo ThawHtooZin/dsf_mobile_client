@@ -18,10 +18,10 @@ class HomePreviewContent {
 
   static const preview = HomePreviewContent(
     shortcuts: [
-      HomeShortcut(id: 'shop', label: 'ဈေးဝယ်ရန်'),
-      HomeShortcut(id: 'tot', label: 'သင်တန်း'),
-      HomeShortcut(id: 'media', label: 'မီဒီယာ'),
-      HomeShortcut(id: 'guidebook', label: 'လမ်းညွှန်'),
+      HomeShortcut(id: 'donate', label: 'လှူဒါန်းရန်', routePath: '/donate'),
+      HomeShortcut(id: 'shop', label: 'ဈေးဝယ်ရန်', routePath: '/shop'),
+      HomeShortcut(id: 'tot', label: 'သင်တန်း', routePath: '/training/tot'),
+      HomeShortcut(id: 'media', label: 'မီဒီယာ', routePath: '/media'),
     ],
     items: [
       HomePreviewItem(
@@ -90,8 +90,13 @@ class HomePreviewItem {
 
 @immutable
 class HomeShortcut {
-  const HomeShortcut({required this.id, required this.label});
+  const HomeShortcut({
+    required this.id,
+    required this.label,
+    required this.routePath,
+  });
 
   final String id;
   final String label;
+  final String routePath;
 }

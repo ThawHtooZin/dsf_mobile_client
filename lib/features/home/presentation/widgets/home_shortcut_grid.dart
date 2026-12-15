@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../models/home_preview_content.dart';
@@ -9,10 +10,10 @@ class HomeShortcutGrid extends StatelessWidget {
   final List<HomeShortcut> shortcuts;
 
   static const _icons = {
+    'donate': Icons.volunteer_activism_outlined,
     'shop': Icons.storefront_outlined,
     'tot': Icons.school_outlined,
     'media': Icons.play_circle_outline,
-    'guidebook': Icons.menu_book_outlined,
   };
 
   @override
@@ -32,10 +33,11 @@ class HomeShortcutGrid extends StatelessWidget {
       ),
       itemBuilder: (context, index) {
         final shortcut = shortcuts[index];
-        return Semantics(
-          label: shortcut.label,
-          child: Card(
-            key: ValueKey('home-shortcut-${shortcut.id}'),
+        return Card(
+          key: ValueKey('home-shortcut-${shortcut.id}'),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => context.push(shortcut.routePath),
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: DsfSpacing.xs,

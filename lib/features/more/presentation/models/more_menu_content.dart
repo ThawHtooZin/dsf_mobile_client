@@ -11,6 +11,24 @@ class MoreMenuContent {
         heading: 'LEARN',
         items: [
           MoreMenuItem(
+            id: 'publications',
+            label: 'Magazines & Journals',
+            icon: Icons.auto_stories_outlined,
+            routePath: '/media/publications',
+          ),
+          MoreMenuItem(
+            id: 'grade-songs',
+            label: 'Songs by Grade',
+            icon: Icons.library_music_outlined,
+            routePath: '/media/grade-songs',
+          ),
+          MoreMenuItem(
+            id: 'dhamma-songs',
+            label: 'Dhamma School Songs',
+            icon: Icons.music_video_outlined,
+            routePath: '/media/dhamma-songs',
+          ),
+          MoreMenuItem(
             id: 'dhamma',
             label: 'ဓမ္မဗဟုသုတ',
             icon: Icons.local_fire_department_outlined,
@@ -31,6 +49,12 @@ class MoreMenuContent {
         id: 'training',
         heading: 'TRAINING',
         items: [
+          MoreMenuItem(
+            id: 'school-registration',
+            label: 'ကျောင်းမှတ်ပုံတင်',
+            icon: Icons.app_registration_outlined,
+            routePath: '/training/school-registration',
+          ),
           MoreMenuItem(
             id: 'tot',
             label: 'ToT',
@@ -55,6 +79,12 @@ class MoreMenuContent {
         id: 'shop',
         heading: 'SHOP',
         items: [
+          MoreMenuItem(
+            id: 'donate',
+            label: 'လှူဒါန်းရန်',
+            icon: Icons.volunteer_activism_outlined,
+            routePath: '/donate',
+          ),
           MoreMenuItem(
             id: 'shop',
             label: 'Shop',
@@ -94,8 +124,8 @@ class MoreMenuContent {
           MoreMenuItem(
             id: 'notifications',
             label: 'အသိပေးချက်',
-            icon: Icons.inventory_2_outlined,
-            badgeCount: 5,
+            icon: Icons.notifications_outlined,
+            routePath: '/notifications',
           ),
         ],
       ),
@@ -148,6 +178,8 @@ class MoreMenuContent {
     required bool isLoggedIn,
     required int cartItemCount,
     bool authReady = true,
+    int? notificationCount,
+    bool hasUnreadNotifications = false,
   }) {
     return MoreMenuContent(
       groups: [
@@ -167,7 +199,15 @@ class MoreMenuContent {
                     label: item.label,
                     icon: item.icon,
                     routePath: item.routePath,
-                    badgeCount: item.id == 'cart'
+                    showBadgeDot:
+                        item.id == 'notifications' &&
+                        hasUnreadNotifications &&
+                        notificationCount == null,
+                    badgeCount: item.id == 'notifications'
+                        ? (notificationCount != null && notificationCount > 0
+                              ? notificationCount
+                              : null)
+                        : item.id == 'cart'
                         ? (cartItemCount > 0 ? cartItemCount : null)
                         : item.badgeCount,
                   ),
@@ -198,6 +238,7 @@ class MoreMenuItem {
     required this.label,
     required this.icon,
     this.badgeCount,
+    this.showBadgeDot = false,
     this.routePath,
   });
 
@@ -205,5 +246,6 @@ class MoreMenuItem {
   final String label;
   final IconData icon;
   final int? badgeCount;
+  final bool showBadgeDot;
   final String? routePath;
 }

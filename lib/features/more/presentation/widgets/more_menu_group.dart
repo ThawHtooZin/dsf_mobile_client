@@ -107,6 +107,15 @@ class _MoreMenuRow extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (item.showBadgeDot)
+                      const Padding(
+                        padding: EdgeInsets.all(6),
+                        child: Icon(
+                          Icons.circle,
+                          size: 9,
+                          color: DsfColors.primary,
+                        ),
+                      ),
                     if (item.badgeCount case final badgeCount?) ...[
                       Container(
                         constraints: const BoxConstraints(minWidth: 18),

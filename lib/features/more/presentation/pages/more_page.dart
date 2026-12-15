@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/dsf_theme.dart';
 import '../../../auth/domain/failures/auth_failure.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
+import '../../../notifications/presentation/providers/notification_provider.dart';
 import '../../../ecommerce/presentation/providers/ecommerce_providers.dart';
 import '../models/more_menu_content.dart';
 import '../widgets/more_menu_group.dart';
@@ -19,7 +20,10 @@ class MorePage extends ConsumerWidget {
     final authState = ref.watch(authStateProvider);
     final user = authState.asData?.value;
     final cartState = ref.watch(cartStateProvider);
+    final inbox = ref.watch(notificationInboxProvider);
     final content = MoreMenuContent.preview.forSession(
+      notificationCount: inbox.unreadCount,
+      hasUnreadNotifications: inbox.hasUnread,
       isLoggedIn: user != null,
       cartItemCount: cartState.asData?.value.itemCount ?? 0,
       authReady: !authState.isLoading && !authState.hasError,

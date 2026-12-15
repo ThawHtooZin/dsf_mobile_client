@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../../../ecommerce/presentation/providers/ecommerce_providers.dart';
+import '../../../notifications/presentation/providers/notification_provider.dart';
 import '../../../public_content/presentation/providers/public_content_providers.dart';
 import '../models/home_preview_content.dart';
 import '../providers/home_preview_provider.dart';
@@ -20,6 +21,7 @@ class HomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final content = ref.watch(homePreviewContentProvider);
+    final inbox = ref.watch(notificationInboxProvider);
     final shopItems = ref.watch(shopItemsProvider);
     final announcements = ref.watch(announcementPreviewProvider);
     final activities = ref.watch(activityPreviewProvider);
@@ -33,7 +35,11 @@ class HomePage extends ConsumerWidget {
       child: Scaffold(
         body: Column(
           children: [
-            const HomeHeader(),
+            HomeHeader(
+              unreadCount: inbox.unreadCount,
+              hasUnread: inbox.hasUnread,
+              onNotificationsTap: () => context.push('/notifications'),
+            ),
             Expanded(
               child: SingleChildScrollView(
                 key: const ValueKey('home-content-scroll'),

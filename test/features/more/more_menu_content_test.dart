@@ -29,15 +29,21 @@ void main() {
     );
     expect(
       groups.map((group) => group.items.length),
-      orderedEquals([3, 3, 3, 3, 2, 4]),
+      orderedEquals([6, 4, 4, 3, 2, 4]),
     );
     expect(
       groups[1].items.map((item) => item.id),
-      orderedEquals(['tot', 'student-videos', 'teacher-videos']),
+      orderedEquals([
+        'school-registration',
+        'tot',
+        'student-videos',
+        'teacher-videos',
+      ]),
     );
     expect(
       groups[1].items.map((item) => item.routePath),
       orderedEquals([
+        '/training/school-registration',
         '/training/tot',
         '/training/student-videos',
         '/training/teacher-videos',
@@ -45,7 +51,7 @@ void main() {
     );
     expect(
       groups[2].items.map((item) => item.id),
-      orderedEquals(['shop', 'cart', 'orders']),
+      orderedEquals(['donate', 'shop', 'cart', 'orders']),
     );
     expect(
       groups[4].items.map((item) => item.id),
@@ -102,14 +108,33 @@ void main() {
     expect(guestItems.any((item) => item.id == 'profile'), isFalse);
   });
 
-  test('one preview item carries the approved badge count', () {
-    final content = MoreMenuContent.preview;
-    final badgeItems = content.groups
+  test('notification badges reflect the session inbox state', () {
+    final preview = MoreMenuContent.preview.groups
         .expand((group) => group.items)
-        .where((item) => item.badgeCount != null)
-        .toList();
+        .firstWhere((item) => item.id == 'notifications');
+    expect(preview.badgeCount, isNull);
 
-    expect(badgeItems, hasLength(1));
-    expect(badgeItems.single.badgeCount, 5);
+    final session = MoreMenuContent.preview.forSession(
+      isLoggedIn: true,
+      cartItemCount: 0,
+      notificationCount: 3,
+      hasUnreadNotifications: true,
+    );
+    final notification = session.groups
+        .expand((group) => group.items)
+        .firstWhere((item) => item.id == 'notifications');
+    expect(notification.routePath, '/notifications');
+    expect(notification.badgeCount, 3);
+
+    final partial = MoreMenuContent.preview
+        .forSession(
+          isLoggedIn: true,
+          cartItemCount: 0,
+          hasUnreadNotifications: true,
+        )
+        .groups
+        .expand((group) => group.items)
+        .firstWhere((item) => item.id == 'notifications');
+    expect(partial.showBadgeDot, isTrue);
   });
 }

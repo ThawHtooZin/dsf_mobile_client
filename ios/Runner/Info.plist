@@ -45,6 +45,10 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save donation certificates to your photo library.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Select a signature image for school registration.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Connect to the Dhamma School Foundation server on your local network.</string>
 	<key>NSAppTransportSecurity</key>

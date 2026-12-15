@@ -4,6 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../features/auth/presentation/providers/auth_state_provider.dart';
 import '../features/auth/presentation/pages/register_page.dart';
+import '../features/donations/presentation/pages/donate_page.dart';
+import '../features/notifications/presentation/pages/notifications_page.dart';
+import '../features/notifications/presentation/pages/notification_detail_page.dart';
 import '../features/auth/presentation/pages/sign_in_page.dart';
 import '../features/auth/presentation/pages/profile_page.dart';
 import '../features/ecommerce/presentation/pages/cart_page.dart';
@@ -14,8 +17,16 @@ import '../features/ecommerce/presentation/pages/orders_page.dart';
 import '../features/ecommerce/presentation/pages/payment_page.dart';
 import '../features/ecommerce/presentation/pages/shop_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
+import '../features/media_library/presentation/pages/media_library_page.dart';
 import '../features/landing/presentation/pages/landing_page.dart';
 import '../features/more/presentation/pages/more_page.dart';
+import '../features/school_registration/presentation/pages/school_registration_page.dart';
+import '../features/media_library/domain/entities/media_models.dart';
+import '../features/media_library/presentation/pages/publications_page.dart';
+import '../features/media_library/presentation/pages/pdf_reader_page.dart';
+import '../features/media_library/presentation/pages/grade_songs_page.dart';
+import '../features/media_library/presentation/pages/dhamma_songs_page.dart';
+import '../features/media_library/presentation/pages/song_video_page.dart';
 import '../features/public_content/presentation/pages/announcement_detail_page.dart';
 import '../features/public_content/presentation/pages/announcement_list_page.dart';
 import '../features/public_content/presentation/pages/activity_detail_page.dart';
@@ -162,6 +173,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        path: '/training/school-registration',
+        name: 'school-registration',
+        builder: (context, state) => const SchoolRegistrationPage(),
+      ),
+      GoRoute(
         path: '/training/tot',
         name: 'training-tot',
         builder: (context, state) => const TotInfoPage(),
@@ -219,6 +235,58 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           lessonId: int.tryParse(state.pathParameters['lessonId'] ?? '') ?? -1,
           section: state.uri.queryParameters['section'] ?? 'primary',
         ),
+      ),
+      GoRoute(
+        path: '/media',
+        name: 'media-library',
+        builder: (context, state) => const MediaLibraryPage(),
+      ),
+      GoRoute(
+        path: '/media/publications',
+        name: 'media-publications',
+        builder: (context, state) => const PublicationsPage(),
+      ),
+      GoRoute(
+        path: '/media/publications/read',
+        name: 'media-publication-reader',
+        builder: (context, state) => PdfReaderPage(
+          publication: state.extra is Publication
+              ? state.extra as Publication
+              : null,
+        ),
+      ),
+      GoRoute(
+        path: '/media/grade-songs',
+        name: 'media-grade-songs',
+        builder: (context, state) => const GradeSongsPage(),
+      ),
+      GoRoute(
+        path: '/media/dhamma-songs',
+        name: 'media-dhamma-songs',
+        builder: (context, state) => const DhammaSongsPage(),
+      ),
+      GoRoute(
+        path: '/media/dhamma-songs/video',
+        name: 'media-song-video',
+        builder: (context, state) => SongVideoPage(
+          song: state.extra is DhammaSong ? state.extra as DhammaSong : null,
+        ),
+      ),
+      GoRoute(
+        path: '/donate',
+        name: 'donate',
+        builder: (context, state) => const DonatePage(),
+      ),
+      GoRoute(
+        path: '/notifications',
+        name: 'notifications',
+        builder: (context, state) => const NotificationsPage(),
+      ),
+      GoRoute(
+        path: '/notifications/:id',
+        name: 'notification-detail',
+        builder: (context, state) =>
+            NotificationDetailPage(id: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/sign-in',

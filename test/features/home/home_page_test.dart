@@ -9,6 +9,7 @@ import 'package:dsf_mobile_client/features/home/presentation/models/home_preview
 import 'package:dsf_mobile_client/features/home/presentation/pages/home_page.dart';
 import 'package:dsf_mobile_client/features/home/presentation/providers/home_preview_provider.dart';
 import 'package:dsf_mobile_client/features/home/presentation/widgets/home_hero_banner.dart';
+import 'package:dsf_mobile_client/features/notifications/presentation/providers/notification_provider.dart';
 import 'package:dsf_mobile_client/features/public_content/domain/entities/public_content_models.dart';
 import 'package:dsf_mobile_client/features/public_content/presentation/providers/public_content_providers.dart';
 import 'package:flutter/material.dart';
@@ -153,6 +154,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          notificationInboxProvider.overrideWith(_StubNotificationInbox.new),
           shopItemsProvider.overrideWith((ref) async => const <ShopItem>[]),
           announcementPreviewProvider.overrideWith(
             (ref) async => const <Announcement>[],
@@ -192,6 +194,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            notificationInboxProvider.overrideWith(_StubNotificationInbox.new),
             shopItemsProvider.overrideWith((ref) async => const <ShopItem>[]),
             announcementPreviewProvider.overrideWith(
               (ref) async => const <Announcement>[],
@@ -263,6 +266,7 @@ Future<void> _pumpAppAtHome(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        notificationInboxProvider.overrideWith(_StubNotificationInbox.new),
         authRepositoryProvider.overrideWithValue(_GuestAuthRepository()),
         shopItemsProvider.overrideWith(
           (ref) async => shopItems ?? const <ShopItem>[],
@@ -321,4 +325,9 @@ class _GuestAuthRepository implements AuthRepository {
 
   @override
   Future<void> logout() async {}
+}
+
+class _StubNotificationInbox extends NotificationInboxController {
+  @override
+  NotificationInboxState build() => const NotificationInboxState();
 }

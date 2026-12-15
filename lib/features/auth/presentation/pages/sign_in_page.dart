@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../../domain/failures/auth_failure.dart';
+import '../auth_return_path.dart';
 import '../providers/auth_state_provider.dart';
 import '../widgets/auth_widgets.dart';
 
@@ -53,10 +54,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
           );
       if (mounted) {
         final next = GoRouterState.of(context).uri.queryParameters['next'];
-        final destination =
-            next != null && next.startsWith('/') && !next.startsWith('//')
-            ? next
-            : '/more';
+        final destination = safeAuthReturnPath(next) ?? '/more';
         context.go(destination);
       }
     } catch (error) {
@@ -216,7 +214,14 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                       const Text("Don't have an account?"),
                       TextButton(
                         key: const ValueKey('open-register-button'),
-                        onPressed: () => context.push('/register'),
+                        onPressed: () => context.push(
+                          authRouteWithNext(
+                            '/register',
+                            GoRouterState.of(
+                              context,
+                            ).uri.queryParameters['next'],
+                          ),
+                        ),
                         child: const Text('Register'),
                       ),
                     ],
