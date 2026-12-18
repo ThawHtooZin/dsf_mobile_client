@@ -1,18 +1,161 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:dsf_mobile_client/app/dsf_app.dart';
 import 'package:dsf_mobile_client/features/auth/auth_dependencies.dart';
 import 'package:dsf_mobile_client/features/auth/domain/entities/auth_user.dart';
+import 'package:dsf_mobile_client/features/auth/presentation/pages/sign_in_page.dart';
 import 'package:dsf_mobile_client/features/ecommerce/ecommerce_dependencies.dart';
+import 'package:dsf_mobile_client/features/ecommerce/presentation/pages/payment_page.dart';
+import 'package:dsf_mobile_client/features/notifications/domain/entities/notification_models.dart';
+import 'package:dsf_mobile_client/features/notifications/domain/repositories/notification_repository.dart';
+import 'package:dsf_mobile_client/features/notifications/notification_dependencies.dart';
+import 'package:dsf_mobile_client/features/public_content/domain/entities/public_content_models.dart';
+import 'package:dsf_mobile_client/features/public_content/domain/failures/public_content_failure.dart';
+import 'package:dsf_mobile_client/features/public_content/public_content_dependencies.dart';
+import 'package:dsf_mobile_client/features/school_registration/presentation/pages/school_registration_page.dart';
 import 'package:dsf_mobile_client/routing/app_router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../features/ecommerce/ecommerce_test_support.dart';
+import '../features/public_content/training_test_support.dart';
 
 void main() {
+  testWidgets('school registration requires sign-in even for direct links', (
+    tester,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [
+        notificationRepositoryProvider.overrideWithValue(_EmptyNotifications()),
+        authRepositoryProvider.overrideWithValue(
+          FakeAuthRepository(
+            loginUser: const AuthUser(
+              id: 1,
+              name: 'Aung Aung',
+              email: 'member@example.com',
+            ),
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const DsfApp()),
+    );
+    await tester.pumpAndSettle();
+    container.read(appRouterProvider).go('/training/school-registration');
+    await tester.pumpAndSettle();
+    expect(find.byType(SignInPage), findsOneWidget);
+    expect(find.byType(SchoolRegistrationPage), findsNothing);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('sign-in-email-field')),
+      'member@example.com',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('sign-in-password-field')),
+      'password123',
+    );
+    await tester.tap(find.byKey(const ValueKey('sign-in-submit-button')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SchoolRegistrationPage), findsOneWidget);
+  });
+
+  testWidgets('a missing announcement shows the error without retrying', (
+    tester,
+  ) async {
+    final repository = _MissingAnnouncementRepository();
+    final container = ProviderContainer(
+      overrides: [
+        notificationRepositoryProvider.overrideWithValue(_EmptyNotifications()),
+        authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+        publicContentRepositoryProvider.overrideWithValue(repository),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const DsfApp()),
+    );
+    await tester.pumpAndSettle();
+    container.read(appRouterProvider).go('/announcements/999');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump();
+
+    expect(find.text(tr('Announcement not found')), findsOneWidget);
+    expect(repository.requests, 1);
+  });
+
+  testWidgets('malformed record routes show the recoverable error screen', (
+    tester,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [
+        notificationRepositoryProvider.overrideWithValue(_EmptyNotifications()),
+        authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const DsfApp()),
+    );
+    await tester.pumpAndSettle();
+    final router = container.read(appRouterProvider);
+
+    for (final path in [
+      '/activities/not-a-number',
+      '/announcements/0',
+      '/shop/items/x',
+      '/training/teacher-videos/1/lessons/-2',
+      '/orders/oops',
+      '/payment/invalid',
+    ]) {
+      router.go(path);
+      await tester.pumpAndSettle();
+      expect(find.text(tr('Back to Home')), findsOneWidget, reason: path);
+      expect(tester.takeException(), isNull, reason: path);
+    }
+  });
+
+  testWidgets('an unpaid order can reopen its payment screen', (tester) async {
+    final container = ProviderContainer(
+      overrides: [
+        notificationRepositoryProvider.overrideWithValue(_EmptyNotifications()),
+        authRepositoryProvider.overrideWithValue(
+          FakeAuthRepository(
+            user: const AuthUser(
+              id: 1,
+              name: 'Test',
+              email: 'test@example.com',
+            ),
+          ),
+        ),
+        ecommerceRepositoryProvider.overrideWithValue(
+          FakeEcommerceRepository(),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const DsfApp()),
+    );
+    await tester.pumpAndSettle();
+    final router = container.read(appRouterProvider);
+    router.go('/orders/13');
+    await tester.pumpAndSettle();
+    final paymentAction = find.text(tr('Submit Payment Slip'));
+    await tester.scrollUntilVisible(paymentAction, 250);
+    await tester.tap(paymentAction);
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<PaymentPage>(find.byType(PaymentPage)).orderId, 13);
+    expect(find.text(tr('Payment methods')), findsOneWidget);
+  });
+
   test('all mobile Training routes resolve with collection context', () {
     final container = ProviderContainer(
       overrides: [
+        notificationRepositoryProvider.overrideWithValue(_EmptyNotifications()),
         authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
       ],
     );
@@ -67,6 +210,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          notificationRepositoryProvider.overrideWithValue(
+            _EmptyNotifications(),
+          ),
           authRepositoryProvider.overrideWithValue(
             FakeAuthRepository(
               loginUser: const AuthUser(
@@ -83,11 +229,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey('landing-continue')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('home-more-button')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('more-item-shop-cart')));
+    ProviderScope.containerOf(
+      tester.element(find.byType(DsfApp)),
+      listen: false,
+    ).read(appRouterProvider).go('/cart');
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('sign-in-email-field')), findsOneWidget);
@@ -102,7 +247,25 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('sign-in-submit-button')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Cart'), findsOneWidget);
-    expect(find.text('Your cart is empty'), findsOneWidget);
+    expect(find.text(tr('Cart')), findsOneWidget);
+    expect(find.text(tr('Your cart is empty')), findsOneWidget);
   });
+}
+
+class _MissingAnnouncementRepository extends FakeTrainingRepository {
+  int requests = 0;
+
+  @override
+  Future<Announcement> getAnnouncement(int id) async {
+    requests++;
+    throw const PublicContentNotFoundFailure();
+  }
+}
+
+class _EmptyNotifications implements NotificationRepository {
+  @override
+  Future<NoticePage> list(int page) async => NoticePage(const [], page, page);
+
+  @override
+  Future<DateTime> markRead(String id) async => DateTime(2026);
 }

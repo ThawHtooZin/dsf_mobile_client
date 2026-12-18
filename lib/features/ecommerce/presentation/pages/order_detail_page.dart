@@ -1,8 +1,10 @@
+import 'package:dsf_mobile_client/core/navigation/page_links.dart';
+import 'package:dsf_mobile_client/core/network/loading_deadline.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../domain/entities/commerce_models.dart';
 import '../../ecommerce_dependencies.dart';
@@ -16,9 +18,10 @@ class OrderDetailPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    watchLocale(context);
     final orderState = ref.watch(shopOrderProvider(orderId));
     return EcommerceScaffold(
-      title: 'Order Detail',
+      title: tr("Order Detail"),
       backLocation: '/orders',
       body: orderState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -39,6 +42,7 @@ class _OrderDetailContent extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    watchLocale(context);
     final payment = order.payments.isEmpty ? null : order.payments.last;
     return RefreshIndicator(
       onRefresh: () async {
@@ -54,14 +58,14 @@ class _OrderDetailContent extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('Order Number\n${order.orderNumber}'),
+                  Text(trFormat("Order Number\n{p0}", [order.orderNumber])),
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      const Expanded(child: Text('Order Status')),
+                      Expanded(child: Text(tr("Order Status"))),
                       Flexible(
                         child: Text(
-                          order.statusLabel,
+                          tr(order.statusLabel),
                           textAlign: TextAlign.end,
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
@@ -70,7 +74,11 @@ class _OrderDetailContent extends ConsumerWidget {
                   ),
                   if (payment != null) ...[
                     const SizedBox(height: 6),
-                    Text('Payment Status: ${payment.status}'),
+                    Text(
+                      trFormat("Payment Status: {p0}", [
+                        commerceStatusText(payment.status),
+                      ]),
+                    ),
                   ],
                 ],
               ),
@@ -82,7 +90,9 @@ class _OrderDetailContent extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Text(
-                  'Payment Rejection Reason\n${order.rejectionReason ?? payment?.rejectionReason}',
+                  trFormat("Payment Rejection Reason\n{p0}", [
+                    order.rejectionReason ?? payment?.rejectionReason,
+                  ]),
                   style: const TextStyle(color: Colors.red),
                 ),
               ),
@@ -93,8 +103,8 @@ class _OrderDetailContent extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    'ITEMS',
+                  Text(
+                    tr("ITEMS"),
                     style: TextStyle(
                       color: Color(0xFF126B36),
                       fontWeight: FontWeight.w700,
@@ -122,7 +132,7 @@ class _OrderDetailContent extends ConsumerWidget {
                   const Divider(),
                   Row(
                     children: [
-                      const Expanded(child: Text('Total')),
+                      Expanded(child: Text(tr("Total"))),
                       Flexible(
                         child: Text(
                           formatMmk(order.totalAmount),
@@ -145,17 +155,17 @@ class _OrderDetailContent extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    'DELIVERY DETAILS',
+                  Text(
+                    tr("DELIVERY DETAILS"),
                     style: TextStyle(
                       color: Color(0xFF126B36),
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  _DetailRow(label: 'Name', value: order.deliveryName),
-                  _DetailRow(label: 'Phone', value: order.phone),
-                  _DetailRow(label: 'Township', value: order.township),
-                  _DetailRow(label: 'Address', value: order.address),
+                  _DetailRow(label: tr("Name"), value: order.deliveryName),
+                  _DetailRow(label: tr("Phone"), value: order.phone),
+                  _DetailRow(label: tr("Township"), value: order.township),
+                  _DetailRow(label: tr("Address"), value: order.address),
                 ],
               ),
             ),
@@ -164,17 +174,21 @@ class _OrderDetailContent extends ConsumerWidget {
             OutlinedButton.icon(
               onPressed: () => _viewSlip(context, ref, order.id, payment),
               icon: const Icon(Icons.receipt_long_outlined),
-              label: const Text('View Payment Slip'),
+              label: Text(tr("View Payment Slip")),
             ),
-          if (order.canResubmitPayment)
+          if (order.canSubmitPayment)
             FilledButton(
-              onPressed: () => context.push('/payment/${order.id}'),
-              child: const Text('Resubmit Payment Slip'),
+              onPressed: () => PageLinks.open(context, '/payment/${order.id}'),
+              child: Text(
+                order.canResubmitPayment
+                    ? tr("Resubmit Payment Slip")
+                    : tr("Submit Payment Slip"),
+              ),
             ),
           if (order.canCancel)
             OutlinedButton(
               onPressed: () => _cancel(context, ref),
-              child: const Text('Cancel Order'),
+              child: Text(tr("Cancel Order")),
             ),
         ],
       ),
@@ -191,14 +205,16 @@ class _OrderDetailContent extends ConsumerWidget {
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Payment Slip'),
+        title: Text(tr("Payment Slip")),
         content: FutureBuilder<Uint8List>(
-          future: future ??= ref
-              .read(ecommerceRepositoryProvider)
-              .getPaymentSlip(orderId, payment.id),
+          future: future ??= withLoadingDeadline(
+            () => ref
+                .read(ecommerceRepositoryProvider)
+                .getPaymentSlip(orderId, payment.id),
+          ),
           builder: (context, snapshot) {
             if (snapshot.hasError) {
-              return Text(commerceErrorMessage(snapshot.error!));
+              return Text(tr(commerceErrorMessage(snapshot.error!)));
             }
             if (!snapshot.hasData) {
               return const SizedBox(
@@ -212,7 +228,7 @@ class _OrderDetailContent extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            child: Text(tr("Close")),
           ),
         ],
       ),
@@ -223,16 +239,16 @@ class _OrderDetailContent extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Cancel order?'),
-        content: Text('Cancel ${order.orderNumber}?'),
+        title: Text(tr("Cancel order?")),
+        content: Text(trFormat("Cancel {p0}?", [order.orderNumber])),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep Order'),
+            child: Text(tr("Keep Order")),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Cancel Order'),
+            child: Text(tr("Cancel Order")),
           ),
         ],
       ),
@@ -242,7 +258,9 @@ class _OrderDetailContent extends ConsumerWidget {
     }
 
     try {
-      await ref.read(ecommerceRepositoryProvider).cancelOrder(order.id);
+      await withLoadingDeadline(
+        () => ref.read(ecommerceRepositoryProvider).cancelOrder(order.id),
+      );
       if (!context.mounted) {
         return;
       }
@@ -250,7 +268,7 @@ class _OrderDetailContent extends ConsumerWidget {
       ref.invalidate(ordersPageProvider(1));
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Order cancelled.')));
+      ).showSnackBar(SnackBar(content: Text(tr("Order cancelled."))));
     } catch (error) {
       if (!context.mounted) {
         return;
@@ -258,7 +276,7 @@ class _OrderDetailContent extends ConsumerWidget {
       ref.invalidate(shopOrderProvider(order.id));
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(commerceErrorMessage(error))));
+      ).showSnackBar(SnackBar(content: Text(tr(commerceErrorMessage(error)))));
     }
   }
 }
@@ -271,14 +289,37 @@ class _DetailRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(width: 72, child: Text(label)),
-          Expanded(child: Text(value, textAlign: TextAlign.end)),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final labelText = tr(label);
+          final painter = TextPainter(
+            text: TextSpan(
+              text: labelText,
+              style: DefaultTextStyle.of(context).style,
+            ),
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+          )..layout();
+          final labelWidth = painter.width > 72 ? painter.width : 72.0;
+          painter.dispose();
+          if (labelWidth + 12 + 96 > constraints.maxWidth) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [Text(labelText), Text(value)],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(width: labelWidth, child: Text(labelText)),
+              const SizedBox(width: 12),
+              Expanded(child: Text(value, textAlign: TextAlign.end)),
+            ],
+          );
+        },
       ),
     );
   }

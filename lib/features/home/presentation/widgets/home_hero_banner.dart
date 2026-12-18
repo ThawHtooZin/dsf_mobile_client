@@ -1,3 +1,4 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
@@ -8,6 +9,7 @@ class HomeHeroBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return ClipRRect(
       borderRadius: BorderRadius.circular(DsfRadii.group),
       child: AspectRatio(
@@ -15,11 +17,11 @@ class HomeHeroBanner extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            const DsfAssetImage(
+            DsfAssetImage(
               assetName: 'assets/images/home_hero.jpeg',
               width: double.infinity,
               height: double.infinity,
-              semanticLabel: 'DSF Home hero image',
+              semanticLabel: tr("DSF Home hero image"),
             ),
             Positioned(
               bottom: DsfSpacing.sm,

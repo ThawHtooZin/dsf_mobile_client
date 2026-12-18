@@ -129,7 +129,10 @@ class EcommerceRemoteDataSource {
         throw const FormatException('The payment method list is invalid.');
       }
       methods.addAll(
-        data.map((method) => PaymentMethod.fromJson(_map(method))),
+        data
+            .map(_map)
+            .where((method) => method['available'] != false)
+            .map(PaymentMethod.fromJson),
       );
       lastPage = _integer(_map(payload['meta'])['last_page']) ?? page;
       page++;
@@ -185,8 +188,8 @@ class EcommerceRemoteDataSource {
       data: form,
       options: await _stateChangingOptions(
         contentType: Headers.multipartFormDataContentType,
-        sendTimeout: const Duration(seconds: 120),
-        receiveTimeout: const Duration(seconds: 30),
+        sendTimeout: const Duration(seconds: 10),
+        receiveTimeout: const Duration(seconds: 10),
       ),
     );
     final response = await _dio.get<Object?>('/api/orders/$orderId');
@@ -304,6 +307,8 @@ class EcommerceRemoteDataSource {
     return ShopItem.fromJson({
       ...json,
       'image_url': _resolveImageUrl(json['image_url']),
+      'thumbnail_url': _resolveImageUrl(json['thumbnail_url']),
+      'zoom_url': _resolveImageUrl(json['zoom_url']),
       if (variants is List)
         'variants': variants.map((entry) {
           final variant = _map(entry);
@@ -317,6 +322,8 @@ class EcommerceRemoteDataSource {
                 return {
                   ...image,
                   'image_url': _resolveImageUrl(image['image_url']),
+                  'thumbnail_url': _resolveImageUrl(image['thumbnail_url']),
+                  'zoom_url': _resolveImageUrl(image['zoom_url']),
                 };
               }).toList(),
             if (buttons is Map)
@@ -364,6 +371,13 @@ class EcommerceRemoteDataSource {
 
     final imageUri = Uri.tryParse(value);
     final apiUri = Uri.tryParse(_dio.options.baseUrl);
+    if (imageUri != null &&
+        apiUri != null &&
+        value.isNotEmpty &&
+        !imageUri.hasScheme &&
+        !imageUri.hasAuthority) {
+      return apiUri.resolveUri(imageUri).toString();
+    }
     if (imageUri == null ||
         apiUri == null ||
         !imageUri.hasAuthority ||

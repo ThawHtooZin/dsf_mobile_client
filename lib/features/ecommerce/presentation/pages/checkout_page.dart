@@ -1,6 +1,12 @@
+import 'dart:async';
+
+import 'package:dsf_mobile_client/core/network/loading_deadline.dart';
+
+import 'package:dsf_mobile_client/core/navigation/page_links.dart';
+import 'package:dsf_mobile_client/core/navigation/main_tab_shell.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../domain/entities/commerce_models.dart';
 import '../../domain/failures/commerce_failure.dart';
@@ -23,6 +29,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
   final _address = TextEditingController();
   final _serverErrors = <String, String>{};
   bool _submitting = false;
+  bool _submissionUnconfirmed = false;
   String? _submitError;
 
   @override
@@ -36,9 +43,10 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     final cartState = ref.watch(cartStateProvider);
     return EcommerceScaffold(
-      title: 'Checkout',
+      title: tr("Checkout"),
       body: cartState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => CommerceErrorPanel(
@@ -47,11 +55,11 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
         ),
         data: (cart) => cart.items.isEmpty
             ? CommerceEmptyPanel(
-                title: 'Your cart is empty',
-                message: 'Add available items before checkout.',
+                title: tr("Your cart is empty"),
+                message: tr("Add available items before checkout."),
                 action: FilledButton(
-                  onPressed: () => context.go('/shop'),
-                  child: const Text('Go to Shop'),
+                  onPressed: () => MainTabs.shop(context),
+                  child: Text(tr("Go to Shop")),
                 ),
               )
             : _buildForm(cart),
@@ -71,8 +79,8 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    'DELIVERY DETAILS',
+                  Text(
+                    tr("DELIVERY DETAILS"),
                     style: TextStyle(
                       color: Color(0xFF126B36),
                       fontWeight: FontWeight.w700,
@@ -80,26 +88,26 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                   ),
                   const SizedBox(height: 8),
                   _field(
-                    label: 'Delivery Name',
+                    label: tr("Delivery Name"),
                     keyName: 'delivery_name',
                     controller: _deliveryName,
                     maxLength: 255,
                   ),
                   _field(
-                    label: 'Phone Number',
+                    label: tr("Phone Number"),
                     keyName: 'phone',
                     controller: _phone,
                     maxLength: 32,
                     keyboardType: TextInputType.phone,
                   ),
                   _field(
-                    label: 'Township',
+                    label: tr("Township"),
                     keyName: 'township',
                     controller: _township,
                     maxLength: 255,
                   ),
                   _field(
-                    label: 'Delivery Address',
+                    label: tr("Delivery Address"),
                     keyName: 'address',
                     controller: _address,
                     maxLength: 5000,
@@ -116,8 +124,8 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    'ORDER SUMMARY',
+                  Text(
+                    tr("ORDER SUMMARY"),
                     style: TextStyle(
                       color: Color(0xFF126B36),
                       fontWeight: FontWeight.w700,
@@ -146,7 +154,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                     alignment: WrapAlignment.spaceBetween,
                     runSpacing: 4,
                     children: [
-                      const Text('Total'),
+                      Text(tr("Total")),
                       Text(
                         formatMmk(cart.subtotal),
                         style: const TextStyle(
@@ -158,11 +166,13 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                   ),
                   if (_submitError case final error?) ...[
                     const SizedBox(height: 8),
-                    Text(error, style: const TextStyle(color: Colors.red)),
+                    Text(tr(error), style: const TextStyle(color: Colors.red)),
                   ],
                   const SizedBox(height: 10),
                   FilledButton(
-                    onPressed: _submitting ? null : () => _submit(cart),
+                    onPressed: _submitting || _submissionUnconfirmed
+                        ? null
+                        : () => _submit(cart),
                     child: _submitting
                         ? const SizedBox(
                             width: 18,
@@ -172,7 +182,11 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                               color: Colors.white,
                             ),
                           )
-                        : Text('Submit Order • ${formatMmk(cart.subtotal)}'),
+                        : Text(
+                            trFormat("Submit Order • {p0}", [
+                              formatMmk(cart.subtotal),
+                            ]),
+                          ),
                   ),
                 ],
               ),
@@ -201,7 +215,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
         keyboardType: keyboardType,
         decoration: InputDecoration(
           labelText: '$label *',
-          errorText: _serverErrors[keyName],
+          errorText: localizedValidationError(_serverErrors[keyName]),
           counterText: '',
           border: const OutlineInputBorder(),
           isDense: true,
@@ -213,10 +227,13 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
         },
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return '$label is required.';
+            return trFormat('{p0} is required.', [label]);
           }
           if (value.length > maxLength) {
-            return '$label must be $maxLength characters or fewer.';
+            return trFormat('{p0} must be {p1} characters or fewer.', [
+              label,
+              maxLength,
+            ]);
           }
           return null;
         },
@@ -225,6 +242,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
   }
 
   Future<void> _submit(Cart cart) async {
+    if (_submissionUnconfirmed) return;
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -239,24 +257,33 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
       _serverErrors.clear();
     });
     try {
-      final order = await ref.read(ecommerceRepositoryProvider).checkout({
-        'delivery_name': _deliveryName.text.trim(),
-        'phone': _phone.text.trim(),
-        'township': _township.text.trim(),
-        'address': _address.text.trim(),
-      });
+      final order = await withLoadingDeadline(
+        () => ref.read(ecommerceRepositoryProvider).checkout({
+          'delivery_name': _deliveryName.text.trim(),
+          'phone': _phone.text.trim(),
+          'township': _township.text.trim(),
+          'address': _address.text.trim(),
+        }),
+      );
       if (!mounted) {
         return;
       }
-      await ref.read(cartStateProvider.notifier).refresh();
+      unawaited(ref.read(cartStateProvider.notifier).refresh());
       if (mounted) {
-        context.push('/payment/${order.id}');
+        PageLinks.open(context, '/payment/${order.id}');
       }
     } catch (error) {
       if (!mounted) {
         return;
       }
-      if (error is CommerceFailure) {
+      if (error is TimeoutException ||
+          (error is CommerceFailure && error.statusCode == null)) {
+        setState(() {
+          _submissionUnconfirmed = true;
+          _submitError =
+              TranslationRuntime.messages.checkOrdersBeforeSubmittingAgain;
+        });
+      } else if (error is CommerceFailure) {
         setState(() {
           for (final field in [
             'delivery_name',
@@ -274,7 +301,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
       } else {
         setState(() => _submitError = commerceErrorMessage(error));
       }
-      await ref.read(cartStateProvider.notifier).refresh();
+      unawaited(ref.read(cartStateProvider.notifier).refresh());
     } finally {
       if (mounted) {
         setState(() => _submitting = false);

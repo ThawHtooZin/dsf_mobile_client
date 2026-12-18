@@ -61,11 +61,14 @@ void main() {
     lessonRow.onTap!();
     await tester.pumpAndSettle();
     expect(
-      router.routerDelegate.currentConfiguration.uri.path,
+      router.routerDelegate.currentConfiguration.last.matchedLocation,
       '/training/student-videos/12/lessons/32',
     );
     expect(
-      router.routerDelegate.currentConfiguration.uri.queryParameters['section'],
+      (router.routerDelegate.currentConfiguration.last as ImperativeRouteMatch)
+          .matches
+          .uri
+          .queryParameters['section'],
       'primary',
     );
   });

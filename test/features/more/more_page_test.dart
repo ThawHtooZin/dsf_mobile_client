@@ -1,6 +1,11 @@
+import '../../support/landing_test_helpers.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
+import 'package:dsf_mobile_client/core/localization/language_selector.dart';
 import 'package:dsf_mobile_client/app/dsf_app.dart';
 import 'package:dsf_mobile_client/features/auth/auth_dependencies.dart';
-import 'package:dsf_mobile_client/features/auth/presentation/pages/profile_page.dart';
+import 'package:dsf_mobile_client/features/auth/presentation/pages/sign_in_page.dart';
+import 'package:dsf_mobile_client/features/home/presentation/pages/home_page.dart';
+import 'package:dsf_mobile_client/features/home/presentation/widgets/home_header.dart';
 import 'package:dsf_mobile_client/features/ecommerce/domain/entities/commerce_models.dart';
 import 'package:dsf_mobile_client/core/network/api_client.dart';
 import 'package:dsf_mobile_client/features/auth/domain/entities/auth_user.dart';
@@ -13,6 +18,7 @@ import 'package:dsf_mobile_client/features/ecommerce/presentation/pages/item_det
 import 'package:dsf_mobile_client/features/more/presentation/models/more_menu_content.dart';
 import 'package:dsf_mobile_client/features/more/presentation/pages/more_page.dart';
 import 'package:dsf_mobile_client/features/more/presentation/widgets/more_menu_group.dart';
+import 'package:dsf_mobile_client/features/public_content/public_content_dependencies.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,17 +26,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../support/responsive_test_helpers.dart';
 import '../ecommerce/ecommerce_test_support.dart';
+import '../public_content/training_test_support.dart';
 
 void main() {
-  testWidgets('signed-in account opens a read-only profile', (tester) async {
-    final router = GoRouter(
-      initialLocation: '/more',
-      routes: [
-        GoRoute(path: '/more', builder: (_, _) => const MorePage()),
-        GoRoute(path: '/profile', builder: (_, _) => const ProfilePage()),
-      ],
-    );
-    addTearDown(router.dispose);
+  testWidgets('signed-in users can sign out and open school registration', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -39,22 +40,25 @@ void main() {
             () => TestCartStateController(const Cart.empty()),
           ),
         ],
-        child: MaterialApp.router(routerConfig: router),
+        child: const MaterialApp(home: MorePage()),
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('guest-sign-in-button')), findsNothing);
+    expect(find.byKey(const ValueKey('more-profile-card')), findsOneWidget);
+    expect(find.text('Aung Aung'), findsOneWidget);
+    expect(find.byKey(const ValueKey('more-sign-out-button')), findsOneWidget);
     expect(
-      find.byKey(const ValueKey('more-item-account-sign-in')),
+      find.byKey(const ValueKey('more-item-training-school-registration')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('more-item-account-profile')),
       findsNothing,
     );
-    final profile = find.byKey(const ValueKey('more-item-account-profile'));
-    await tester.ensureVisible(profile);
-    await tester.tap(profile);
-    await tester.pumpAndSettle();
-    expect(find.byType(ProfilePage), findsOneWidget);
-    expect(find.text('Aung Aung'), findsOneWidget);
-    expect(find.text('member@example.com'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('more-item-info-announcements')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Training menu items open their destination routes', (
@@ -111,9 +115,7 @@ void main() {
     }
   });
 
-  testWidgets('More Info shortcuts open their public list routes', (
-    tester,
-  ) async {
+  testWidgets('More Info opens activities and announcements', (tester) async {
     final router = GoRouter(
       initialLocation: '/more',
       routes: [
@@ -142,43 +144,53 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final activities = find.byKey(const ValueKey('more-item-info-activities'));
     final announcements = find.byKey(
       const ValueKey('more-item-info-announcements'),
     );
-    await tester.ensureVisible(announcements);
-    await tester.tap(announcements);
-    await tester.pumpAndSettle();
-    expect(find.text('Announcement list destination'), findsOneWidget);
-
-    router.go('/more');
-    await tester.pumpAndSettle();
-    final activities = find.byKey(const ValueKey('more-item-info-activities'));
+    expect(
+      tester.getTopLeft(announcements).dy,
+      greaterThan(tester.getTopLeft(activities).dy),
+    );
     await tester.ensureVisible(activities);
     await tester.tap(activities);
     await tester.pumpAndSettle();
     expect(find.text('Activity list destination'), findsOneWidget);
+    router.go('/more');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(announcements);
+    await tester.tap(announcements);
+    await tester.pumpAndSettle();
+    expect(find.text('Announcement list destination'), findsOneWidget);
   });
 
-  testWidgets('renders profile, ecommerce entries, and the badge', (
+  testWidgets('renders guest menus without account or school registration', (
     tester,
   ) async {
     await _pumpMore(tester);
 
-    expect(find.text('ဧည့်သည် အကောင့်'), findsOneWidget);
-    expect(find.text('Dhamma School Member'), findsNothing);
+    expect(find.byKey(const ValueKey('more-profile-card')), findsOneWidget);
     expect(find.byKey(const ValueKey('guest-sign-in-button')), findsOneWidget);
     expect(find.byKey(const ValueKey('guest-register-button')), findsOneWidget);
-    expect(find.text('LEARN'), findsOneWidget);
-    expect(find.text('SHOP'), findsOneWidget);
-    expect(find.text('ACCOUNT'), findsOneWidget);
-    expect(find.text('INFO'), findsOneWidget);
-    expect(find.text('ABOUT DSF'), findsOneWidget);
-    expect(find.text('5'), findsOneWidget);
+    expect(find.byKey(const ValueKey('more-sign-out-button')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('more-item-training-school-registration')),
+      findsNothing,
+    );
+    expect(find.text(tr('LEARN')), findsOneWidget);
+    expect(find.text(tr('SHOP')), findsNothing);
+    for (final key in [
+      'more-item-shop-shop',
+      'more-item-shop-cart',
+      'more-item-shop-orders',
+    ]) {
+      expect(find.byKey(ValueKey(key)), findsNothing);
+    }
+    expect(find.text(tr('ACCOUNT')), findsNothing);
+    expect(find.text(tr('INFO')), findsOneWidget);
 
     for (final group
-        in MoreMenuContent.preview
-            .forSession(isLoggedIn: false, cartItemCount: 0)
-            .groups) {
+        in MoreMenuContent.preview.forSession(isLoggedIn: false).groups) {
       for (final item in group.items) {
         expect(
           find.byKey(ValueKey('more-item-${group.id}-${item.id}')),
@@ -187,38 +199,92 @@ void main() {
       }
     }
 
-    expect(find.byTooltip('Back to Home'), findsOneWidget);
+    expect(find.byTooltip(tr('Back')), findsOneWidget);
   });
 
-  testWidgets('Shop entry opens API-backed Shop', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          authRepositoryProvider.overrideWithValue(_GuestRepository()),
-          shopItemsProvider.overrideWith((ref) async => const []),
-        ],
-        child: const DsfApp(),
-      ),
+  testWidgets('Shop tab opens the catalog and exposes Cart and Orders', (
+    tester,
+  ) async {
+    await _pumpGuestShop(tester, FakeEcommerceRepository());
+    expect(find.byTooltip(tr('Open Cart')), findsOneWidget);
+    expect(find.byTooltip(tr('Orders')), findsOneWidget);
+  });
+
+  testWidgets('guest Cart icon uses the existing sign-in flow', (tester) async {
+    await _pumpGuestShop(tester, FakeEcommerceRepository());
+    await tester.tap(find.byTooltip(tr('Open Cart')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('sign-in-email-field')), findsOneWidget);
+  });
+
+  for (final systemBack in [false, true]) {
+    testWidgets(
+      'canceling guest Cart preserves navigation with ${systemBack ? 'system' : 'toolbar'} Back',
+      (tester) async {
+        await _pumpGuestShop(tester, FakeEcommerceRepository());
+        await tester.tap(find.byTooltip(tr('Open Cart')));
+        await tester.pumpAndSettle();
+        expect(find.byType(SignInPage), findsOneWidget);
+
+        if (systemBack) {
+          await tester.binding.handlePopRoute();
+        } else {
+          await tester.tap(find.byTooltip(tr('Back')));
+        }
+        await tester.pumpAndSettle();
+        expect(find.byType(ShopPage), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('home-more-button')));
+        await tester.pumpAndSettle();
+        expect(find.byType(MorePage), findsOneWidget);
+
+        if (systemBack) {
+          await tester.binding.handlePopRoute();
+        } else {
+          await tester.tap(find.byKey(const ValueKey('more-back-button')));
+        }
+        await tester.pumpAndSettle();
+        expect(find.byType(ShopPage), findsOneWidget);
+
+        await tester.tap(find.text(tr('ပင်မ')).hitTestable());
+        await tester.pumpAndSettle();
+        expect(find.byType(HomePage).hitTestable(), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('home-more-button')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('more-back-button')));
+        await tester.pumpAndSettle();
+        expect(find.byType(HomePage).hitTestable(), findsOneWidget);
+        expect(find.byType(SignInPage), findsNothing);
+      },
     );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('landing-continue')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('home-more-button')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('more-item-shop-shop')));
-    await tester.pumpAndSettle();
+  }
 
-    expect(find.text('Shop is empty'), findsOneWidget);
-  });
-
-  testWidgets('guest Cart entry uses the existing sign-in flow', (
+  testWidgets('language control appears only on Home without a profile icon', (
     tester,
   ) async {
     await _pumpMore(tester);
-    await tester.tap(find.byKey(const ValueKey('more-item-shop-cart')));
-    await tester.pumpAndSettle();
+    expect(find.byType(LanguageAction).hitTestable(), findsNothing);
 
-    expect(find.byKey(const ValueKey('sign-in-email-field')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('more-back-button')));
+    await tester.pumpAndSettle();
+    final header = find.byType(HomeHeader);
+    expect(
+      find.descendant(of: header, matching: find.byType(LanguageAction)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: header, matching: find.byIcon(Icons.person_outline)),
+      findsNothing,
+    );
+
+    await tester.tap(find.text(tr('ဈေးဝယ်')).hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.byType(LanguageAction).hitTestable(), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('home-more-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('guest-sign-in-button')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SignInPage), findsOneWidget);
+    expect(find.byType(LanguageAction).hitTestable(), findsNothing);
   });
 
   testWidgets('guest Add to Cart opens sign-in without mutating cart', (
@@ -227,7 +293,7 @@ void main() {
     final repository = FakeEcommerceRepository();
     await _pumpGuestShop(tester, repository);
 
-    await tester.tap(find.text('Add to Cart'));
+    await tester.tap(find.text(tr('Add to Cart')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('sign-in-email-field')), findsOneWidget);
@@ -245,37 +311,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ItemDetailPage), findsOneWidget);
 
-    await tester.tap(find.text('Add to Cart').last);
+    await tester.tap(find.text(tr('Add to Cart')).last);
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('sign-in-email-field')), findsOneWidget);
     expect(repository.addedItemId, isNull);
+    await tester.tap(find.byTooltip(tr('Back')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ItemDetailPage), findsOneWidget);
   });
 
-  testWidgets('menu rows are inert and back returns to Home', (tester) async {
+  testWidgets('More hides unlinked entries and back returns to Home', (
+    tester,
+  ) async {
     await _pumpMore(tester);
 
-    final item = MoreMenuContent.preview.groups.first.items.first;
-    await tester.tap(
-      find.byKey(ValueKey('more-item-learn-${item.id}')),
-      warnIfMissed: false,
+    expect(find.text(tr('ABOUT DSF')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('more-item-learn-publications')),
+      findsOneWidget,
     );
-    await tester.pumpAndSettle();
-
-    expect(find.text('LEARN'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('more-back-button')));
     await tester.pumpAndSettle();
 
-    expect(find.text('ဓမ္မစကူးလ်\nဖောင်ဒေးရှင်း(ဗဟိုရုံး)'), findsOneWidget);
+    expect(
+      find.text(tr('ဓမ္မစကူးလ်\nဖောင်ဒေးရှင်း(ဗဟိုရုံး)')),
+      findsOneWidget,
+    );
     expect(
       find.byKey(const ValueKey('home-bottom-navigation')),
       findsOneWidget,
     );
   });
 
-  testWidgets('session lookup errors show retry without guest actions', (
-    tester,
-  ) async {
+  testWidgets('More shows retry when session lookup fails', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -292,10 +361,10 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('guest-sign-in-button')), findsNothing);
-    expect(find.byKey(const ValueKey('guest-register-button')), findsNothing);
+    expect(find.text(tr('LEARN')), findsOneWidget);
   });
 
-  testWidgets('configuration errors are shown without a provider crash', (
+  testWidgets('configuration errors do not expose protected menu entries', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -312,7 +381,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('API_BASE_URL'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('more-item-training-school-registration')),
+      findsNothing,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -342,7 +414,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('ABOUT DSF'), findsOneWidget);
+    expect(find.text(tr('LEARN')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -367,7 +439,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull, reason: 'Viewport: $viewport');
-      expect(find.text('ABOUT DSF'), findsOneWidget);
+      expect(find.text(tr('LEARN')), findsOneWidget);
       expect(
         tester.getSize(find.byKey(const ValueKey('more-content-scroll'))).width,
         viewport.width,
@@ -377,17 +449,8 @@ void main() {
       expect(tester.getSize(backButton).height, greaterThanOrEqualTo(48));
       expect(tester.getTopLeft(backButton).dy, greaterThanOrEqualTo(24));
 
-      final signInButton = find.byKey(const ValueKey('guest-sign-in-button'));
-      final registerButton = find.byKey(
-        const ValueKey('guest-register-button'),
-      );
-      expect(tester.getSize(signInButton).height, greaterThanOrEqualTo(48));
-      expect(tester.getSize(registerButton).height, greaterThanOrEqualTo(48));
-      expect(tester.getTopLeft(signInButton).dx, greaterThanOrEqualTo(0));
-      expect(
-        tester.getBottomRight(registerButton).dx,
-        lessThanOrEqualTo(viewport.width),
-      );
+      final menuItem = find.byKey(const ValueKey('more-item-training-tot'));
+      expect(tester.getSize(menuItem).height, greaterThanOrEqualTo(48));
     }
   });
 }
@@ -397,14 +460,19 @@ Future<void> _pumpMore(WidgetTester tester) async {
     ProviderScope(
       overrides: [
         authRepositoryProvider.overrideWithValue(_GuestRepository()),
+        ecommerceRepositoryProvider.overrideWithValue(
+          FakeEcommerceRepository(),
+        ),
+        publicContentRepositoryProvider.overrideWithValue(
+          FakeTrainingRepository(),
+        ),
         shopItemsProvider.overrideWith((ref) async => const []),
       ],
       child: const DsfApp(),
     ),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(const ValueKey('landing-continue')));
-  await tester.pumpAndSettle();
+  await enterHomeFromLanding(tester);
   await tester.tap(find.byKey(const ValueKey('home-more-button')));
   await tester.pumpAndSettle();
 }
@@ -418,6 +486,9 @@ Future<void> _pumpGuestShop(
       overrides: [
         authRepositoryProvider.overrideWithValue(_GuestRepository()),
         ecommerceRepositoryProvider.overrideWithValue(repository),
+        publicContentRepositoryProvider.overrideWithValue(
+          FakeTrainingRepository(),
+        ),
         shopItemsProvider.overrideWith((ref) async => repository.items),
         shopItemProvider.overrideWith(
           (ref, itemId) async => repository.items.first,
@@ -427,9 +498,8 @@ Future<void> _pumpGuestShop(
     ),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(const ValueKey('landing-continue')));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('ဈေးဝယ်'));
+  await enterHomeFromLanding(tester);
+  await tester.tap(find.text(tr('ဈေးဝယ်')));
   await tester.pumpAndSettle();
   expect(find.byType(ShopPage), findsOneWidget);
 }

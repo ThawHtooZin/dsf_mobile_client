@@ -27,6 +27,18 @@ abstract final class DsfRadii {
   static const pill = 20.0;
 }
 
+abstract final class DsfTypography {
+  static const smallLabel = 11.0;
+  static const caption = 12.0;
+  static const label = 14.0;
+  static const body = 16.0;
+  static const section = 18.0;
+  static const title = 20.0;
+  static const heading = 24.0;
+  static const display = 28.0;
+  static const hero = 32.0;
+}
+
 abstract final class DsfTheme {
   static final light = ThemeData(
     useMaterial3: true,
@@ -40,11 +52,23 @@ abstract final class DsfTheme {
           onSurface: DsfColors.text,
         ),
     scaffoldBackgroundColor: DsfColors.background,
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+      },
+    ),
     dividerColor: DsfColors.border,
     appBarTheme: const AppBarTheme(
       backgroundColor: DsfColors.primary,
       foregroundColor: Colors.white,
       elevation: 0,
+      titleTextStyle: TextStyle(
+        color: Colors.white,
+        fontSize: DsfTypography.title,
+        fontWeight: FontWeight.w600,
+      ),
     ),
     cardTheme: CardThemeData(
       color: DsfColors.surface,
@@ -56,9 +80,20 @@ abstract final class DsfTheme {
       ),
     ),
     textTheme: const TextTheme(
-      bodyMedium: TextStyle(color: DsfColors.text),
-      bodyLarge: TextStyle(color: DsfColors.text),
-      titleMedium: TextStyle(color: DsfColors.text),
+      bodySmall: TextStyle(fontSize: DsfTypography.caption),
+      bodyMedium: TextStyle(
+        color: DsfColors.text,
+        fontSize: DsfTypography.label,
+      ),
+      bodyLarge: TextStyle(color: DsfColors.text, fontSize: DsfTypography.body),
+      titleMedium: TextStyle(
+        color: DsfColors.text,
+        fontSize: DsfTypography.body,
+      ),
+      titleLarge: TextStyle(fontSize: DsfTypography.title),
+      labelSmall: TextStyle(fontSize: DsfTypography.smallLabel),
+      labelMedium: TextStyle(fontSize: DsfTypography.caption),
+      labelLarge: TextStyle(fontSize: DsfTypography.label),
     ),
   );
 }

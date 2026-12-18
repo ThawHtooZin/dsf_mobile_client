@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:dsf_mobile_client/features/ecommerce/domain/entities/commerce_models.dart'
     hide OrdersPage;
 import 'package:dsf_mobile_client/features/ecommerce/domain/failures/commerce_failure.dart';
@@ -226,6 +227,50 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Your cart is empty'), findsOneWidget);
     expect(repository.cart.items, isEmpty);
+  });
+
+  testWidgets('Shop keeps the blurred cart summary and action on one row', (
+    tester,
+  ) async {
+    const cart = Cart(
+      id: 1,
+      items: [
+        CartLine(
+          itemId: 8,
+          name: 'Textbook',
+          category: 'Books',
+          imageUrl: 'https://example.test/textbook.jpg',
+          isActive: true,
+          maxStock: 4,
+          unitPrice: 3500,
+          quantity: 2,
+          subtotal: 7000,
+        ),
+      ],
+      subtotal: 7000,
+    );
+    addTearDown(() => resetResponsiveTestViewport(tester));
+    await _pumpPage(
+      tester,
+      const ShopPage(),
+      FakeEcommerceRepository(initialCart: cart),
+      initialCart: cart,
+      viewport: const Size(320, 640),
+    );
+
+    expect(find.byType(ImageFiltered), findsOneWidget);
+    final summary = find.textContaining('7,000 MMK');
+    final action = find.widgetWithText(FilledButton, 'View Cart');
+    expect(summary, findsOneWidget);
+    expect(action, findsOneWidget);
+    expect(
+      tester.getRect(summary).right,
+      lessThan(tester.getRect(action).left),
+    );
+    expect(
+      (tester.getCenter(summary).dy - tester.getCenter(action).dy).abs(),
+      lessThan(32),
+    );
   });
 
   testWidgets('Cart refreshes confirmed data and surfaces mutation conflicts', (
@@ -515,6 +560,42 @@ void main() {
     expect(find.text('Payment upload failed. Try again.'), findsOneWidget);
   });
 
+  testWidgets('a timed out payment stops loading and asks to check Orders', (
+    tester,
+  ) async {
+    final repository = _PendingPaymentRepository();
+    await _pumpPage(
+      tester,
+      const PaymentPage(orderId: 13),
+      repository,
+      slipPicker: FakePaymentSlipPicker(
+        SelectedPaymentSlip(
+          bytes: base64Decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAX+XDSwAAAABJRU5ErkJggg==',
+          ),
+          fileName: 'payment.png',
+        ),
+      ),
+    );
+    await tester.tap(find.text('Choose Slip Image (JPG, PNG, up to 5 MB)'));
+    await tester.pumpAndSettle();
+    final submit = find.widgetWithText(FilledButton, 'Submit Payment Slip');
+    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(submit);
+    await tester.pumpAndSettle();
+    await tester.tap(submit);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+    expect(repository.paymentSubmissionCalls, 1);
+    expect(
+      find.text(TranslationRuntime.messages.checkOrdersBeforeSubmittingAgain),
+      findsOneWidget,
+    );
+    expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+  });
+
   testWidgets('KPay rejects files larger than the upload limit', (
     tester,
   ) async {
@@ -783,6 +864,20 @@ class _AuthenticatedAuthStateController extends AuthStateController {
   @override
   Future<AuthUser?> build() async =>
       const AuthUser(id: 1, name: 'Test User', email: 'test@example.com');
+}
+
+class _PendingPaymentRepository extends FakeEcommerceRepository {
+  @override
+  Future<ShopOrder> submitPayment({
+    required int orderId,
+    required int paymentMethodId,
+    required int amount,
+    required Uint8List slipBytes,
+    required String fileName,
+  }) {
+    paymentSubmissionCalls++;
+    return Completer<ShopOrder>().future;
+  }
 }
 
 Future<void> _enterDeliveryDetails(WidgetTester tester) async {

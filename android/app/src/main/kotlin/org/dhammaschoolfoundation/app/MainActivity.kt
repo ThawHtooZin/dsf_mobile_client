@@ -1,4 +1,4 @@
-package com.example.dsf_mobile_client
+package org.dhammaschoolfoundation.app
 
 import android.Manifest
 import android.content.ContentValues

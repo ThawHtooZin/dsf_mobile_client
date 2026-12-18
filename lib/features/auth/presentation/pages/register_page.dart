@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:dsf_mobile_client/core/navigation/page_links.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,6 +21,24 @@ class RegisterPage extends ConsumerStatefulWidget {
 
 class _RegisterPageState extends ConsumerState<RegisterPage> {
   final _formKey = GlobalKey<FormState>();
+
+  Locale? _validationLocale;
+  bool _hasValidated = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final locale = Localizations.localeOf(context);
+    if (_validationLocale != null &&
+        _validationLocale != locale &&
+        _hasValidated) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _formKey.currentState?.validate();
+      });
+    }
+    _validationLocale = locale;
+  }
+
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -40,6 +62,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     if (_isSubmitting) {
       return;
     }
+    _hasValidated = true;
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -87,7 +110,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       return requiredError;
     }
     if (!value!.contains('@') || value.startsWith('@') || value.endsWith('@')) {
-      return 'Enter a valid email address';
+      return tr("Enter a valid email address");
     }
     return null;
   }
@@ -99,11 +122,12 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return AuthPageScaffold(
-      title: 'Create Account',
+      title: tr("Create Account"),
       child: Column(
         children: [
-          const AuthBrandHeader(heading: 'Join Dhamma School Foundation'),
+          AuthBrandHeader(heading: tr("Join Dhamma School Foundation")),
           const SizedBox(height: DsfSpacing.lg),
           AuthFormPanel(
             child: Form(
@@ -113,8 +137,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 children: [
                   AuthTextField(
                     fieldKey: const ValueKey('register-name-field'),
-                    label: 'Full Name',
-                    hint: 'Enter your full name',
+                    label: tr("Full Name"),
+                    hint: tr("Enter your full name"),
                     prefixIcon: Icons.person_outline,
                     controller: _nameController,
                     keyboardType: TextInputType.name,
@@ -125,7 +149,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   const SizedBox(height: DsfSpacing.md),
                   AuthTextField(
                     fieldKey: const ValueKey('register-email-field'),
-                    label: 'Email Address',
+                    label: tr("Email Address"),
                     hint: 'name@example.com',
                     prefixIcon: Icons.alternate_email,
                     controller: _emailController,
@@ -137,8 +161,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   const SizedBox(height: DsfSpacing.md),
                   AuthTextField(
                     fieldKey: const ValueKey('register-password-field'),
-                    label: 'Password',
-                    hint: 'Create a password',
+                    label: tr("Password"),
+                    hint: tr("Create a password"),
                     prefixIcon: Icons.lock_outline,
                     controller: _passwordController,
                     textInputAction: TextInputAction.next,
@@ -149,15 +173,15 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                         return requiredError;
                       }
                       if (value!.length < 8) {
-                        return 'Use at least 8 characters';
+                        return tr('Use at least 8 characters');
                       }
                       return null;
                     },
                     serverErrorText: _serverError('password'),
                     suffixIcon: IconButton(
                       tooltip: _obscurePassword
-                          ? 'Show password'
-                          : 'Hide password',
+                          ? tr("Show password")
+                          : tr("Hide password"),
                       onPressed: () {
                         setState(() => _obscurePassword = !_obscurePassword);
                       },
@@ -172,8 +196,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   const SizedBox(height: DsfSpacing.md),
                   AuthTextField(
                     fieldKey: const ValueKey('register-confirm-password-field'),
-                    label: 'Confirm Password',
-                    hint: 'Re-enter your password',
+                    label: tr("Confirm Password"),
+                    hint: tr("Re-enter your password"),
                     prefixIcon: Icons.lock_outline,
                     controller: _confirmationController,
                     textInputAction: TextInputAction.done,
@@ -184,15 +208,15 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                         return requiredError;
                       }
                       if (value != _passwordController.text) {
-                        return 'Passwords do not match';
+                        return tr('Passwords do not match');
                       }
                       return null;
                     },
                     serverErrorText: _serverError('password_confirmation'),
                     suffixIcon: IconButton(
                       tooltip: _obscureConfirmation
-                          ? 'Show password'
-                          : 'Hide password',
+                          ? tr("Show password")
+                          : tr("Hide password"),
                       onPressed: () {
                         setState(() {
                           _obscureConfirmation = !_obscureConfirmation;
@@ -209,11 +233,11 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   const SizedBox(height: DsfSpacing.lg),
                   if (_formError != null) ...[
                     Text(
-                      _formError!,
+                      tr(_formError!),
                       key: const ValueKey('register-error'),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.error,
-                        fontSize: 12,
+                        fontSize: DsfTypography.caption,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -230,7 +254,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                               height: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Create Account'),
+                          : Text(tr("Create Account")),
                     ),
                   ),
                 ],
@@ -242,16 +266,17 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text('Already have an account?'),
+              Text(tr("Already have an account?")),
               TextButton(
                 key: const ValueKey('open-sign-in-button'),
-                onPressed: () => context.push(
+                onPressed: () => PageLinks.open(
+                  context,
                   authRouteWithNext(
                     '/sign-in',
                     GoRouterState.of(context).uri.queryParameters['next'],
                   ),
                 ),
-                child: const Text('Sign In'),
+                child: Text(tr("Sign In")),
               ),
             ],
           ),
@@ -262,6 +287,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
 }
 
 String _errorMessage(Object error) {
+  if (error is TimeoutException) {
+    return 'The request timed out. Check your connection and retry.';
+  }
   if (error is AuthFailure) {
     return error.message;
   }

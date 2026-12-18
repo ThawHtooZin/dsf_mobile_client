@@ -275,8 +275,8 @@ void main() {
         '/api/orders/13',
       ]);
       expect(paymentRequest.headers['X-XSRF-TOKEN'], 'csrf-value');
-      expect(paymentRequest.sendTimeout, const Duration(seconds: 120));
-      expect(paymentRequest.receiveTimeout, const Duration(seconds: 30));
+      expect(paymentRequest.sendTimeout, const Duration(seconds: 10));
+      expect(paymentRequest.receiveTimeout, const Duration(seconds: 10));
       expect(form.fields.map((field) => field.key), [
         'payment_method_id',
         'amount',

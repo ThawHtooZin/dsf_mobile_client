@@ -1,5 +1,8 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/network/loading_deadline.dart';
 import '../../../../core/theme/dsf_theme.dart';
 import '../../domain/entities/media_models.dart';
 
@@ -36,7 +39,7 @@ class _MediaCollectionViewState<T> extends State<MediaCollectionView<T>> {
 
   Future<void> _load() async {
     try {
-      final page = await widget.loadPage(_nextPage);
+      final page = await withLoadingDeadline(() => widget.loadPage(_nextPage));
       if (!mounted) return;
       setState(() {
         _items.addAll(page.items);
@@ -45,7 +48,10 @@ class _MediaCollectionViewState<T> extends State<MediaCollectionView<T>> {
         _loading = false;
         _failed = false;
       });
-    } catch (_) {
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint('Media collection page $_nextPage failed: $error');
+      }
       if (!mounted) return;
       setState(() {
         _loading = false;
@@ -65,6 +71,7 @@ class _MediaCollectionViewState<T> extends State<MediaCollectionView<T>> {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     final children = <Widget>[
       if (_items.isNotEmpty) ...widget.buildItems(context, _items),
       if (_loading)
@@ -77,11 +84,11 @@ class _MediaCollectionViewState<T> extends State<MediaCollectionView<T>> {
           padding: const EdgeInsets.all(DsfSpacing.lg),
           child: Column(
             children: [
-              const Text('Unable to load media. Please try again.'),
+              Text(tr("Unable to load media. Please try again.")),
               TextButton.icon(
                 onPressed: _retry,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Retry'),
+                label: Text(tr("Retry")),
               ),
             ],
           ),
@@ -89,7 +96,7 @@ class _MediaCollectionViewState<T> extends State<MediaCollectionView<T>> {
       else if (_items.isEmpty && !_hasNext)
         Padding(
           padding: const EdgeInsets.all(DsfSpacing.xl),
-          child: Center(child: Text(widget.emptyMessage)),
+          child: Center(child: Text(tr(widget.emptyMessage))),
         )
       else if (_hasNext)
         Padding(
@@ -97,7 +104,7 @@ class _MediaCollectionViewState<T> extends State<MediaCollectionView<T>> {
           child: Center(
             child: OutlinedButton(
               onPressed: _retry,
-              child: const Text('Load more'),
+              child: Text(tr("Load more")),
             ),
           ),
         ),

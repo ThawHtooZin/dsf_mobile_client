@@ -1,3 +1,4 @@
+import 'package:dsf_mobile_client/core/theme/dsf_theme.dart';
 import 'package:dsf_mobile_client/features/public_content/domain/failures/public_content_failure.dart';
 import 'package:dsf_mobile_client/features/public_content/domain/repositories/public_content_repository.dart';
 import 'package:dsf_mobile_client/features/public_content/presentation/pages/training_collection_page.dart';
@@ -50,35 +51,58 @@ void main() {
     courseCard.onTap!();
     await tester.pumpAndSettle();
     expect(
-      router.routerDelegate.currentConfiguration.uri.path,
+      router.routerDelegate.currentConfiguration.last.matchedLocation,
       '/training/student-videos/11',
     );
     expect(
-      router.routerDelegate.currentConfiguration.uri.queryParameters['section'],
+      (router.routerDelegate.currentConfiguration.last as ImperativeRouteMatch)
+          .matches
+          .uri
+          .queryParameters['section'],
       'middle',
     );
   });
 
-  testWidgets('category selector updates route and loads its category', (
+  testWidgets('category selector updates content and preserves Back', (
     tester,
   ) async {
     final repository = FakeTrainingRepository(
       courses: [testVideoCourse(id: 19, section: 'high', title: 'High course')],
     );
-    final router = _router(initialSection: 'primary');
+    final router = _router(initialSection: 'primary', startAtMore: true);
     addTearDown(router.dispose);
 
     await tester.pumpWidget(_app(router, repository));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open training'));
+    await tester.pumpAndSettle();
+    final routeBeforeSelection = router.routerDelegate.currentConfiguration;
     await tester.tap(find.byKey(const ValueKey('training-section-high')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 20));
+    await tester.pumpAndSettle();
 
     expect(
-      router.routeInformationProvider.value.uri.queryParameters['section'],
-      'high',
+      router.routerDelegate.currentConfiguration,
+      same(routeBeforeSelection),
     );
     expect(find.text('High course'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(
+      tester.getTopLeft(find.byType(TrainingCollectionPage)).dx,
+      greaterThan(0),
+    );
+    expect(find.text('Open training'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('Open training'), findsOneWidget);
+
+    await tester.tap(find.text('Open training'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('training-section-middle')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Open training'), findsOneWidget);
   });
 
   testWidgets('shows concise empty and retryable error states', (tester) async {
@@ -122,9 +146,24 @@ void main() {
   });
 }
 
-GoRouter _router({String initialSection = 'middle'}) => GoRouter(
-  initialLocation: '/training/student-videos?section=$initialSection',
+GoRouter _router({
+  String initialSection = 'middle',
+  bool startAtMore = false,
+}) => GoRouter(
+  initialLocation: startAtMore
+      ? '/more'
+      : '/training/student-videos?section=$initialSection',
   routes: [
+    GoRoute(
+      path: '/more',
+      builder: (context, state) => Scaffold(
+        body: TextButton(
+          onPressed: () =>
+              context.push('/training/student-videos?section=$initialSection'),
+          child: const Text('Open training'),
+        ),
+      ),
+    ),
     GoRoute(
       path: '/training/student-videos',
       builder: (context, state) => TrainingCollectionPage(
@@ -146,6 +185,9 @@ GoRouter _router({String initialSection = 'middle'}) => GoRouter(
 Widget _app(GoRouter router, PublicContentRepository repository) {
   return ProviderScope(
     overrides: [publicContentRepositoryProvider.overrideWithValue(repository)],
-    child: MaterialApp.router(routerConfig: router),
+    child: MaterialApp.router(
+      theme: DsfTheme.light.copyWith(platform: TargetPlatform.android),
+      routerConfig: router,
+    ),
   );
 }

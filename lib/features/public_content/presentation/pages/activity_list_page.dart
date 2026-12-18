@@ -1,3 +1,4 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -82,8 +83,9 @@ class _ActivityListPageState extends ConsumerState<ActivityListPage> {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return PublicContentScaffold(
-      title: 'လုပ်ဆောင်ချက်များ',
+      title: tr("လုပ်ဆောင်ချက်များ"),
       body: SafeArea(
         top: false,
         child: RefreshIndicator(
@@ -93,9 +95,9 @@ class _ActivityListPageState extends ConsumerState<ActivityListPage> {
               : _error != null && _items.isEmpty
               ? PublicContentError(error: _error!, onRetry: _load)
               : _items.isEmpty
-              ? const PublicContentEmpty(
-                  title: 'No activities',
-                  message: 'Active activities will appear here.',
+              ? PublicContentEmpty(
+                  title: tr("No activities"),
+                  message: tr("Active activities will appear here."),
                 )
               : ListView.builder(
                   key: const ValueKey('activity-list'),

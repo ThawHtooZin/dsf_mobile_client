@@ -1,6 +1,7 @@
+import 'package:dsf_mobile_client/core/navigation/page_links.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../../../public_content/presentation/widgets/public_content_state_widgets.dart';
@@ -15,25 +16,26 @@ class PublicationsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    watchLocale(context);
     final repository = ref.watch(mediaRepositoryProvider);
     return PublicContentScaffold(
-      title: 'Magazines & Journals',
+      title: tr("Magazines & Journals"),
       body: MediaCollectionView<Publication>(
         loadPage: repository.publications,
-        emptyMessage: 'No publications yet.',
+        emptyMessage: tr("No publications yet."),
         buildItems: (context, items) => [
           for (final journal in [false, true]) ...[
             Padding(
               padding: const EdgeInsets.symmetric(vertical: DsfSpacing.md),
               child: Text(
-                journal ? 'Published journals' : 'Published magazines',
+                journal ? tr("Published journals") : tr("Published magazines"),
                 style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
             if (!items.any((item) => item.isJournal == journal))
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(bottom: DsfSpacing.md),
-                child: Text('No entries in this section so far.'),
+                child: Text(tr("No entries in this section so far.")),
               ),
             for (final item in items.where((item) => item.isJournal == journal))
               Padding(
@@ -42,7 +44,8 @@ class PublicationsPage extends ConsumerWidget {
                   publication: item,
                   onRead: item.previewUrl == null
                       ? null
-                      : () => context.push(
+                      : () => PageLinks.open(
+                          context,
                           '/media/publications/read',
                           extra: item,
                         ),

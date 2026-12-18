@@ -1,3 +1,5 @@
+import '../../support/landing_test_helpers.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'dart:async';
 
 import 'package:dsf_mobile_client/app/dsf_app.dart';
@@ -5,14 +7,19 @@ import 'package:dsf_mobile_client/features/auth/domain/entities/auth_user.dart';
 import 'package:dsf_mobile_client/features/auth/domain/failures/auth_failure.dart';
 import 'package:dsf_mobile_client/features/auth/domain/repositories/auth_repository.dart';
 import 'package:dsf_mobile_client/features/auth/auth_dependencies.dart';
+import 'package:dsf_mobile_client/features/auth/presentation/providers/auth_state_provider.dart';
+import 'package:dsf_mobile_client/features/more/presentation/pages/more_page.dart';
+import 'package:dsf_mobile_client/features/ecommerce/ecommerce_dependencies.dart';
+import 'package:dsf_mobile_client/features/public_content/public_content_dependencies.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../ecommerce/ecommerce_test_support.dart';
+import '../public_content/training_test_support.dart';
+
 void main() {
-  testWidgets('manual login shows only the API name in More and logout works', (
-    tester,
-  ) async {
+  testWidgets('manual login enables sign out from More', (tester) async {
     final repository = _FakeAuthRepository();
     await _pumpApp(tester, repository);
     await _openSignIn(tester);
@@ -30,19 +37,12 @@ void main() {
 
     expect(repository.loginEmail, 'member@example.com');
     expect(repository.loginPassword, 'password123');
-    expect(find.text('Aung Aung'), findsOneWidget);
-    expect(find.text('Dhamma School Member'), findsNothing);
-    expect(
-      find.byKey(const ValueKey('more-authenticated-subtitle')),
-      findsNothing,
-    );
-
+    _expectSignedIn(tester);
     await tester.tap(find.byKey(const ValueKey('more-sign-out-button')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey('guest-sign-in-button')), findsOneWidget);
-    expect(find.byKey(const ValueKey('guest-register-button')), findsOneWidget);
-    expect(find.text('Aung Aung'), findsNothing);
+    expect(find.byKey(const ValueKey('more-sign-out-button')), findsNothing);
+    expect(_currentUser(tester), isNull);
   });
 
   testWidgets('registration sends the confirmed password and authenticates', (
@@ -75,7 +75,7 @@ void main() {
     expect(repository.registerEmail, 'thiri@example.com');
     expect(repository.registerPassword, 'password123');
     expect(repository.registerPasswordConfirmation, 'password123');
-    expect(find.text('Aung Aung'), findsOneWidget);
+    _expectSignedIn(tester);
   });
 
   testWidgets('registration displays backend field validation errors', (
@@ -111,9 +111,12 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('register-submit-button')));
     await tester.pumpAndSettle();
 
-    expect(find.text('The email has already been taken.'), findsOneWidget);
+    expect(
+      find.text(TranslationRuntime.messages.emailAlreadyRegistered),
+      findsOneWidget,
+    );
     expect(find.text('Aung Aung'), findsNothing);
-    expect(find.text('Create Account'), findsWidgets);
+    expect(find.text(tr('Create Account')), findsWidgets);
   });
 
   testWidgets('login displays authentication errors without entering More', (
@@ -172,7 +175,7 @@ void main() {
 
     repository.loginCompleter!.complete(repository.user);
     await tester.pumpAndSettle();
-    expect(find.text('Aung Aung'), findsOneWidget);
+    _expectSignedIn(tester);
   });
 }
 
@@ -182,15 +185,35 @@ Future<void> _pumpApp(
 ) async {
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [authRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        authRepositoryProvider.overrideWithValue(repository),
+        ecommerceRepositoryProvider.overrideWithValue(
+          FakeEcommerceRepository(),
+        ),
+        publicContentRepositoryProvider.overrideWithValue(
+          FakeTrainingRepository(),
+        ),
+      ],
       child: const DsfApp(),
     ),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(const ValueKey('landing-continue')));
-  await tester.pumpAndSettle();
+  await enterHomeFromLanding(tester);
   await tester.tap(find.byKey(const ValueKey('home-more-button')));
   await tester.pumpAndSettle();
+}
+
+AuthUser? _currentUser(WidgetTester tester) {
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MorePage)),
+    listen: false,
+  );
+  return container.read(authStateProvider).asData?.value;
+}
+
+void _expectSignedIn(WidgetTester tester) {
+  expect(_currentUser(tester)?.name, 'Aung Aung');
+  expect(find.byKey(const ValueKey('more-sign-out-button')), findsOneWidget);
 }
 
 Future<void> _openSignIn(WidgetTester tester) async {

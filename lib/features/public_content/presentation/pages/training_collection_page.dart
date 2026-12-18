@@ -1,6 +1,7 @@
+import 'package:dsf_mobile_client/core/navigation/page_links.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../../domain/entities/training_models.dart';
@@ -16,7 +17,7 @@ const trainingSections = <(String, String)>[
   ('high', 'High School'),
 ];
 
-class TrainingCollectionPage extends ConsumerWidget {
+class TrainingCollectionPage extends ConsumerStatefulWidget {
   const TrainingCollectionPage({
     required this.collectionId,
     this.selectedSection = 'primary',
@@ -26,7 +27,16 @@ class TrainingCollectionPage extends ConsumerWidget {
   final String collectionId;
   final String selectedSection;
 
-  bool get _isTeacher => collectionId == 'teacher';
+  @override
+  ConsumerState<TrainingCollectionPage> createState() =>
+      _TrainingCollectionPageState();
+}
+
+class _TrainingCollectionPageState
+    extends ConsumerState<TrainingCollectionPage> {
+  late String _section = _validSection(widget.selectedSection);
+
+  bool get _isTeacher => widget.collectionId == 'teacher';
 
   String get _title =>
       _isTeacher ? 'Teacher Training Videos' : 'Student Teaching Videos';
@@ -34,15 +44,23 @@ class TrainingCollectionPage extends ConsumerWidget {
   String get _basePath =>
       _isTeacher ? '/training/teacher-videos' : '/training/student-videos';
 
-  String get _section =>
-      trainingSections.any((item) => item.$1 == selectedSection)
-      ? selectedSection
-      : 'primary';
+  String _validSection(String section) =>
+      trainingSections.any((item) => item.$1 == section) ? section : 'primary';
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void didUpdateWidget(covariant TrainingCollectionPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.collectionId != widget.collectionId ||
+        oldWidget.selectedSection != widget.selectedSection) {
+      _section = _validSection(widget.selectedSection);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    watchLocale(context);
     final request = TrainingCollectionContext(
-      collection: collectionId,
+      collection: widget.collectionId,
       section: _section,
     );
     final state = ref.watch(trainingCoursesProvider(request));
@@ -55,7 +73,9 @@ class TrainingCollectionPage extends ConsumerWidget {
           _SectionSelector(
             selectedSection: _section,
             onSelected: (section) {
-              context.go('$_basePath?section=$section');
+              if (section != _section) {
+                setState(() => _section = section);
+              }
             },
           ),
           Expanded(
@@ -63,9 +83,9 @@ class TrainingCollectionPage extends ConsumerWidget {
               loading: () => const PublicContentLoading(),
               error: (error, _) {
                 if (error is PublicContentNotFoundFailure) {
-                  return const PublicContentEmpty(
-                    title: 'Courses unavailable',
-                    message: 'This collection is unavailable.',
+                  return PublicContentEmpty(
+                    title: tr("Courses unavailable"),
+                    message: tr("This collection is unavailable."),
                   );
                 }
                 return PublicContentError(
@@ -75,9 +95,9 @@ class TrainingCollectionPage extends ConsumerWidget {
                 );
               },
               data: (page) => page.items.isEmpty
-                  ? const PublicContentEmpty(
-                      title: 'No courses yet',
-                      message: 'There are no courses in this category.',
+                  ? PublicContentEmpty(
+                      title: tr("No courses yet"),
+                      message: tr("There are no courses in this category."),
                     )
                   : ListView.separated(
                       key: const ValueKey('training-course-list'),
@@ -88,7 +108,8 @@ class TrainingCollectionPage extends ConsumerWidget {
                       itemBuilder: (context, index) => _CourseCard(
                         course: page.items[index],
                         onTap: () {
-                          context.push(
+                          PageLinks.open(
+                            context,
                             '$_basePath/${page.items[index].id}?section=$_section',
                           );
                         },
@@ -113,6 +134,7 @@ class _SectionSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.fromLTRB(
@@ -128,7 +150,7 @@ class _SectionSelector extends StatelessWidget {
               const SizedBox(width: DsfSpacing.sm),
             ChoiceChip(
               key: ValueKey('training-section-${section.$1}'),
-              label: Text(section.$2),
+              label: Text(tr(section.$2)),
               selected: selectedSection == section.$1,
               onSelected: (_) => onSelected(section.$1),
             ),
@@ -147,6 +169,7 @@ class _CourseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -181,7 +204,10 @@ class _CourseCard extends StatelessWidget {
                   ),
                   const SizedBox(height: DsfSpacing.xs),
                   Text(
-                    '${course.lessonCount} ${course.lessonCount == 1 ? 'lesson' : 'lessons'}',
+                    trFormat(
+                      course.lessonCount == 1 ? '{p0} lesson' : '{p0} lessons',
+                      [displayNumber(course.lessonCount)],
+                    ),
                     style: Theme.of(
                       context,
                     ).textTheme.bodySmall?.copyWith(color: DsfColors.mutedText),

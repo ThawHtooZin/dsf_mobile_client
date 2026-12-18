@@ -1,3 +1,4 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -66,26 +67,29 @@ class _SchoolRegistrationPageState
       final leave = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('စာရင်းသွင်းမှုမှ ထွက်မလား။'),
+          title: Text(tr("စာရင်းသွင်းမှုမှ ထွက်မလား။")),
           content: Text(
             state.uncertain
-                ? 'သိမ်းဆည်းမှုကို အတည်မပြုရသေးပါ။ ထပ်ကြိုးစားပြီး ရလဒ်ကို စစ်ဆေးရန် အကြံပြုပါသည်။'
-                : 'ဖြည့်ထားသော အချက်အလက်များ ပျောက်ဆုံးပါမည်။',
+                ? tr(
+                    "သိမ်းဆည်းမှုကို အတည်မပြုရသေးပါ။ ထပ်ကြိုးစားပြီး ရလဒ်ကို စစ်ဆေးရန် အကြံပြုပါသည်။",
+                  )
+                : tr("ဖြည့်ထားသော အချက်အလက်များ ပျောက်ဆုံးပါမည်။"),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('ဆက်ဖြည့်ရန်'),
+              child: Text(tr("ဆက်ဖြည့်ရန်")),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('ထွက်ရန်'),
+              child: Text(TranslationRuntime.messages.discardAndLeave),
             ),
           ],
         ),
       );
       if (leave != true || !context.mounted) return;
     }
+    if (!mounted) return;
     if (context.canPop()) {
       context.pop();
     } else {
@@ -95,6 +99,7 @@ class _SchoolRegistrationPageState
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     final state = ref.watch(schoolRegistrationProvider);
     final controller = ref.read(schoolRegistrationProvider.notifier);
     final draft = state.draft;
@@ -114,7 +119,7 @@ class _SchoolRegistrationPageState
             icon: const Icon(Icons.arrow_back),
             onPressed: back,
           ),
-          title: const Text('ကျောင်းမှတ်ပုံတင်'),
+          title: Text(tr("ကျောင်းမှတ်ပုံတင်")),
         ),
         body: state.receipt != null
             ? Center(
@@ -131,19 +136,19 @@ class _SchoolRegistrationPageState
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'စာရင်းသွင်းမှု အောင်မြင်ပါသည်။',
+                          tr("စာရင်းသွင်းမှု အောင်မြင်ပါသည်။"),
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'အမှတ်စဉ် ${state.receipt!.id}',
+                          trFormat("အမှတ်စဉ် {p0}", [state.receipt!.id]),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 16),
                         FilledButton(
                           onPressed: back,
-                          child: const Text('ပြီးပါပြီ'),
+                          child: Text(tr("ပြီးပါပြီ")),
                         ),
                       ],
                     ),
@@ -183,7 +188,7 @@ class _SchoolRegistrationPageState
                                         bottom: 12,
                                       ),
                                       child: Text(
-                                        state.message!,
+                                        tr(state.message!),
                                         style: TextStyle(
                                           color: Theme.of(
                                             context,
@@ -233,9 +238,6 @@ class _SchoolRegistrationPageState
                               state.step,
                               validationErrors,
                             );
-                            final showNextInput =
-                                nextInput != null ||
-                                validationErrors.isNotEmpty;
                             void advance() {
                               if (nextInput == null) {
                                 controller.next();
@@ -258,7 +260,7 @@ class _SchoolRegistrationPageState
                                         21);
                             final backButton = OutlinedButton(
                               onPressed: state.busy ? null : back,
-                              child: const Text('နောက်သို့'),
+                              child: Text(tr("နောက်သို့")),
                             );
                             final primary = FilledButton(
                               onPressed: state.busy
@@ -276,12 +278,10 @@ class _SchoolRegistrationPageState
                                     )
                                   : Text(
                                       state.step < 3
-                                          ? showNextInput
-                                                ? 'နောက်ထပ်ဖြည့်ရန်'
-                                                : 'နောက်တစ်ဆင့်သို့'
+                                          ? tr("ရှေ့သို့")
                                           : state.uncertain
-                                          ? 'ထပ်ကြိုးစားရန်'
-                                          : 'စာရင်းသွင်းရန်',
+                                          ? tr("ထပ်ကြိုးစားရန်")
+                                          : tr("စာရင်းသွင်းရန်"),
                                     ),
                             );
                             if (stacked) {

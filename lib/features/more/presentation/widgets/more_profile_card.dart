@@ -1,3 +1,4 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
@@ -26,87 +27,109 @@ class MoreProfileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return Container(
       key: const ValueKey('more-profile-card'),
+      padding: const EdgeInsets.all(DsfSpacing.lg),
       decoration: BoxDecoration(
-        color: DsfColors.primary,
+        color: DsfColors.surface,
         borderRadius: BorderRadius.circular(DsfRadii.group),
+        border: Border.all(color: DsfColors.border),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0C126B36),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
-      padding: const EdgeInsets.all(DsfSpacing.md),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
               CircleAvatar(
-                radius: 32,
-                backgroundColor: Colors.white.withValues(alpha: 0.18),
+                radius: 27,
+                backgroundColor: DsfColors.primary.withValues(alpha: 0.10),
                 child: Icon(
                   isLoggedIn
                       ? Icons.verified_user_outlined
                       : Icons.person_outline,
-                  size: 30,
-                  color: Colors.white,
+                  color: DsfColors.primary,
+                  size: 29,
                 ),
               ),
               const SizedBox(width: DsfSpacing.md),
-              Expanded(child: _profileContent(context)),
+              Expanded(child: _profileContent()),
             ],
           ),
           if (!isLoading && errorMessage == null) ...[
-            const SizedBox(height: DsfSpacing.md),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: DsfSpacing.md),
+              child: Divider(height: 1, color: DsfColors.border),
+            ),
             if (isLoggedIn)
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: OutlinedButton(
-                  key: const ValueKey('more-sign-out-button'),
-                  onPressed: onSignOut,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.55),
-                    ),
-                    backgroundColor: Colors.white.withValues(alpha: 0.14),
-                  ),
-                  child: const Text('အကောင့်မှ ထွက်ရန်'),
+              OutlinedButton.icon(
+                key: const ValueKey('more-sign-out-button'),
+                onPressed: onSignOut,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: DsfColors.primary,
+                  minimumSize: const Size(0, 48),
                 ),
+                icon: const Icon(Icons.logout, size: 20),
+                label: Text(tr('Sign out')),
               )
             else
-              Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 48,
-                      child: ElevatedButton(
-                        key: const ValueKey('guest-sign-in-button'),
-                        onPressed: onSignIn,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: DsfColors.primary,
-                        ),
-                        child: const Text('အကောင့်ဝင်ရန်'),
-                      ),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final scale =
+                      MediaQuery.textScalerOf(
+                        context,
+                      ).scale(DsfTypography.label) /
+                      DsfTypography.label;
+                  final signIn = ElevatedButton(
+                    key: const ValueKey('guest-sign-in-button'),
+                    onPressed: onSignIn,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: DsfColors.primary,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(0, 48),
                     ),
-                  ),
-                  const SizedBox(width: DsfSpacing.sm),
-                  Expanded(
-                    child: SizedBox(
-                      height: 48,
-                      child: OutlinedButton(
-                        key: const ValueKey('guest-register-button'),
-                        onPressed: onRegister,
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: BorderSide(
-                            color: Colors.white.withValues(alpha: 0.55),
-                          ),
-                          backgroundColor: Colors.white.withValues(alpha: 0.14),
-                        ),
-                        child: const Text('အကောင့်ဖွင့်ရန်'),
-                      ),
+                    child: Text(
+                      tr('အကောင့်ဝင်ရန်'),
+                      textAlign: TextAlign.center,
                     ),
-                  ),
-                ],
+                  );
+                  final register = OutlinedButton(
+                    key: const ValueKey('guest-register-button'),
+                    onPressed: onRegister,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: DsfColors.primary,
+                      minimumSize: const Size(0, 48),
+                    ),
+                    child: Text(
+                      tr('အကောင့်ဖွင့်ရန်'),
+                      textAlign: TextAlign.center,
+                    ),
+                  );
+                  if (constraints.maxWidth < 300 * scale) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        signIn,
+                        const SizedBox(height: DsfSpacing.sm),
+                        register,
+                      ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: signIn),
+                      const SizedBox(width: DsfSpacing.sm),
+                      Expanded(child: register),
+                    ],
+                  );
+                },
               ),
           ],
         ],
@@ -114,64 +137,51 @@ class MoreProfileCard extends StatelessWidget {
     );
   }
 
-  Widget _profileContent(BuildContext context) {
+  Widget _profileContent() {
     if (isLoading) {
-      return const Center(
+      return const Align(
+        alignment: Alignment.centerLeft,
         child: SizedBox(
-          width: 22,
-          height: 22,
-          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+          width: 24,
+          height: 24,
+          child: CircularProgressIndicator(strokeWidth: 2),
         ),
       );
     }
-
     if (errorMessage != null) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            errorMessage!,
-            style: const TextStyle(color: Colors.white, fontSize: 12),
+            tr(errorMessage!),
+            style: const TextStyle(color: DsfColors.text),
           ),
           TextButton(
             key: const ValueKey('more-auth-retry-button'),
             onPressed: onRetry,
-            style: TextButton.styleFrom(foregroundColor: Colors.white),
-            child: const Text('ပြန်ကြိုးစားရန်'),
+            child: Text(tr('ပြန်ကြိုးစားရန်')),
           ),
         ],
       );
     }
-
-    if (isLoggedIn) {
-      return Text(
-        userName ?? '',
-        key: const ValueKey('more-authenticated-name'),
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 17,
-          fontWeight: FontWeight.w700,
-        ),
-      );
-    }
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'ဧည့်သည် အကောင့်',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 17,
+        Text(
+          isLoggedIn ? userName ?? '' : tr('ဧည့်သည် အကောင့်'),
+          key: isLoggedIn ? const ValueKey('more-authenticated-name') : null,
+          style: const TextStyle(
+            color: DsfColors.text,
+            fontSize: DsfTypography.section,
             fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: DsfSpacing.xs),
         Text(
-          'အဖွဲ့ဝင်အဖြစ် ဝင်ရောက်ပါ',
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.85),
-            fontSize: 12,
+          isLoggedIn ? tr('Profile') : tr('အဖွဲ့ဝင်အဖြစ် ဝင်ရောက်ပါ'),
+          style: const TextStyle(
+            color: DsfColors.mutedText,
+            fontSize: DsfTypography.caption,
           ),
         ),
       ],

@@ -1,5 +1,6 @@
+import 'package:dsf_mobile_client/core/navigation/page_links.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../models/home_preview_content.dart';
@@ -18,6 +19,7 @@ class HomeShortcutGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     final textScale = MediaQuery.textScalerOf(context).scale(1);
 
     return GridView.builder(
@@ -37,7 +39,7 @@ class HomeShortcutGrid extends StatelessWidget {
           key: ValueKey('home-shortcut-${shortcut.id}'),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: () => context.push(shortcut.routePath),
+            onTap: () => PageLinks.open(context, shortcut.routePath),
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: DsfSpacing.xs,
@@ -57,12 +59,15 @@ class HomeShortcutGrid extends StatelessWidget {
                   ),
                   const SizedBox(height: DsfSpacing.xs),
                   Text(
-                    shortcut.label,
+                    shortcut.id == 'shop' &&
+                            TranslationRuntime.locale.languageCode == 'en'
+                        ? 'Shop'
+                        : tr(shortcut.label),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontSize: 10,
+                      fontSize: DsfTypography.smallLabel,
                       height: 1.25,
                       fontWeight: FontWeight.w600,
                     ),

@@ -1,0 +1,638 @@
+{
+  "@@locale": "en",
+  "aboutDsf": "ABOUT DSF",
+  "account": "ACCOUNT",
+  "academicYear": "Academic year",
+  "accountEmail": "Account email",
+  "accountInformationIsIncomplete": "Account information is incomplete.",
+  "activeActivitiesWillAppearHere": "Active activities will appear here.",
+  "activities": "Activities",
+  "activity": "Activity",
+  "activityNotFound": "Activity not found",
+  "addAnother": "Add another",
+  "addAvailableItemsBeforeCheckout": "Add available items before checkout.",
+  "addToCart": "Add to Cart",
+  "addedToYourCart": "Added to your cart.",
+  "address": "Address",
+  "all": "All",
+  "all6fa41": "All ›",
+  "alreadyHaveAnAccount": "Already have an account?",
+  "announcement": "Announcement",
+  "announcementNotFound": "Announcement not found",
+  "announcements": "Announcements",
+  "audioUnavailablePleaseTryAgain": "Audio unavailable. Please try again.",
+  "availabilityChangedReduceQuantityOrRemove": "Availability changed. Reduce quantity or remove item.",
+  "availableItemsWillAppearHere": "Available items will appear here.",
+  "back": "Back",
+  "backToHome": "Back to Home",
+  "book": "Book",
+  "browseShop": "Browse Shop",
+  "browseTheShopAndAddAvailable": "Browse the shop and add available items to your cart.",
+  "cancel": "Cancel",
+  "cancelOrder": "Cancel Order",
+  "cancelOrder325be": "Cancel order?",
+  "cart": "Cart",
+  "certificateLinkUnavailableRefreshIt": "Certificate link unavailable. Refresh it.",
+  "certificateSavedToPhotos": "Certificate saved to photos.",
+  "changeImage": "Change image",
+  "changeSlipImage": "Change slip image",
+  "characterLimitExceeded": "Character limit exceeded.",
+  "checkTheHighlightedInformation": "Check the highlighted information.",
+  "checkTheInformation": "Check the information.",
+  "checkThisInformation": "Check this information.",
+  "checkYourInternetConnectionAndTry": "Check your internet connection and try again.",
+  "checkout": "Checkout",
+  "chooseAJpgOrPngImage": "Choose a JPG or PNG image under 5 MB.",
+  "chooseAJpgPngOrWebp": "Choose a JPG, PNG or WebP image.",
+  "chooseAPaymentSlipImageFirst": "Choose a payment slip image first.",
+  "chooseASignatureImage": "Choose a signature image.",
+  "chooseAnotherImage": "Choose another image",
+  "chooseImage": "Choose image",
+  "chooseLanguage": "Choose language",
+  "choosePaymentSlip": "Choose payment slip",
+  "classCount": "Class count",
+  "classList": "Class list",
+  "className": "Class name",
+  "clearCart": "Clear Cart",
+  "clearCartd1eb8": "Clear cart?",
+  "clearFilters": "Clear filters",
+  "clearSearch": "Clear search",
+  "close": "Close",
+  "confirmPassword": "Confirm Password",
+  "connectionExpiredPleaseTryAgain": "Connection expired. Please try again.",
+  "contactAndLocation": "Contact and location",
+  "contentIsUnavailableRightNowPlease": "Content is unavailable right now. Please try again.",
+  "continueShopping": "Continue Shopping",
+  "continueFilling": "Continue filling",
+  "continueToCheckout": "Continue to Checkout",
+  "continueWithApple": "Continue with Apple",
+  "continueWithGoogle": "Continue with Google",
+  "copyLink": "Copy link",
+  "copyNumber": "Copy number",
+  "couldNotConfirmDonation": "Could not confirm donation.",
+  "couldNotConfirmTheSavePlease": "Could not confirm the save. Please try again.",
+  "couldNotConfirmTheSaveRetry": "Could not confirm the save. Retry and check the result.",
+  "couldNotCopyLink": "Could not copy link.",
+  "couldNotCopy": "Could not copy.",
+  "couldNotLoadNotifications": "Could not load notifications.",
+  "couldNotMarkAsRead": "Could not mark as read.",
+  "couldNotOpenLink": "Could not open link.",
+  "couldNotSaveTheCertificatePlease": "Could not save the certificate. Please try again.",
+  "couldNotSelectImagePleaseTry": "Could not select image. Please try again.",
+  "couldNotSubmitPleaseTryAgain": "Could not submit. Please try again.",
+  "course": "Course",
+  "courseNotFound": "Course not found",
+  "coursesUnavailable": "Courses unavailable",
+  "createAccount": "Create Account",
+  "createAPassword": "Create a password",
+  "currentlyUnavailable": "Currently unavailable",
+  "deliveryDetails": "DELIVERY DETAILS",
+  "dsfHomeHeroImage": "DSF Home hero image",
+  "date": "Date",
+  "decreaseQuantity": "Decrease quantity",
+  "deliveryAddress": "Delivery Address",
+  "deliveryName": "Delivery Name",
+  "dhammaSchool": "Dhamma School",
+  "dhammaSchoolFoundation": "Dhamma School Foundation",
+  "dhammaSchoolFoundationLogo": "Dhamma School Foundation logo",
+  "dhammaSchoolSongs": "Dhamma School Songs",
+  "dhammaKnowledge": "Dhamma knowledge",
+  "donTHaveAnAccount": "Don't have an account?",
+  "donate": "Donate",
+  "donationAmountMmk": "Donation amount (MMK)",
+  "donationApproved": "Donation approved",
+  "donationCertificate": "Donation certificate",
+  "donationDetails": "Donation details",
+  "donationReference": "Donation reference",
+  "donationRejected": "Donation rejected",
+  "donationSubmitted": "Donation submitted",
+  "donationSubmittedSuccessfully": "Donation submitted successfully.",
+  "done": "Done",
+  "donorName": "Donor name",
+  "download": "Download",
+  "downloadPdf": "Download PDF",
+  "edit": "Edit",
+  "email": "Email",
+  "emailAddress": "Email Address",
+  "english": "English",
+  "enterAValidEmailAddress": "Enter a valid email address",
+  "enterAValidQuantity": "Enter a valid quantity.",
+  "enterYourEmailAddress": "Enter your email address",
+  "enterYourFullName": "Enter your full name",
+  "enterYourPassword": "Enter your password",
+  "enterZeroOrAPositiveNumber": "Enter zero or a positive number.",
+  "expectedJpeg": "Expected JPEG",
+  "expectedAnSvgDocument": "Expected an SVG document",
+  "femaleCount": "Female count",
+  "footerhead1": "FooterHead1",
+  "forgotPassword": "Forgot Password?",
+  "fullName": "Full Name",
+  "getStarted": "Get started",
+  "goToShop": "Go to Shop",
+  "grade1BuddhistStudies": "Grade 1 Buddhist Studies",
+  "grade2BuddhistStudies": "Grade 2 Buddhist Studies",
+  "guestAccount": "Guest account",
+  "hidePassword": "Hide password",
+  "high": "High",
+  "highSchool": "High School",
+  "home": "Home",
+  "info": "INFO",
+  "items": "ITEMS",
+  "image": "Image",
+  "zoomImage": "Zoom image",
+  "imageMustNotExceed5Mb": "Image must not exceed 5 MB.",
+  "imageUnavailable": "Image unavailable",
+  "increaseQuantity": "Increase quantity",
+  "introduction": "Introduction",
+  "invalidJpeg": "Invalid JPEG",
+  "invalidLinkRefreshTheNotification": "Invalid link. Refresh the notification.",
+  "itemDetail": "Item Detail",
+  "joinDhammaSchoolFoundation": "Join Dhamma School Foundation",
+  "keepCart": "Keep Cart",
+  "keepOrder": "Keep Order",
+  "learn": "LEARN",
+  "language": "Language",
+  "discardAndLeave": "Discard and leave",
+  "enterValidPhoneNumber": "Enter a valid phone number.",
+  "enterPositiveWholeAmount": "Enter a positive whole amount.",
+  "selectPaymentMethod": "Select a payment method.",
+  "uploadPaymentSlip": "Upload a payment slip.",
+  "emailAlreadyRegistered": "This email is already registered.",
+  "checkOrdersBeforeSubmittingAgain": "Check Orders before submitting again.",
+  "leaveRegistration": "Leave registration?",
+  "lesson": "Lesson",
+  "lessonNotFound": "Lesson not found",
+  "lessons": "Lessons",
+  "listenToGradeRecordings": "Listen to grade recordings",
+  "loadMore": "Load More",
+  "loadMoree7101": "Load more",
+  "loadOlderNotifications": "Load older notifications",
+  "logOut": "Log out",
+  "magazinesJournals": "Magazines & Journals",
+  "maleCount": "Male count",
+  "media": "Media",
+  "mediaUnavailable": "Media unavailable",
+  "middle": "Middle",
+  "middleSchool": "Middle School",
+  "more": "More",
+  "myanmar": "Myanmar",
+  "name": "Name",
+  "news": "News",
+  "next": "Next",
+  "nextMedia": "Next media",
+  "nextStep": "Next step",
+  "noDhammaSchoolSongsYet": "No Dhamma School songs yet.",
+  "noActivities": "No activities",
+  "noActivitiesAreAvailable": "No activities are available.",
+  "noAnnouncements": "No announcements",
+  "noAnnouncementsAreAvailable": "No announcements are available.",
+  "noContentYet": "No content yet",
+  "noCoursesYet": "No courses yet",
+  "noEntriesInThisSectionSo": "No entries in this section so far.",
+  "noGradesYet": "No grades yet.",
+  "noLessonsYet": "No lessons yet",
+  "noNotificationsYet": "No notifications yet.",
+  "noOrdersYet": "No orders yet",
+  "newOrderIndicator": "+1 order",
+  "noPaymentMethods": "No payment methods",
+  "noPaymentMethodsYet": "No payment methods yet.",
+  "noPlayableVideosFound": "No playable videos found.",
+  "noProductsFound": "No products found",
+  "noPublicationsYet": "No publications yet.",
+  "noSongsYet": "No songs yet.",
+  "note": "Note",
+  "noteOptional": "Note (optional)",
+  "notificationUnavailable": "Notification unavailable.",
+  "notifications": "Notifications",
+  "numberCopied": "Number copied.",
+  "orderSummary": "ORDER SUMMARY",
+  "openCart": "Open Cart",
+  "openMorePage": "Open More page",
+  "openOrder": "Open Order",
+  "optional": "Optional",
+  "orderDetail": "Order Detail",
+  "orderStatus": "Order Status",
+  "orderCancelled": "Order cancelled.",
+  "orders": "Orders",
+  "other": "Other",
+  "paymentInstructions": "PAYMENT INSTRUCTIONS",
+  "pdfReader": "PDF reader",
+  "password": "Password",
+  "passwordsDoNotMatch": "Passwords do not match",
+  "pause": "Pause",
+  "paymentApproved": "Payment Approved",
+  "paymentRejected": "Payment Rejected",
+  "paymentSlip": "Payment Slip",
+  "paymentSubmitted": "Payment Submitted",
+  "paymentAccountsAreNotAvailableRight": "Payment accounts are not available right now.",
+  "paymentApprovedReference": "Payment approved. Reference #",
+  "paymentIsBeingReviewed": "Payment is being reviewed.",
+  "paymentMethodUnavailable": "Payment method unavailable.",
+  "paymentMethods": "Payment methods",
+  "paymentRejectedea110": "Payment rejected",
+  "paymentRejectedReference": "Payment rejected. Reference #",
+  "paymentSlipJpgOrPngUp": "Payment slip · JPG or PNG, up to 5 MB",
+  "paymentUnderReviewReference": "Payment under review. Reference #",
+  "phone": "Phone",
+  "phoneNumber": "Phone Number",
+  "phoneNumberbb619": "Phone number",
+  "phoneNumberOptional": "Phone number (optional)",
+  "photoPermissionIsRequiredToSave": "Photo permission is required to save.",
+  "pleaseReviewYourPaymentSlipAnd": "Please review your payment slip and submit a replacement.",
+  "pleaseSignInAgainToContinue": "Please sign in again to continue.",
+  "position": "Position",
+  "previous": "Previous",
+  "previousMedia": "Previous media",
+  "primary": "Primary",
+  "primarySchool": "Primary School",
+  "privacyPolicy": "Privacy policy",
+  "profile": "Profile",
+  "publishedAnnouncementsWillAppearHere": "Published announcements will appear here.",
+  "publishedJournals": "Published journals",
+  "publishedMagazines": "Published magazines",
+  "quantity": "Quantity",
+  "reEnterYourPassword": "Re-enter your password",
+  "read": "Read",
+  "readPublishedIssues": "Read published issues",
+  "refresh": "Refresh",
+  "refreshCertificateLink": "Refresh certificate link",
+  "refreshTheCertificateLink": "Refresh the certificate link.",
+  "register": "Register",
+  "registerNow": "Register now",
+  "registrationSuccessful": "Registration successful.",
+  "remove": "Remove",
+  "removeClass": "Remove class {p0}",
+  "@removeClass": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "remove2f1cc": "Remove {p0}",
+  "@remove2f1cc": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "representativeInformation": "Representative information",
+  "requestConflictCheckNotifications": "Request conflict. Check notifications.",
+  "msgRequired": "Required",
+  "resubmitPaymentSlip": "Resubmit Payment Slip",
+  "retry": "Retry",
+  "retryLoadingProfile": "Retry loading profile",
+  "retryOriginalRequest": "Retry original request",
+  "returnToOrders": "Return to Orders",
+  "returnToList": "Return to list",
+  "reviewAgain": "Review again",
+  "selectPaymentAccount": "SELECT PAYMENT ACCOUNT",
+  "shop": "SHOP",
+  "saveNotConfirmedRetryAndCheck": "Save not confirmed. Retry and check the result.",
+  "schoolRegister": "School Register",
+  "schoolAddress": "School address",
+  "schoolInformation": "School information",
+  "schoolName": "School name",
+  "schoolRepresentativeName": "School representative name",
+  "searchProducts": "Search products...",
+  "shareTheDhammaHeritageForKnowledgeable": "Share the Dhamma heritage for knowledgeable minds and kind hearts",
+  "shop455d8": "Shop",
+  "shopIsEmpty": "Shop is empty",
+  "shopItemsAreUnavailableRightNow": "Shop items are unavailable right now.",
+  "shopNow": "Shop now",
+  "showPassword": "Show password",
+  "signIn": "Sign In",
+  "signIn1381e": "Sign in",
+  "signInAgainToContinue": "Sign in again to continue.",
+  "signInAsAMember": "Sign in as a member",
+  "signInToContinue": "Sign in to continue",
+  "signInToUseEmail": "Sign in to use email.",
+  "signInToViewNotifications": "Sign in to view notifications",
+  "signOut": "Sign out",
+  "signInExpired": "Sign-in expired.",
+  "signatureImage": "Signature image",
+  "somethingWentWrongPleaseTryAgain": "Something went wrong. Please try again.",
+  "songsByGrade": "Songs by Grade",
+  "startOver": "Start over",
+  "stateRegion": "State / Region",
+  "studentTeachingVideos": "Student Teaching Videos",
+  "studentTeachingVideos17ca9": "Student teaching videos",
+  "submitPaymentSlip": "Submit Payment Slip",
+  "submitDonation": "Submit donation",
+  "subtotal": "Subtotal",
+  "supportDhammaEducation": "Support Dhamma education",
+  "training": "TRAINING",
+  "teacherTrainingVideos": "Teacher Training Videos",
+  "teacherName": "Teacher name",
+  "termsOfUse": "Terms of use",
+  "thankYouYourDonationHasBeen": "Thank you. Your donation has been approved.",
+  "theApiAuthenticationResponseIsInvalid": "The API authentication response is invalid.",
+  "theApiUserResponseIsIncomplete": "The API user response is incomplete.",
+  "theApiUserResponseIsInvalid": "The API user response is invalid.",
+  "thePdfDownloadedButSharingCould": "The PDF downloaded, but sharing could not be opened.",
+  "theActivityListIsInvalid": "The activity list is invalid.",
+  "theAnnouncementListIsInvalid": "The announcement list is invalid.",
+  "theCartItemsAreInvalid": "The cart items are invalid.",
+  "theImageMustBeSmallerThan": "The image must be smaller than 5 MB.",
+  "theItemListIsInvalid": "The item list is invalid.",
+  "theOrderDetailsAreInvalid": "The order details are invalid.",
+  "theOrderListIsInvalid": "The order list is invalid.",
+  "thePaymentMethodListIsInvalid": "The payment method list is invalid.",
+  "thePaymentSlipIsUnavailable": "The payment slip is unavailable.",
+  "theRequestCouldNotBeCompleted": "The request could not be completed. Please try again.",
+  "theRequestTimedOutCheckYour": "The request timed out. Check your connection and retry.",
+  "theProvidedCredentialsAreIncorrect": "The provided credentials are incorrect.",
+  "theRequestedContentWasNotFound": "The requested content was not found.",
+  "theSecureSessionCouldNotBe": "The secure session could not be initialized. Please try again.",
+  "theServerReturnedAnInvalidCurrent": "The server returned an invalid current-user response.",
+  "theServerReturnedAnInvalidLogin": "The server returned an invalid login response.",
+  "theServerReturnedAnInvalidRegistration": "The server returned an invalid registration response.",
+  "theServerReturnedAnInvalidResponse": "The server returned an invalid response. Please try again.",
+  "theTrainingCourseListIsInvalid": "The training course list is invalid.",
+  "theTrainingLessonListIsInvalid": "The training lesson list is invalid.",
+  "thereAreNoCoursesInThis": "There are no courses in this category.",
+  "thisPdfIsNoLongerAvailable": "This PDF is no longer available.",
+  "thisPdfIsUnavailable": "This PDF is unavailable.",
+  "thisActivityIsUnavailable": "This activity is unavailable.",
+  "thisAnnouncementIsUnavailable": "This announcement is unavailable.",
+  "thisCollectionIsUnavailable": "This collection is unavailable.",
+  "thisCourseHasNoPublishedLessons": "This course has no published lessons.",
+  "thisCourseIsUnavailable": "This course is unavailable.",
+  "thisFieldIsRequired": "This field is required.",
+  "thisItemOrOrderIsNo": "This item or order is no longer available.",
+  "thisLessonIsUnavailable": "This lesson is unavailable.",
+  "thisOptionIsNotConnectedIn": "This option is not connected in the local demo.",
+  "thisRemovesAllItemsFromYour": "This removes all items from your cart.",
+  "thisRequestKeyHasAlreadyBeen": "This request key has already been used.",
+  "thisVideoCouldNotBeLoaded": "This video could not be loaded. Please try again.",
+  "thisVideoIsUnavailable": "This video is unavailable.",
+  "tot": "ToT",
+  "tooManyRequestsPleaseWaitAnd": "Too many requests. Please wait and try again.",
+  "total": "Total",
+  "totalCount": "Total count",
+  "totalStudents": "Total students",
+  "township": "Township",
+  "trainedTeacherStatus": "Trained teacher status",
+  "trainingf5161": "Training",
+  "trainingCollections": "Training collections",
+  "trainingLesson": "Training lesson",
+  "transferToAnAvailableAccountAnd": "Transfer to an available account and upload the payment slip for review.",
+  "tryADifferentSearchOrCategory": "Try a different search or category.",
+  "tryAgain": "Try again",
+  "uploadPaymentSlip": "UPLOAD PAYMENT SLIP",
+  "unableToConfirmTheResultRetry": "Unable to confirm the result. Retry the original request or check notifications.",
+  "unableToDownloadThePdfCheck": "Unable to download the PDF. Check your connection and try again.",
+  "unableToLoadMediaPleaseTry": "Unable to load media. Please try again.",
+  "unableToOpenTheImagePicker": "Unable to open the image picker.",
+  "unableToOpenThisPdf": "Unable to open this PDF.",
+  "unableToReachTheAuthenticationService": "Unable to reach the authentication service. Check your connection and try again.",
+  "unableToReachTheServiceCheck": "Unable to reach the service. Check your connection and retry.",
+  "unavailablePleaseTryAgain": "Unavailable. Please try again.",
+  "untrustedDocumentUrl": "Untrusted document URL",
+  "useAtLeast8Characters": "Use at least 8 characters",
+  "video": "Video",
+  "videoUnavailable": "Video unavailable",
+  "viewCart": "View Cart",
+  "viewPaymentSlip": "View Payment Slip",
+  "viewSubmittedSlip": "View submitted slip",
+  "village": "Village",
+  "watchSchoolSongVideos": "Watch school song videos",
+  "yearEstablished": "Year established",
+  "yourCartIsEmpty": "Your cart is empty",
+  "yourCartIsEmpty506c0": "Your cart is empty.",
+  "yourEnteredInformationWillBeLost": "Your entered information will be lost.",
+  "yourOrdersWillAppearHereAfter": "Your orders will appear here after checkout.",
+  "yourPaymentIsSubmittedAndPending": "Your payment is submitted and pending review.",
+  "lesson0de98": "lesson",
+  "lessonsb5f81": "lessons",
+  "cancelf8ad7": "Cancel {p0}?",
+  "@cancelf8ad7": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseSlipImageJpgPngUp": "Choose Slip Image (JPG, PNG, up to 5 MB)",
+  "inCartItems": "In Cart\n{p0} items • {p1}",
+  "@inCartItems": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "includeOrderNumberInTheTransfer": "Include order number {p0} in the transfer note.",
+  "@includeOrderNumberInTheTransfer": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "orderNumber": "Order Number",
+  "orderNumber5c0b6": "Order Number\n{p0}",
+  "@orderNumber5c0b6": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentRejectionReason": "Payment Rejection Reason",
+  "paymentRejectionReasonbcc86": "Payment Rejection Reason\n{p0}",
+  "@paymentRejectionReasonbcc86": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentStatus": "Payment Status: {p0}",
+  "@paymentStatus": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "submitOrder": "Submit Order • {p0}",
+  "@submitOrder": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "transferToTheSelectedAccount": "Transfer {p0} to the selected account.",
+  "@transferToTheSelectedAccount": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "available": "{p0} available",
+  "@available": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "products": "{p0} products",
+  "@products": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "date6cd92": "Date  {p0}",
+  "@date6cd92": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "step4": "Step {p0} / 4",
+  "@step4": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "msgClass": "Class {p0}{p1}",
+  "@msgClass": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "addClass100": "Add class ({p0}/100)",
+  "@addClass100": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "reference": "Reference {p0}",
+  "@reference": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "download458f6": "{p0} · Download",
+  "@download458f6": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "dhammaSchoolf20c4": "Dhamma School",
+  "foundationHeadOffice": "Foundation (Head Office)",
+  "or": "or",
+  "dhammaSchoolFoundationHeadOffice": "Dhamma School\nFoundation (Head Office)",
+  "dhammaSchoolFoundationHeadOffice5de43": "Dhamma School Foundation (Head Office)",
+  "requiredField": "Required field",
+  "isRequired": "{p0} is required.",
+  "@isRequired": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "mustBeCharactersOrFewer": "{p0} must be {p1} characters or fewer.",
+  "@mustBeCharactersOrFewer": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "lesson937b9": "{p0} lesson",
+  "@lesson937b9": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "lessons18d71": "{p0} lessons",
+  "@lessons18d71": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "msgOf": "{p0} of {p1}",
+  "@msgOf": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "academicYearHeading": "Academic year 2026 – 2027",
+  "classNumber": "Class {p0}",
+  "@classNumber": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "role": "Role",
+  "song": "song",
+  "songs": "songs",
+  "play": "Play",
+  "ordered": "Ordered",
+  "processing": "Processing",
+  "delivered": "Delivered",
+  "cancelled": "Cancelled",
+  "approved": "approved",
+  "rejected": "rejected",
+  "pending": "pending",
+  "shopNavigation": "Shop",
+  "singleProductCount": "{p0} product",
+  "@singleProductCount": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "singleCartItem": "In Cart\n{p0} item • {p1}",
+  "@singleCartItem": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  }
+}

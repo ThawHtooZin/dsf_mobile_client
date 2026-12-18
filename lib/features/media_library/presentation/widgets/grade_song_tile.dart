@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../../domain/entities/media_models.dart';
@@ -21,6 +22,7 @@ class GradeSongTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return ListTile(
       title: Text(song.title),
       subtitle: Column(
@@ -28,7 +30,7 @@ class GradeSongTile extends StatelessWidget {
         children: [
           if (song.description case final description?) Text(description),
           if (failed || song.audioUrl == null)
-            const Text('Audio unavailable. Please try again.'),
+            Text(tr("Audio unavailable. Please try again.")),
         ],
       ),
       trailing: loading
@@ -37,7 +39,7 @@ class GradeSongTile extends StatelessWidget {
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           : IconButton(
-              tooltip: (playing ? 'Pause ' : 'Play ') + song.title,
+              tooltip: '${tr(playing ? 'Pause' : 'Play')} ${song.title}',
               onPressed: onToggle,
               color: DsfColors.primary,
               icon: Icon(playing ? Icons.pause_circle : Icons.play_circle),

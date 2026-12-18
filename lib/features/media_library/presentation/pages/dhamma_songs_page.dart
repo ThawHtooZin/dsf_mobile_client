@@ -1,6 +1,7 @@
+import 'package:dsf_mobile_client/core/navigation/page_links.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../../../public_content/domain/media/youtube_media.dart';
@@ -15,12 +16,13 @@ class DhammaSongsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    watchLocale(context);
     final repository = ref.watch(mediaRepositoryProvider);
     return PublicContentScaffold(
-      title: 'Dhamma School Songs',
+      title: tr("Dhamma School Songs"),
       body: MediaCollectionView<DhammaSong>(
         loadPage: repository.dhammaSongs,
-        emptyMessage: 'No Dhamma School songs yet.',
+        emptyMessage: tr("No Dhamma School songs yet."),
         buildItems: (context, songs) {
           final valid = songs
               .where(
@@ -29,17 +31,20 @@ class DhammaSongsPage extends ConsumerWidget {
               .toList();
           return [
             if (valid.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(DsfSpacing.xl),
-                child: Center(child: Text('No playable videos found.')),
+                child: Center(child: Text(tr("No playable videos found."))),
               ),
             for (final song in valid)
               Padding(
                 padding: const EdgeInsets.only(bottom: DsfSpacing.md),
                 child: DhammaSongCard(
                   song: song,
-                  onOpen: () =>
-                      context.push('/media/dhamma-songs/video', extra: song),
+                  onOpen: () => PageLinks.open(
+                    context,
+                    '/media/dhamma-songs/video',
+                    extra: song,
+                  ),
                 ),
               ),
           ];

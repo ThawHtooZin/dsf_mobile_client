@@ -1,6 +1,8 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
+import '../../../../shared/widgets/deadline_loading_indicator.dart';
 
 class ActivityImageMedia extends StatelessWidget {
   const ActivityImageMedia({required this.url, super.key});
@@ -9,6 +11,7 @@ class ActivityImageMedia extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return ClipRRect(
       borderRadius: BorderRadius.circular(DsfRadii.card),
       child: AspectRatio(
@@ -16,14 +19,14 @@ class ActivityImageMedia extends StatelessWidget {
         child: Image.network(
           url,
           fit: BoxFit.contain,
-          loadingBuilder: (context, child, loadingProgress) {
-            if (loadingProgress == null) return child;
-            return const ColoredBox(
+          frameBuilder: (context, child, frame, synchronous) {
+            if (synchronous || frame != null) return child;
+            return ColoredBox(
               color: DsfColors.background,
-              child: Center(child: CircularProgressIndicator()),
+              child: DeadlineLoadingIndicator(key: ValueKey(url)),
             );
           },
-          errorBuilder: (_, _, _) => const ColoredBox(
+          errorBuilder: (_, _, _) => ColoredBox(
             color: DsfColors.background,
             child: Center(
               child: Column(
@@ -31,7 +34,7 @@ class ActivityImageMedia extends StatelessWidget {
                 children: [
                   Icon(Icons.broken_image_outlined, size: 38),
                   SizedBox(height: DsfSpacing.xs),
-                  Text('Image unavailable'),
+                  Text(tr("Image unavailable")),
                 ],
               ),
             ),

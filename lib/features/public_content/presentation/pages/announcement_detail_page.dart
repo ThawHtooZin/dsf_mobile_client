@@ -1,6 +1,7 @@
+import 'package:dsf_mobile_client/core/navigation/page_back.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../../domain/failures/public_content_failure.dart';
@@ -15,9 +16,10 @@ class AnnouncementDetailPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    watchLocale(context);
     final state = ref.watch(announcementProvider(announcementId));
     return PublicContentScaffold(
-      title: 'Announcement',
+      title: tr("Announcement"),
       body: SafeArea(
         top: false,
         child: state.when(
@@ -25,8 +27,8 @@ class AnnouncementDetailPage extends ConsumerWidget {
           error: (error, stackTrace) {
             if (error is PublicContentNotFoundFailure) {
               return PublicContentEmpty(
-                title: 'Announcement not found',
-                message: 'This announcement is unavailable.',
+                title: tr("Announcement not found"),
+                message: tr("This announcement is unavailable."),
               );
             }
             return PublicContentError(
@@ -51,36 +53,33 @@ class AnnouncementDetailPage extends ConsumerWidget {
                 if (item.publishAt != null || item.createdAt != null) ...[
                   const SizedBox(height: DsfSpacing.sm),
                   Text(
-                    (item.publishAt ?? item.createdAt)!.split('T').first,
+                    displayDate(context, (item.publishAt ?? item.createdAt)!),
                     style: const TextStyle(
                       color: DsfColors.mutedText,
-                      fontSize: 12,
+                      fontSize: DsfTypography.caption,
                     ),
                   ),
                 ],
                 if (item.media.isNotEmpty) ...[
                   const SizedBox(height: DsfSpacing.md),
-                  PublicContentMediaGallery(items: item.media, title: item.title),
+                  PublicContentMediaGallery(
+                    items: item.media,
+                    title: item.title,
+                  ),
                 ],
                 const SizedBox(height: DsfSpacing.lg),
                 SelectableText(
                   item.content,
                   style: const TextStyle(
                     color: DsfColors.text,
-                    fontSize: 15,
+                    fontSize: DsfTypography.body,
                     height: 1.65,
                   ),
                 ),
                 const SizedBox(height: DsfSpacing.lg),
                 OutlinedButton(
-                  onPressed: () {
-                    if (context.canPop()) {
-                      context.pop();
-                    } else {
-                      context.go('/announcements');
-                    }
-                  },
-                  child: const Text('Return to list'),
+                  onPressed: () => PageBack.go(context, '/announcements'),
+                  child: Text(tr("Return to list")),
                 ),
               ],
             ),

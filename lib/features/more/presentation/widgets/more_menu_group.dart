@@ -1,3 +1,4 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
@@ -15,38 +16,33 @@ class MoreMenuGroupWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(
-            left: DsfSpacing.xs,
-            bottom: DsfSpacing.xs,
-          ),
-          child: Text(
-            group.heading,
-            style: const TextStyle(
-              color: DsfColors.primary,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.5,
+        if (group.heading case final heading?)
+          Padding(
+            padding: const EdgeInsets.only(
+              left: DsfSpacing.xs,
+              bottom: DsfSpacing.sm,
+            ),
+            child: Text(
+              tr(heading),
+              style: const TextStyle(
+                color: DsfColors.primary,
+                fontSize: DsfTypography.label,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.4,
+              ),
             ),
           ),
-        ),
         Container(
           decoration: BoxDecoration(
             color: DsfColors.surface,
             border: Border.all(color: DsfColors.border),
             borderRadius: BorderRadius.circular(DsfRadii.group),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x080F172A),
-                blurRadius: 6,
-                offset: Offset(0, 2),
-              ),
-            ],
           ),
-          padding: const EdgeInsets.symmetric(horizontal: DsfSpacing.sm),
+          padding: const EdgeInsets.symmetric(horizontal: DsfSpacing.md),
           child: Column(
             children: [
               for (var index = 0; index < group.items.length; index++) ...[
@@ -78,32 +74,45 @@ class _MoreMenuRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return Semantics(
       container: true,
-      label: item.label,
+      label: tr(item.label),
       button: onTap != null,
+      onTap: onTap,
       child: ExcludeSemantics(
         child: Material(
           color: Colors.transparent,
           child: InkWell(
             onTap: onTap,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 50),
+              constraints: const BoxConstraints(minHeight: 56),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
+                padding: const EdgeInsets.symmetric(vertical: DsfSpacing.xs),
                 child: Row(
                   children: [
-                    Icon(item.icon, size: 25, color: DsfColors.primary),
-                    const SizedBox(width: DsfSpacing.sm),
+                    Container(
+                      width: 36,
+                      height: 36,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: DsfColors.primary.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(DsfRadii.card),
+                      ),
+                      child: Icon(
+                        item.icon,
+                        size: 21,
+                        color: DsfColors.primary,
+                      ),
+                    ),
+                    const SizedBox(width: DsfSpacing.md),
                     Expanded(
                       child: Text(
-                        item.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        tr(item.label),
                         style: const TextStyle(
                           color: DsfColors.text,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
+                          fontSize: DsfTypography.body,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -132,7 +141,7 @@ class _MoreMenuRow extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: DsfColors.primary,
-                            fontSize: 9,
+                            fontSize: DsfTypography.smallLabel,
                             fontWeight: FontWeight.w700,
                           ),
                         ),

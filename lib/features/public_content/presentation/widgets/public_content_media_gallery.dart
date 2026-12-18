@@ -1,3 +1,4 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
@@ -18,6 +19,7 @@ class PublicContentMediaGallery extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     if (items.isEmpty) return const SizedBox.shrink();
     if (items.length == 1 &&
         items.first.kind == 'video' &&
@@ -88,7 +90,7 @@ Widget _viewerItem(ContentMediaItem item) {
       ),
     );
   }
-  return const Center(
-    child: Text('Media unavailable', style: TextStyle(color: Colors.white)),
+  return Center(
+    child: Text(tr("Media unavailable"), style: TextStyle(color: Colors.white)),
   );
 }

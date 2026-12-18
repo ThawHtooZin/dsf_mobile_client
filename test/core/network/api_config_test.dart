@@ -29,8 +29,8 @@ void main() {
       releaseMode: true,
     );
 
-    expect(config.apiBaseUrl, 'https://dsfapi.protechmm.com');
-    expect(config.authOrigin, 'https://dsfapi.protechmm.com');
+    expect(config.apiBaseUrl, 'https://dsfapi.dhammaschoolfoundation.org');
+    expect(config.authOrigin, 'https://dhammaschoolfoundation.org');
   });
 
   test('allows compile-time values to override build-mode defaults', () {

@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 
 const _developmentAuthOrigin = 'http://localhost:5173';
-const _productionApiBaseUrl = 'https://dsfapi.protechmm.com';
-const _productionAuthOrigin = 'https://dsfapi.protechmm.com';
+const _productionApiBaseUrl = 'https://dsfapi.dhammaschoolfoundation.org';
+const _productionAuthOrigin = 'https://dhammaschoolfoundation.org';
 
 class ApiConfig {
   const ApiConfig._({required this.apiBaseUrl, required this.authOrigin});

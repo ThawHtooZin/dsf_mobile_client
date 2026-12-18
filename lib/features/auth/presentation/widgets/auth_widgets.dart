@@ -1,3 +1,5 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
+import 'package:dsf_mobile_client/core/navigation/page_back.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
@@ -11,15 +13,13 @@ class AuthPageScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mediaQuery = MediaQuery.of(context);
-    return MediaQuery(
-      data: mediaQuery.copyWith(textScaler: const TextScaler.linear(1)),
+    watchLocale(context);
+    return PageBackScope(
+      fallback: '/more',
       child: Scaffold(
         appBar: AppBar(
-          title: Text(
-            title,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-          ),
+          leading: const PageBackButton(fallback: '/more'),
+          title: Text(tr(title), maxLines: 1, overflow: TextOverflow.ellipsis),
           centerTitle: true,
         ),
         body: SafeArea(
@@ -53,6 +53,7 @@ class AuthBrandHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return Column(
       children: [
         DsfAssetImage(
@@ -60,15 +61,15 @@ class AuthBrandHeader extends StatelessWidget {
           width: 68,
           height: 68,
           borderRadius: BorderRadius.circular(DsfRadii.pill),
-          semanticLabel: 'Dhamma School Foundation logo',
+          semanticLabel: tr("Dhamma School Foundation logo"),
         ),
         const SizedBox(height: DsfSpacing.sm),
         Text(
-          heading,
+          tr(heading),
           textAlign: TextAlign.center,
           style: const TextStyle(
             color: DsfColors.primary,
-            fontSize: 20,
+            fontSize: DsfTypography.title,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -84,6 +85,7 @@ class AuthFormPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(DsfSpacing.md),
@@ -134,12 +136,16 @@ class AuthTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+          tr(label),
+          style: const TextStyle(
+            fontSize: DsfTypography.caption,
+            fontWeight: FontWeight.w600,
+          ),
         ),
         const SizedBox(height: DsfSpacing.xs),
         TextFormField(
@@ -149,13 +155,13 @@ class AuthTextField extends StatelessWidget {
           textInputAction: textInputAction,
           obscureText: obscureText,
           validator: validator,
-          forceErrorText: serverErrorText,
-          style: const TextStyle(fontSize: 13),
+          forceErrorText: localizedValidationError(serverErrorText),
+          style: const TextStyle(fontSize: DsfTypography.label),
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: const TextStyle(
               color: DsfColors.mutedText,
-              fontSize: 12,
+              fontSize: DsfTypography.caption,
             ),
             prefixIcon: Icon(prefixIcon, size: 18),
             suffixIcon: suffixIcon,
@@ -182,30 +188,9 @@ class AuthTextField extends StatelessWidget {
   }
 }
 
-class AuthDivider extends StatelessWidget {
-  const AuthDivider({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        const Expanded(child: Divider(color: DsfColors.border)),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: DsfSpacing.md),
-          child: Text(
-            'or',
-            style: TextStyle(color: DsfColors.mutedText, fontSize: 12),
-          ),
-        ),
-        const Expanded(child: Divider(color: DsfColors.border)),
-      ],
-    );
-  }
-}
-
 String? requiredAuthField(String? value) {
   if (value == null || value.trim().isEmpty) {
-    return 'Required';
+    return tr('Required');
   }
   return null;
 }

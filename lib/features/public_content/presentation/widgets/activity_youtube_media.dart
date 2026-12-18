@@ -1,8 +1,10 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
+import '../../../../core/network/loading_deadline.dart';
 import '../../../../core/theme/dsf_theme.dart';
 import '../../domain/media/youtube_media.dart';
 
@@ -11,7 +13,7 @@ enum YouTubePlayerStartupStatus { loading, ready, failed }
 class YouTubePlayerStartupGuard {
   YouTubePlayerStartupGuard({
     required this.onChanged,
-    Duration timeout = const Duration(seconds: 20),
+    Duration timeout = loadingDeadline,
   }) {
     _timer = Timer(timeout, markFailed);
   }
@@ -52,6 +54,7 @@ class ActivityYouTubeMedia extends StatefulWidget {
 class _ActivityYouTubeMediaState extends State<ActivityYouTubeMedia> {
   YoutubePlayerController? _controller;
   YouTubePlayerStartupGuard? _startup;
+  Timer? _bufferTimer;
   String? _videoId;
 
   @override
@@ -101,10 +104,18 @@ class _ActivityYouTubeMediaState extends State<ActivityYouTubeMedia> {
       _startup?.markFailed();
     } else if (controller.value.isReady) {
       _startup?.markReady();
+      if (controller.value.playerState == PlayerState.buffering) {
+        _bufferTimer ??= Timer(loadingDeadline, () => _startup?.markFailed());
+      } else {
+        _bufferTimer?.cancel();
+        _bufferTimer = null;
+      }
     }
   }
 
   void _disposePlayer() {
+    _bufferTimer?.cancel();
+    _bufferTimer = null;
     _startup?.dispose();
     _startup = null;
     _controller
@@ -122,6 +133,7 @@ class _ActivityYouTubeMediaState extends State<ActivityYouTubeMedia> {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     if (_videoId == null || _controller == null) {
       return _fallback('This video is unavailable.');
     }
@@ -173,13 +185,13 @@ class _ActivityYouTubeMediaState extends State<ActivityYouTubeMedia> {
             children: [
               const Icon(Icons.play_disabled_outlined, size: 38),
               const SizedBox(height: DsfSpacing.xs),
-              Text(message, textAlign: TextAlign.center),
+              Text(tr(message), textAlign: TextAlign.center),
               if (onRetry != null)
                 TextButton.icon(
                   key: const ValueKey('youtube-retry'),
                   onPressed: onRetry,
                   icon: const Icon(Icons.refresh),
-                  label: const Text('Retry'),
+                  label: Text(tr("Retry")),
                 ),
             ],
           ),

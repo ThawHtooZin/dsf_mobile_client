@@ -1,3 +1,4 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -83,8 +84,9 @@ class _AnnouncementListPageState extends ConsumerState<AnnouncementListPage> {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return PublicContentScaffold(
-      title: 'Announcements',
+      title: tr("Announcements"),
       body: SafeArea(
         top: false,
         child: RefreshIndicator(
@@ -94,9 +96,9 @@ class _AnnouncementListPageState extends ConsumerState<AnnouncementListPage> {
               : _error != null && _items.isEmpty
               ? PublicContentError(error: _error!, onRetry: _load)
               : _items.isEmpty
-              ? const PublicContentEmpty(
-                  title: 'No announcements',
-                  message: 'Published announcements will appear here.',
+              ? PublicContentEmpty(
+                  title: tr("No announcements"),
+                  message: tr("Published announcements will appear here."),
                 )
               : ListView.builder(
                   key: const ValueKey('announcement-list'),

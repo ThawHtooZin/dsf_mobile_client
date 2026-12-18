@@ -1,3 +1,5 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -5,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../../core/network/loading_deadline.dart';
 import '../../domain/entities/media_models.dart';
 
 Future<void> sharePublication(
@@ -23,8 +26,8 @@ Future<void> sharePublication(
   var downloaded = false;
   final client = Dio(
     BaseOptions(
-      connectTimeout: const Duration(seconds: 15),
-      receiveTimeout: const Duration(minutes: 2),
+      connectTimeout: loadingDeadline,
+      receiveTimeout: loadingDeadline,
     ),
   );
   try {
@@ -48,7 +51,16 @@ Future<void> sharePublication(
     temporary = await Directory(root.path).createTemp('dsf-publication-');
     final filename = 'publication-${publication.id}.pdf';
     final file = File(temporary.path + Platform.pathSeparator + filename);
-    await client.download(url, file.path);
+    final cancel = CancelToken();
+    await client
+        .download(url, file.path, cancelToken: cancel)
+        .timeout(
+          loadingDeadline,
+          onTimeout: () {
+            cancel.cancel('Download deadline exceeded');
+            throw TimeoutException('PDF download deadline exceeded');
+          },
+        );
     downloaded = true;
     if (!context.mounted) return;
     await SharePlus.instance.share(
@@ -68,7 +80,7 @@ Future<void> sharePublication(
           : 'Unable to download the PDF. Check your connection and try again.';
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      ).showSnackBar(SnackBar(content: Text(tr(message))));
     }
   } finally {
     client.close(force: true);

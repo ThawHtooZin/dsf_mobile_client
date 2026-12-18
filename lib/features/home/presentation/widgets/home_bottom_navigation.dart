@@ -1,5 +1,6 @@
+import 'package:dsf_mobile_client/core/navigation/page_links.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 
@@ -11,9 +12,15 @@ class HomeBottomNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
+    watchLocale(context);
+    return DecoratedBox(
       key: const ValueKey('home-bottom-navigation'),
-      color: DsfColors.primary,
+      decoration: BoxDecoration(
+        color: DsfColors.primary,
+        border: Border(
+          top: BorderSide(color: Colors.white.withValues(alpha: 0.18)),
+        ),
+      ),
       child: SafeArea(
         top: false,
         child: Padding(
@@ -25,18 +32,20 @@ class HomeBottomNavigation extends StatelessWidget {
             children: [
               Expanded(
                 child: _BottomNavigationItem(
+                  key: const ValueKey('home-nav-home'),
                   icon: currentIndex == 0 ? Icons.home : Icons.home_outlined,
-                  label: 'ပင်မ',
+                  label: tr("ပင်မ"),
                   selected: currentIndex == 0,
                   onTap: () => onTap?.call(0),
                 ),
               ),
               Expanded(
                 child: _BottomNavigationItem(
+                  key: const ValueKey('home-nav-shop'),
                   icon: currentIndex == 1
                       ? Icons.storefront
                       : Icons.storefront_outlined,
-                  label: 'ဈေးဝယ်',
+                  label: tr('ဈေးဝယ်'),
                   selected: currentIndex == 1,
                   onTap: () => onTap?.call(1),
                 ),
@@ -44,17 +53,17 @@ class HomeBottomNavigation extends StatelessWidget {
               Expanded(
                 child: Semantics(
                   button: true,
-                  label: 'Open More page',
+                  label: tr("Open More page"),
                   child: _BottomNavigationItem(
                     key: const ValueKey('home-more-button'),
                     icon: currentIndex == 2
                         ? Icons.grid_view_rounded
                         : Icons.grid_view_outlined,
-                    label: 'ပိုမို',
+                    label: tr("ပိုမို"),
                     selected: currentIndex == 2,
                     onTap: () {
                       onTap?.call(2);
-                      context.push('/more');
+                      PageLinks.open(context, '/more');
                     },
                   ),
                 ),
@@ -83,12 +92,14 @@ class _BottomNavigationItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     final color = selected
         ? Colors.white
         : Colors.white.withValues(alpha: 0.78);
 
     return Semantics(
       selected: selected,
+      button: true,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -107,15 +118,32 @@ class _BottomNavigationItem extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(icon, color: color, size: 23),
+                  AnimatedContainer(
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 180),
+                    curve: Curves.easeOut,
+                    width: 52,
+                    height: 30,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: selected ? Colors.white : Colors.transparent,
+                      borderRadius: BorderRadius.circular(DsfRadii.pill),
+                    ),
+                    child: Icon(
+                      icon,
+                      color: selected ? DsfColors.primary : color,
+                      size: 23,
+                    ),
+                  ),
                   const SizedBox(height: 2),
                   Text(
-                    label,
+                    tr(label),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: color,
-                      fontSize: 11,
+                      fontSize: DsfTypography.caption,
                       height: 1.15,
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                     ),

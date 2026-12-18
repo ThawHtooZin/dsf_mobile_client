@@ -1,3 +1,5 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
+import 'package:dsf_mobile_client/core/localization/language_selector.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
@@ -6,16 +8,12 @@ import '../../../../shared/widgets/dsf_asset_image.dart';
 class HomeHeader extends StatefulWidget {
   const HomeHeader({
     super.key,
-    this.onLanguageTap,
     this.onNotificationsTap,
-    this.onProfileTap,
     this.unreadCount,
     this.hasUnread = false,
   });
 
-  final VoidCallback? onLanguageTap;
   final VoidCallback? onNotificationsTap;
-  final VoidCallback? onProfileTap;
   final int? unreadCount;
   final bool hasUnread;
 
@@ -24,12 +22,11 @@ class HomeHeader extends StatefulWidget {
 }
 
 class _HomeHeaderState extends State<HomeHeader> {
-  bool _pressedEn = false;
   bool _pressedNotifications = false;
-  bool _pressedProfile = false;
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return ColoredBox(
       color: DsfColors.primary,
       child: SafeArea(
@@ -43,37 +40,32 @@ class _HomeHeaderState extends State<HomeHeader> {
             ),
             child: Row(
               children: [
-                const DsfAssetImage(
+                DsfAssetImage(
                   assetName: 'assets/images/dhammaschoollogo.png',
                   width: 56,
                   height: 56,
                   fit: BoxFit.contain,
-                  semanticLabel: 'Dhamma School Foundation logo',
+                  semanticLabel: tr("Dhamma School Foundation logo"),
                 ),
                 const SizedBox(width: DsfSpacing.sm),
-                const Expanded(
+                Expanded(
                   child: Padding(
                     padding: EdgeInsets.only(right: DsfSpacing.md),
                     child: Text(
-                      'ဓမ္မစကူးလ်\nဖောင်ဒေးရှင်း(ဗဟိုရုံး)',
+                      TranslationRuntime.locale.languageCode == 'en'
+                          ? 'Dhamma School Foundation (Baho)'
+                          : tr('ဓမ္မစကူးလ်\nဖောင်ဒေးရှင်း(ဗဟိုရုံး)'),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 13,
+                        fontSize: DsfTypography.label,
                         fontWeight: FontWeight.w700,
                         height: 1.25,
                       ),
                     ),
                   ),
                 ),
-                _CircleFadeButton(
-                  pressed: _pressedEn,
-                  onPressedChange: (v) => setState(() => _pressedEn = v),
-                  onTap: widget.onLanguageTap,
-                  child: const _HeaderIndicator(label: 'EN'),
-                ),
-                const SizedBox(width: 4),
                 _CircleFadeButton(
                   pressed: _pressedNotifications,
                   onPressedChange: (v) =>
@@ -82,9 +74,9 @@ class _HomeHeaderState extends State<HomeHeader> {
                   child: Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      const _HeaderIcon(
+                      _HeaderIcon(
                         icon: Icons.notifications_none_outlined,
-                        label: 'Notifications',
+                        label: tr("Notifications"),
                       ),
                       if (widget.hasUnread)
                         Positioned(
@@ -103,7 +95,7 @@ class _HomeHeaderState extends State<HomeHeader> {
                                         : widget.unreadCount.toString(),
                                     style: const TextStyle(
                                       color: Colors.black,
-                                      fontSize: 9,
+                                      fontSize: DsfTypography.smallLabel,
                                     ),
                                   )
                                 : const SizedBox(width: 4, height: 4),
@@ -113,15 +105,7 @@ class _HomeHeaderState extends State<HomeHeader> {
                   ),
                 ),
                 const SizedBox(width: 4),
-                _CircleFadeButton(
-                  pressed: _pressedProfile,
-                  onPressedChange: (v) => setState(() => _pressedProfile = v),
-                  onTap: widget.onProfileTap,
-                  child: const _HeaderIcon(
-                    icon: Icons.person_outline,
-                    label: 'Profile',
-                  ),
-                ),
+                const LanguageAction(color: Colors.white),
               ],
             ),
           ),
@@ -146,6 +130,7 @@ class _CircleFadeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: (_) => onPressedChange(true),
@@ -168,33 +153,6 @@ class _CircleFadeButton extends StatelessWidget {
   }
 }
 
-class _HeaderIndicator extends StatelessWidget {
-  const _HeaderIndicator({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 34,
-      height: 34,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.14),
-        shape: BoxShape.circle,
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
-  }
-}
-
 class _HeaderIcon extends StatelessWidget {
   const _HeaderIcon({required this.icon, required this.label});
 
@@ -203,6 +161,7 @@ class _HeaderIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return Semantics(
       label: label,
       child: Icon(icon, size: 23, color: Colors.white),

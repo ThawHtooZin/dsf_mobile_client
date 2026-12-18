@@ -1,3 +1,4 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/dsf_theme.dart';
@@ -23,6 +24,7 @@ class MediaGallery extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     if (itemCount == 0) return const SizedBox.shrink();
     final count = itemCount > 6 ? 4 : itemCount;
     return ClipRRect(
@@ -67,7 +69,7 @@ class MediaGallery extends StatelessWidget {
                         '+${itemCount - count}',
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 30,
+                          fontSize: DsfTypography.hero,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -120,59 +122,62 @@ class _GalleryViewerState extends State<_GalleryViewer> {
   }
 
   @override
-  Widget build(BuildContext context) => Dialog.fullscreen(
-    backgroundColor: Colors.black,
-    child: SafeArea(
-      child: Column(
-        children: [
-          Row(
-            children: [
-              IconButton(
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close, color: Colors.white),
-              ),
-              Expanded(
-                child: Text(
-                  widget.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+  Widget build(BuildContext context) {
+    watchLocale(context);
+    return Dialog.fullscreen(
+      backgroundColor: Colors.black,
+      child: SafeArea(
+        child: Column(
+          children: [
+            Row(
+              children: [
+                IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close, color: Colors.white),
+                ),
+                Expanded(
+                  child: Text(
+                    widget.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                ),
+                Text(
+                  '${index + 1}/${widget.itemCount}',
                   style: const TextStyle(color: Colors.white),
                 ),
-              ),
-              Text(
-                '${index + 1}/${widget.itemCount}',
-                style: const TextStyle(color: Colors.white),
-              ),
-              const SizedBox(width: 16),
-            ],
-          ),
-          Expanded(
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                PageView.builder(
-                  controller: controller,
-                  itemCount: widget.itemCount,
-                  onPageChanged: (page) => setState(() => index = page),
-                  itemBuilder: widget.itemBuilder,
-                ),
-                if (index > 0)
-                  Positioned(
-                    left: 8,
-                    child: arrow(Icons.chevron_left, () => move(-1)),
-                  ),
-                if (index < widget.itemCount - 1)
-                  Positioned(
-                    right: 8,
-                    child: arrow(Icons.chevron_right, () => move(1)),
-                  ),
+                const SizedBox(width: 16),
               ],
             ),
-          ),
-        ],
+            Expanded(
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  PageView.builder(
+                    controller: controller,
+                    itemCount: widget.itemCount,
+                    onPageChanged: (page) => setState(() => index = page),
+                    itemBuilder: widget.itemBuilder,
+                  ),
+                  if (index > 0)
+                    Positioned(
+                      left: 8,
+                      child: arrow(Icons.chevron_left, () => move(-1)),
+                    ),
+                  if (index < widget.itemCount - 1)
+                    Positioned(
+                      right: 8,
+                      child: arrow(Icons.chevron_right, () => move(1)),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget arrow(IconData icon, VoidCallback onPressed) => Material(
     color: Colors.black45,
@@ -180,7 +185,9 @@ class _GalleryViewerState extends State<_GalleryViewer> {
     child: IconButton(
       onPressed: onPressed,
       icon: Icon(icon, color: Colors.white, size: 34),
-      tooltip: icon == Icons.chevron_left ? 'Previous media' : 'Next media',
+      tooltip: icon == Icons.chevron_left
+          ? tr("Previous media")
+          : tr("Next media"),
     ),
   );
 }

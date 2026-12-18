@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/network/loading_deadline.dart';
+
 import '../../data/datasources/school_registration_remote_data_source.dart';
 import '../../domain/entities/school_registration_draft.dart';
 import '../../domain/repositories/school_registration_repository.dart';
@@ -146,9 +148,10 @@ class SchoolRegistrationController extends Notifier<RegistrationState> {
       uncertain: state.uncertain,
     );
     try {
-      final receipt = await ref
-          .read(schoolRegistrationRepositoryProvider)
-          .submit(draft);
+      final receipt = await withLoadingDeadlineFor(
+        ref,
+        () => ref.read(schoolRegistrationRepositoryProvider).submit(draft),
+      );
       if (!ref.mounted) return;
       state = RegistrationState(draft, step: 3, receipt: receipt);
     } on RegistrationFailure catch (error) {

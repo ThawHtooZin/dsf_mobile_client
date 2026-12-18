@@ -1,3 +1,4 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
@@ -46,6 +47,7 @@ class _ClassRecordCardState extends State<ClassRecordCard>
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     super.build(context);
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -71,7 +73,12 @@ class _ClassRecordCardState extends State<ClassRecordCard>
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            'အတန်း ${widget.index + 1}${widget.record.className.isEmpty ? '' : ' · ${widget.record.className}'}',
+                            trFormat("အတန်း {p0}{p1}", [
+                              widget.index + 1,
+                              widget.record.className.isEmpty
+                                  ? ''
+                                  : ' · ${widget.record.className}',
+                            ]),
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                         ),
@@ -83,7 +90,9 @@ class _ClassRecordCardState extends State<ClassRecordCard>
               ),
               if (widget.onRemove != null)
                 IconButton(
-                  tooltip: 'အတန်း ${widget.index + 1} ဖယ်ရှားရန်',
+                  tooltip: trFormat("အတန်း {p0} ဖယ်ရှားရန်", [
+                    widget.index + 1,
+                  ]),
                   onPressed: widget.onRemove,
                   icon: const Icon(Icons.delete_outline),
                 ),

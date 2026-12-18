@@ -1,11 +1,18 @@
+import 'dart:async';
+
+import 'package:dsf_mobile_client/core/network/loading_deadline.dart';
+import 'package:dsf_mobile_client/core/theme/dsf_theme.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../domain/entities/commerce_models.dart';
+import '../../domain/failures/commerce_failure.dart';
 import '../../ecommerce_dependencies.dart';
 import '../providers/ecommerce_providers.dart';
+import '../providers/order_arrival_provider.dart';
 import '../widgets/ecommerce_widgets.dart';
 import '../widgets/payment_slip_picker.dart';
 
@@ -23,15 +30,17 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
   SelectedPaymentSlip? _selectedSlip;
   bool _isPicking = false;
   bool _isSubmitting = false;
+  bool _submissionUnconfirmed = false;
   String? _errorMessage;
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     final orderState = ref.watch(shopOrderProvider(widget.orderId));
     final methodsState = ref.watch(paymentMethodsProvider);
 
     return EcommerceScaffold(
-      title: 'KPay Payment',
+      title: tr("Payment methods"),
       body: orderState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) =>
@@ -47,21 +56,21 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
   }
 
   Widget _buildPayment(ShopOrder order, List<PaymentMethod> methods) {
-    final canSubmit =
-        order.status == 'pending_payment' || order.canResubmitPayment;
+    final canSubmit = order.canSubmitPayment;
     final latestPaymentReason = order.payments.isEmpty
         ? null
         : order.payments.last.rejectionReason;
     if (methods.isEmpty) {
       return CommerceEmptyPanel(
-        title: 'No payment methods',
-        message: 'Payment accounts are not available right now.',
+        title: tr("No payment methods"),
+        message: tr("Payment accounts are not available right now."),
         action: TextButton(
           onPressed: () => context.go('/orders'),
-          child: const Text('Return to Orders'),
+          child: Text(tr("Return to Orders")),
         ),
       );
     }
+    final selectedMethod = _selectedMethod ?? methods.first;
 
     return ListView(
       padding: const EdgeInsets.all(12),
@@ -76,7 +85,7 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
                     '${order.orderNumber} • ${formatMmk(order.totalAmount)}',
                   ),
                 ),
-                _StatusBadge(label: order.statusLabel),
+                _StatusBadge(label: tr(order.statusLabel)),
               ],
             ),
           ),
@@ -85,11 +94,11 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
           const SizedBox(height: 8),
           _NoticeCard(
             color: Colors.red,
-            title: 'Payment rejected',
+            title: tr("Payment rejected"),
             message:
                 order.rejectionReason ??
                 latestPaymentReason ??
-                'Please review your payment slip and submit a replacement.',
+                tr("Please review your payment slip and submit a replacement."),
           ),
         ],
         const SizedBox(height: 8),
@@ -99,15 +108,15 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'SELECT PAYMENT ACCOUNT',
+                Text(
+                  tr("SELECT PAYMENT ACCOUNT"),
                   style: TextStyle(
                     color: Color(0xFF126B36),
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 RadioGroup<PaymentMethod>(
-                  groupValue: _selectedMethod ?? methods.first,
+                  groupValue: selectedMethod,
                   onChanged: (value) => setState(() {
                     _selectedMethod = value;
                     _errorMessage = null;
@@ -138,23 +147,27 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'PAYMENT INSTRUCTIONS',
+                Text(
+                  tr("PAYMENT INSTRUCTIONS"),
                   style: TextStyle(
                     color: Color(0xFF126B36),
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 8),
+                if (selectedMethod.instructions.trim().isNotEmpty) ...[
+                  Text(selectedMethod.instructions),
+                  const SizedBox(height: 8),
+                ],
                 Text(
-                  _selectedMethod?.instructions ?? methods.first.instructions,
+                  trFormat("Transfer {p0} to the selected account.", [
+                    formatMmk(order.totalAmount),
+                  ]),
                 ),
-                const SizedBox(height: 8),
                 Text(
-                  'Transfer ${formatMmk(order.totalAmount)} to the selected account.',
-                ),
-                Text(
-                  'Include order number ${order.orderNumber} in the transfer note.',
+                  trFormat("Include order number {p0} in the transfer note.", [
+                    order.orderNumber,
+                  ]),
                 ),
               ],
             ),
@@ -167,8 +180,8 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'UPLOAD PAYMENT SLIP',
+                Text(
+                  tr("UPLOAD PAYMENT SLIP"),
                   style: TextStyle(
                     color: Color(0xFF126B36),
                     fontWeight: FontWeight.w700,
@@ -186,8 +199,8 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
                       : const Icon(Icons.upload_file),
                   label: Text(
                     _selectedSlip == null
-                        ? 'Choose Slip Image (JPG, PNG, up to 5 MB)'
-                        : 'Choose another image',
+                        ? tr("Choose Slip Image (JPG, PNG, up to 5 MB)")
+                        : tr("Choose another image"),
                   ),
                 ),
                 if (_selectedSlip != null) ...[
@@ -210,26 +223,29 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
                       ),
                       TextButton(
                         onPressed: () => setState(() => _selectedSlip = null),
-                        child: const Text('Remove'),
+                        child: Text(tr("Remove")),
                       ),
                     ],
                   ),
                 ],
                 if (_errorMessage case final message?) ...[
                   const SizedBox(height: 6),
-                  Text(message, style: const TextStyle(color: Colors.red)),
+                  Text(tr(message), style: const TextStyle(color: Colors.red)),
                 ],
                 if (order.status == 'payment_submitted')
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 8),
                     child: Text(
-                      'Your payment is submitted and pending review.',
+                      tr("Your payment is submitted and pending review."),
                     ),
                   ),
                 const SizedBox(height: 8),
                 FilledButton(
                   onPressed:
-                      !canSubmit || _isSubmitting || _selectedSlip == null
+                      !canSubmit ||
+                          _isSubmitting ||
+                          _submissionUnconfirmed ||
+                          _selectedSlip == null
                       ? null
                       : () => _submit(order),
                   child: _isSubmitting
@@ -241,7 +257,7 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
                             color: Colors.white,
                           ),
                         )
-                      : const Text('Submit Payment Slip'),
+                      : Text(tr("Submit Payment Slip")),
                 ),
               ],
             ),
@@ -288,6 +304,7 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
   }
 
   Future<void> _submit(ShopOrder order) async {
+    if (_submissionUnconfirmed) return;
     final slip = _selectedSlip;
     if (slip == null) {
       setState(() => _errorMessage = 'Choose a payment slip image first.');
@@ -299,27 +316,38 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
       _errorMessage = null;
     });
     try {
-      await ref
-          .read(ecommerceRepositoryProvider)
-          .submitPayment(
-            orderId: order.id,
-            paymentMethodId:
-                (_selectedMethod ??
-                        (await ref.read(paymentMethodsProvider.future)).first)
-                    .id,
-            amount: order.totalAmount,
-            slipBytes: slip.bytes,
-            fileName: slip.fileName,
-          );
+      await withLoadingDeadline(() async {
+        await ref
+            .read(ecommerceRepositoryProvider)
+            .submitPayment(
+              orderId: order.id,
+              paymentMethodId:
+                  (_selectedMethod ??
+                          (await ref.read(paymentMethodsProvider.future)).first)
+                      .id,
+              amount: order.totalAmount,
+              slipBytes: slip.bytes,
+              fileName: slip.fileName,
+            );
+      });
       if (!mounted) {
         return;
       }
+      final arrivals = ref.read(orderArrivalProvider.notifier);
       ref.invalidate(shopOrderProvider(order.id));
       ref.invalidate(ordersPageProvider(1));
-      context.go('/orders/${order.id}');
+      context.go('/shop');
+      if (!order.canResubmitPayment) arrivals.show(order.id);
     } catch (error) {
       if (mounted) {
-        setState(() => _errorMessage = commerceErrorMessage(error));
+        setState(() {
+          _submissionUnconfirmed =
+              error is TimeoutException ||
+              (error is CommerceFailure && error.statusCode == null);
+          _errorMessage = _submissionUnconfirmed
+              ? TranslationRuntime.messages.checkOrdersBeforeSubmittingAgain
+              : commerceErrorMessage(error);
+        });
         ref.invalidate(shopOrderProvider(order.id));
       }
     } finally {
@@ -342,6 +370,7 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border.all(color: const Color(0xFF126B36)),
@@ -349,7 +378,10 @@ class _StatusBadge extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        child: Text(label, style: const TextStyle(fontSize: 12)),
+        child: Text(
+          tr(label),
+          style: const TextStyle(fontSize: DsfTypography.caption),
+        ),
       ),
     );
   }
@@ -368,6 +400,7 @@ class _NoticeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -375,11 +408,11 @@ class _NoticeCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              title,
+              tr(title),
               style: TextStyle(color: color, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
-            Text(message),
+            Text(tr(message)),
           ],
         ),
       ),

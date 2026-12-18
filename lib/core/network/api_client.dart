@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'api_config.dart';
+import 'loading_deadline.dart';
 import 'secure_cookie_storage.dart';
 
 final apiConfigProvider = Provider<ApiConfig>(
@@ -26,15 +27,42 @@ final apiClientProvider = Provider<Dio>((ref) {
     headers['Origin'] = config.authOrigin;
   }
 
-  final dio = Dio(
-    BaseOptions(
-      baseUrl: config.apiBaseUrl,
-      headers: headers,
-      connectTimeout: const Duration(seconds: 10),
-      receiveTimeout: const Duration(seconds: 10),
-      sendTimeout: const Duration(seconds: 10),
-    ),
-  )..interceptors.add(CookieManager(ref.watch(sessionCookieJarProvider)));
+  final dio =
+      Dio(
+          BaseOptions(
+            baseUrl: config.apiBaseUrl,
+            headers: headers,
+            connectTimeout: const Duration(seconds: 10),
+            receiveTimeout: const Duration(seconds: 10),
+            sendTimeout: const Duration(seconds: 10),
+          ),
+        )
+        ..interceptors.add(
+          InterceptorsWrapper(
+            onRequest: (options, handler) {
+              options.cancelToken ??= currentLoadingToken;
+              handler.next(options);
+            },
+          ),
+        )
+        ..interceptors.add(CookieManager(ref.watch(sessionCookieJarProvider)));
+
+  if (kDebugMode) {
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onError: (error, handler) {
+          final status = error.response?.statusCode;
+          debugPrint(
+            '[API] ${error.requestOptions.method} '
+            '${error.requestOptions.uri.path} failed '
+            '(type: ${error.type.name}, status: ${status ?? 'none'}): '
+            '${error.message ?? error.error.runtimeType}',
+          );
+          handler.next(error);
+        },
+      ),
+    );
+  }
 
   ref.onDispose(() => dio.close(force: true));
   return dio;

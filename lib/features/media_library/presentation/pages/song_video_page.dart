@@ -1,3 +1,4 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
@@ -12,11 +13,12 @@ class SongVideoPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     final item = song;
     return PublicContentScaffold(
-      title: item?.title ?? 'Dhamma School Songs',
+      title: item?.title ?? tr("Dhamma School Songs"),
       body: item == null
-          ? const Center(child: Text('This video is unavailable.'))
+          ? Center(child: Text(tr("This video is unavailable.")))
           : ListView(
               padding: const EdgeInsets.all(DsfSpacing.md),
               children: [

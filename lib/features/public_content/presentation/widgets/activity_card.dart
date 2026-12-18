@@ -1,5 +1,6 @@
+import 'package:dsf_mobile_client/core/navigation/page_links.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../../domain/entities/public_content_models.dart';
@@ -12,12 +13,13 @@ class ActivityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     final isVideo = item.mediaType == 'video';
     return Card(
       key: ValueKey('activity-card-${item.id}'),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => context.push('/activities/${item.id}'),
+        onTap: () => PageLinks.open(context, '/activities/${item.id}'),
         child: Padding(
           padding: const EdgeInsets.all(DsfSpacing.sm),
           child: Row(
@@ -26,7 +28,10 @@ class ActivityCard extends StatelessWidget {
               if (item.media.isNotEmpty)
                 SizedBox(
                   width: 96,
-                  child: PublicContentMediaGallery(items: item.media, title: item.title),
+                  child: PublicContentMediaGallery(
+                    items: item.media,
+                    title: item.title,
+                  ),
                 ),
               if (item.media.isNotEmpty) const SizedBox(width: DsfSpacing.sm),
               Expanded(
@@ -44,10 +49,10 @@ class ActivityCard extends StatelessWidget {
                         ),
                         const SizedBox(width: DsfSpacing.xs),
                         Text(
-                          isVideo ? 'Video' : 'Image',
+                          isVideo ? tr("Video") : tr("Image"),
                           style: const TextStyle(
                             color: DsfColors.primary,
-                            fontSize: 10,
+                            fontSize: DsfTypography.smallLabel,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -60,7 +65,7 @@ class ActivityCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: DsfColors.text,
-                        fontSize: 13,
+                        fontSize: DsfTypography.label,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -72,7 +77,7 @@ class ActivityCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: DsfColors.mutedText,
-                          fontSize: 11,
+                          fontSize: DsfTypography.smallLabel,
                           height: 1.25,
                         ),
                       ),

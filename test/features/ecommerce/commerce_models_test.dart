@@ -115,6 +115,28 @@ void main() {
     );
   });
 
+  test('payment methods accept the production phone-number contract', () {
+    final method = PaymentMethod.fromJson({
+      'id': 3,
+      'name': 'AYA Pay',
+      'account_name': 'Fixture Account',
+      'phone_number': '09000000000',
+      'available': true,
+    });
+    expect(method.accountNumber, '09000000000');
+    expect(method.instructions, isEmpty);
+
+    final legacy = PaymentMethod.fromJson({
+      'id': 4,
+      'name': 'Wave Pay',
+      'account_name': 'Fixture Account',
+      'account_number': '09111111111',
+      'instructions': 'Use the order number.',
+    });
+    expect(legacy.accountNumber, '09111111111');
+    expect(legacy.instructions, 'Use the order number.');
+  });
+
   test('orders map backend statuses and eligible actions', () {
     final pending = _order('pending_payment');
     final rejected = _order('payment_rejected');
@@ -123,10 +145,13 @@ void main() {
     expect(pending.statusLabel, 'Ordered');
     expect(pending.canCancel, isTrue);
     expect(pending.canResubmitPayment, isFalse);
+    expect(pending.canSubmitPayment, isTrue);
     expect(rejected.statusLabel, 'Payment Rejected');
     expect(rejected.canResubmitPayment, isTrue);
+    expect(rejected.canSubmitPayment, isTrue);
     expect(rejected.canCancel, isFalse);
     expect(delivered.canCancel, isFalse);
+    expect(delivered.canSubmitPayment, isFalse);
   });
 }
 

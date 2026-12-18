@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/localization/translations.dart';
+import '../core/navigation/main_tab_shell.dart';
 import '../features/auth/presentation/providers/auth_state_provider.dart';
 import '../features/auth/presentation/pages/register_page.dart';
 import '../features/donations/presentation/pages/donate_page.dart';
@@ -35,83 +37,61 @@ import '../features/public_content/presentation/pages/tot_info_page.dart';
 import '../features/public_content/presentation/pages/training_collection_page.dart';
 import '../features/public_content/presentation/pages/training_course_page.dart';
 import '../features/public_content/presentation/pages/training_lesson_page.dart';
-
-final pendingEcommerceLocationProvider =
-    NotifierProvider<PendingEcommerceLocationController, String?>(
-      PendingEcommerceLocationController.new,
-    );
-
-class PendingEcommerceLocationController extends Notifier<String?> {
-  @override
-  String? build() => null;
-
-  void setLocation(String? location) {
-    state = location;
-  }
-}
+import '../features/public_content/presentation/widgets/public_content_state_widgets.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: '/',
+    errorBuilder: (context, state) => PublicContentScaffold(
+      title: 'Currently unavailable',
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(tr('The requested content was not found.')),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: () => MainTabs.home(context),
+                child: Text(tr('Back to Home')),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
     redirect: (context, state) {
+      // Notice IDs are opaque strings. Other record routes use positive integers.
+      final invalidRecordId = state.pathParameters.entries.any(
+        (entry) =>
+            entry.key != 'id' &&
+            (int.tryParse(entry.value, radix: 10) ?? 0) < 1,
+      );
+      if (invalidRecordId) {
+        throw GoException('Invalid record ID');
+      }
       final location = state.matchedLocation;
-      final isProtected = _isProtectedEcommerceLocation(location);
+      if (!_requiresSignIn(location)) return null;
+
+      // Keep the requested destination on this sign-in URL only. Leaving
+      // sign-in cancels the request without affecting later navigation.
+      final signInLocation = Uri(
+        path: '/sign-in',
+        queryParameters: {'next': state.uri.toString()},
+      ).toString();
       final authState = ref.read(authStateProvider);
-      final pendingLocation = ref.read(pendingEcommerceLocationProvider);
-
       if (authState.isLoading) {
-        if (isProtected) {
-          ref
-              .read(pendingEcommerceLocationProvider.notifier)
-              .setLocation(state.uri.toString());
-          return '/home';
-        }
-        return null;
+        return ref
+            .read(authStateProvider.future)
+            .then<String?>(
+              (user) => user == null ? signInLocation : null,
+              onError: (Object _) => signInLocation,
+            );
       }
-
-      if (authState.hasError) {
-        if (isProtected) {
-          ref
-              .read(pendingEcommerceLocationProvider.notifier)
-              .setLocation(state.uri.toString());
-          return '/more';
-        }
-        if (pendingLocation != null && location == '/home') {
-          return '/more';
-        }
-        return null;
-      }
-
-      final isSignedIn = authState.asData?.value != null;
-      if (isProtected && !isSignedIn) {
-        final intendedLocation = state.uri.toString();
-        ref
-            .read(pendingEcommerceLocationProvider.notifier)
-            .setLocation(intendedLocation);
-        return Uri(
-          path: '/sign-in',
-          queryParameters: {'next': intendedLocation},
-        ).toString();
-      }
-
-      if (pendingLocation != null && !isSignedIn && location == '/home') {
-        return Uri(
-          path: '/sign-in',
-          queryParameters: {'next': pendingLocation},
-        ).toString();
-      }
-
-      if (pendingLocation != null &&
-          isSignedIn &&
-          (location == '/home' || location == '/more')) {
-        ref.read(pendingEcommerceLocationProvider.notifier).setLocation(null);
-        return pendingLocation;
-      }
-
-      if (isProtected && isSignedIn) {
-        ref.read(pendingEcommerceLocationProvider.notifier).setLocation(null);
-      }
-      return null;
+      return authState.hasError || authState.asData?.value == null
+          ? signInLocation
+          : null;
     },
     routes: [
       GoRoute(
@@ -119,34 +99,35 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: 'landing',
         builder: (context, state) => const LandingPage(),
       ),
-      GoRoute(
-        path: '/home',
-        name: 'home',
-        builder: (context, state) => const HomePage(),
+      StatefulShellRoute(
+        builder: (context, state, navigationShell) => navigationShell,
+        navigatorContainerBuilder: (context, navigationShell, children) =>
+            MainTabShell(navigationShell: navigationShell, children: children),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: MainTabs.homePath,
+                name: 'home',
+                builder: (context, state) => const HomePage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: MainTabs.shopPath,
+                name: 'shop',
+                builder: (context, state) => const ShopPage(),
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: '/more',
         name: 'more',
-        pageBuilder: (context, state) => CustomTransitionPage<void>(
-          key: state.pageKey,
-          name: 'more',
-          child: const MorePage(),
-          transitionDuration: const Duration(milliseconds: 280),
-          reverseTransitionDuration: const Duration(milliseconds: 240),
-          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            final curvedAnimation = CurvedAnimation(
-              parent: animation,
-              curve: Curves.easeOutCubic,
-              reverseCurve: Curves.easeInCubic,
-            );
-            final position = Tween<Offset>(
-              begin: const Offset(1, 0),
-              end: Offset.zero,
-            ).animate(curvedAnimation);
-
-            return SlideTransition(position: position, child: child);
-          },
-        ),
+        builder: (context, state) => const MorePage(),
       ),
       GoRoute(
         path: '/announcements',
@@ -304,11 +285,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const ProfilePage(),
       ),
       GoRoute(
-        path: '/shop',
-        name: 'shop',
-        builder: (context, state) => const ShopPage(),
-      ),
-      GoRoute(
         path: '/shop/items/:itemId',
         name: 'item-detail',
         builder: (context, state) =>
@@ -350,9 +326,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-bool _isProtectedEcommerceLocation(String location) {
+bool _requiresSignIn(String location) {
   return location == '/cart' ||
       location == '/profile' ||
+      location == '/training/school-registration' ||
       location == '/checkout' ||
       location == '/orders' ||
       location.startsWith('/orders/') ||

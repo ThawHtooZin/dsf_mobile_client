@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:dsf_mobile_client/features/school_registration/domain/entities/school_registration_draft.dart';
 import 'package:dsf_mobile_client/features/school_registration/domain/repositories/school_registration_repository.dart';
 import 'package:dsf_mobile_client/features/school_registration/presentation/pages/school_registration_page.dart';
@@ -54,18 +55,15 @@ void main() {
       of: find.byKey(ValueKey(field)),
       matching: find.byType(EditableText),
     );
-    final nextInput = find.text('နောက်ထပ်ဖြည့်ရန်');
-    final nextStep = find.text('နောက်တစ်ဆင့်သို့');
+    final next = find.text('ရှေ့သို့');
     final classCount = input('classCount');
     final studentCount = input('studentCount');
-    expect(nextStep, findsNothing);
-
-    await tester.tap(nextInput);
+    await tester.tap(next);
     await tester.pumpAndSettle();
     expect(tester.widget<EditableText>(classCount).focusNode.hasFocus, isTrue);
     await tester.enterText(classCount, '2');
     await tester.pumpAndSettle();
-    await tester.tap(nextInput);
+    await tester.tap(next);
     await tester.pumpAndSettle();
     expect(
       tester.widget<EditableText>(studentCount).focusNode.hasFocus,
@@ -76,21 +74,20 @@ void main() {
 
     await tester.enterText(studentCount, '0');
     await tester.pumpAndSettle();
-    expect(nextInput, findsNothing);
-    await tester.tap(nextStep);
+    await tester.tap(next);
     await tester.pumpAndSettle();
     expect(container.read(schoolRegistrationProvider).step, 1);
 
     controller.update('signatoryName', 'Example');
     controller.update('schoolAddress', 'Example');
     await tester.pumpAndSettle();
-    await tester.tap(nextInput);
+    await tester.tap(next);
     await tester.pumpAndSettle();
     final phone = input('phone');
     expect(tester.widget<EditableText>(phone).focusNode.hasFocus, isTrue);
     await tester.enterText(phone, '09123456789');
     await tester.pumpAndSettle();
-    await tester.tap(nextInput);
+    await tester.tap(next);
     await tester.pumpAndSettle();
     expect(find.text('ပုံရွေးချယ်ရန်').hitTestable(), findsOneWidget);
     expect(
@@ -108,7 +105,7 @@ void main() {
             .focusNode,
       ),
     );
-    expect(nextStep, findsNothing);
+    expect(next, findsOneWidget);
   });
 
   testWidgets('review retains the draft on failure and retries with a receipt', (
@@ -228,7 +225,7 @@ void main() {
       await tester.ensureVisible(maleCount);
       await tester.enterText(maleCount, '1');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('နောက်ထပ်ဖြည့်ရန်'));
+      await tester.tap(find.text('ရှေ့သို့'));
       await tester.pumpAndSettle();
       final femaleCount = find.descendant(
         of: find.byKey(const ValueKey('femaleStudentCount')),
@@ -276,7 +273,8 @@ void main() {
     await tester.tap(find.byIcon(Icons.arrow_back));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
-    await tester.tap(find.text('ထွက်ရန်'));
+    expect(find.text('Log out'), findsNothing);
+    await tester.tap(find.text(TranslationRuntime.messages.discardAndLeave));
     await tester.pumpAndSettle();
     expect(find.text('More'), findsOneWidget);
   });

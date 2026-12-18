@@ -1,9 +1,11 @@
+import 'package:dsf_mobile_client/core/navigation/main_tab_shell.dart';
+import 'package:dsf_mobile_client/core/navigation/page_back.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../../domain/failures/public_content_failure.dart';
 import '../../../home/presentation/widgets/home_bottom_navigation.dart';
-import 'package:go_router/go_router.dart';
 
 class PublicContentScaffold extends StatelessWidget {
   const PublicContentScaffold({
@@ -19,32 +21,24 @@ class PublicContentScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    watchLocale(context);
+    final scaffold = Scaffold(
       appBar: AppBar(
-        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        leading: showBack
-            ? IconButton(
-                tooltip: 'Back',
-                onPressed: () {
-                  if (context.canPop()) {
-                    context.pop();
-                  } else {
-                    context.go('/home');
-                  }
-                },
-                icon: const Icon(Icons.arrow_back),
-              )
-            : null,
+        title: Text(tr(title), maxLines: 1, overflow: TextOverflow.ellipsis),
+        leading: showBack ? const PageBackButton(fallback: '/home') : null,
       ),
       body: body,
       bottomNavigationBar: HomeBottomNavigation(
         currentIndex: -1,
         onTap: (index) {
-          if (index == 0) context.go('/home');
-          if (index == 1) context.go('/shop');
+          if (index == 0) MainTabs.home(context);
+          if (index == 1) MainTabs.shop(context);
         },
       ),
     );
+    return showBack
+        ? PageBackScope(fallback: '/home', child: scaffold)
+        : scaffold;
   }
 }
 
@@ -58,6 +52,7 @@ class PublicContentLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return const Center(child: CircularProgressIndicator());
   }
 }
@@ -74,6 +69,7 @@ class PublicContentEmpty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(DsfSpacing.xl),
@@ -82,9 +78,9 @@ class PublicContentEmpty extends StatelessWidget {
           children: [
             const Icon(Icons.inbox_outlined, size: 42),
             const SizedBox(height: DsfSpacing.md),
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            Text(tr(title), style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: DsfSpacing.xs),
-            Text(message, textAlign: TextAlign.center),
+            Text(tr(message), textAlign: TextAlign.center),
           ],
         ),
       ),
@@ -104,6 +100,7 @@ class PublicContentError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(DsfSpacing.xl),
@@ -112,12 +109,15 @@ class PublicContentError extends StatelessWidget {
           children: [
             const Icon(Icons.cloud_off_outlined, size: 38),
             const SizedBox(height: DsfSpacing.md),
-            Text(publicContentErrorMessage(error), textAlign: TextAlign.center),
+            Text(
+              tr(publicContentErrorMessage(error)),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: DsfSpacing.md),
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(tr("Retry")),
             ),
           ],
         ),

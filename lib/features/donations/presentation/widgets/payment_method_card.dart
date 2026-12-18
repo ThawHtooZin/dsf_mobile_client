@@ -1,3 +1,4 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -16,6 +17,7 @@ class PaymentMethodCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: InkWell(
@@ -42,13 +44,13 @@ class PaymentMethodCard extends StatelessWidget {
                     if (method.accountName != null) Text(method.accountName!),
                     if (method.phone != null) SelectableText(method.phone!),
                     if (!method.available)
-                      Text('အကောင့်အချက်အလက် မပြည့်စုံပါ။'),
+                      Text(tr("အကောင့်အချက်အလက် မပြည့်စုံပါ။")),
                   ],
                 ),
               ),
               if (method.phone != null && method.phone!.isNotEmpty)
                 IconButton(
-                  tooltip: 'နံပါတ်ကူးရန်',
+                  tooltip: tr("နံပါတ်ကူးရန်"),
                   icon: const Icon(Icons.copy_outlined),
                   onPressed: () async {
                     try {
@@ -57,14 +59,16 @@ class PaymentMethodCard extends StatelessWidget {
                       );
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('နံပါတ်ကို ကူးယူပြီးပါပြီ။')),
+                          SnackBar(
+                            content: Text(tr("နံပါတ်ကို ကူးယူပြီးပါပြီ။")),
+                          ),
                         );
                       }
                     } catch (_) {
                       if (context.mounted) {
-                        ScaffoldMessenger.of(
-                          context,
-                        ).showSnackBar(SnackBar(content: Text('ကူးယူ၍ မရပါ။')));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(tr("ကူးယူ၍ မရပါ။"))),
+                        );
                       }
                     }
                   },

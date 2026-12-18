@@ -1,10 +1,18 @@
+import 'package:dsf_mobile_client/core/navigation/main_tab_shell.dart';
+import 'package:dsf_mobile_client/core/navigation/page_back.dart';
+import 'package:dsf_mobile_client/core/navigation/page_links.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
+import '../../../../shared/widgets/deadline_loading_indicator.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../../../features/home/presentation/widgets/home_bottom_navigation.dart';
+import '../../../../features/home/presentation/widgets/tab_swipe_region.dart';
 import '../../domain/failures/commerce_failure.dart';
 
 class EcommerceScaffold extends StatelessWidget {
@@ -14,6 +22,7 @@ class EcommerceScaffold extends StatelessWidget {
     this.actions,
     this.backLocation = '/shop',
     this.showBack = true,
+    this.enableHomeShopSwipes = false,
     super.key,
   });
 
@@ -22,38 +31,38 @@ class EcommerceScaffold extends StatelessWidget {
   final List<Widget>? actions;
   final String backLocation;
   final bool showBack;
+  final bool enableHomeShopSwipes;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    watchLocale(context);
+    final scaffold = Scaffold(
       appBar: AppBar(
-        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        leading: showBack
-            ? IconButton(
-                tooltip: 'Back',
-                onPressed: () {
-                  if (context.canPop()) {
-                    context.pop();
-                  } else {
-                    context.go(backLocation);
-                  }
-                },
-                icon: const Icon(Icons.arrow_back),
-              )
-            : null,
+        title: Text(tr(title), maxLines: 1, overflow: TextOverflow.ellipsis),
+        leading: showBack ? PageBackButton(fallback: backLocation) : null,
         actions: actions,
       ),
       body: body,
       bottomNavigationBar: HomeBottomNavigation(
-        currentIndex: -1,
+        currentIndex: enableHomeShopSwipes ? 1 : -1,
         onTap: (index) {
           if (index == 0) {
-            context.go('/home');
+            MainTabs.home(context);
           } else if (index == 1) {
-            context.go('/shop');
+            MainTabs.shop(context);
           }
         },
       ),
+    );
+    if (!enableHomeShopSwipes) {
+      return showBack
+          ? PageBackScope(fallback: backLocation, child: scaffold)
+          : scaffold;
+    }
+
+    return TabSwipeRegion(
+      onSwipeRight: () => MainTabs.home(context),
+      child: scaffold,
     );
   }
 }
@@ -70,6 +79,7 @@ class CommerceErrorPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(DsfSpacing.xl),
@@ -78,12 +88,12 @@ class CommerceErrorPanel extends StatelessWidget {
           children: [
             const Icon(Icons.cloud_off_outlined, size: 38),
             const SizedBox(height: DsfSpacing.md),
-            Text(commerceErrorMessage(error), textAlign: TextAlign.center),
+            Text(tr(commerceErrorMessage(error)), textAlign: TextAlign.center),
             const SizedBox(height: DsfSpacing.md),
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(tr("Retry")),
             ),
           ],
         ),
@@ -106,6 +116,7 @@ class CommerceEmptyPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(DsfSpacing.xl),
@@ -114,9 +125,9 @@ class CommerceEmptyPanel extends StatelessWidget {
           children: [
             const Icon(Icons.shopping_bag_outlined, size: 42),
             const SizedBox(height: DsfSpacing.md),
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            Text(tr(title), style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: DsfSpacing.xs),
-            Text(message, textAlign: TextAlign.center),
+            Text(tr(message), textAlign: TextAlign.center),
             if (action != null) ...[
               const SizedBox(height: DsfSpacing.md),
               action!,
@@ -140,8 +151,9 @@ class CartBadgeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return IconButton(
-      tooltip: 'Open Cart',
+      tooltip: tr("Open Cart"),
       onPressed: onPressed,
       icon: Badge(
         isLabelVisible: count > 0,
@@ -161,31 +173,70 @@ class CartBadgeButton extends StatelessWidget {
   }
 }
 
+// Share one cache manager across product cards, galleries, and the cart.
+final _productImageCache = CacheManager(
+  Config(
+    'productImages',
+    stalePeriod: const Duration(days: 30),
+    maxNrOfCacheObjects: 200,
+  ),
+);
+
 class ItemImage extends StatelessWidget {
-  const ItemImage({required this.url, this.height, this.width, super.key});
+  const ItemImage({
+    required this.url,
+    this.height,
+    this.width,
+    this.fit = BoxFit.cover,
+    super.key,
+  });
 
   final String url;
   final double? height;
   final double? width;
+  final BoxFit fit;
 
   @override
   Widget build(BuildContext context) {
-    return Image.network(
-      url,
+    watchLocale(context);
+    final imageUri = Uri.tryParse(url);
+    if (url.isEmpty || imageUri?.path.toLowerCase().endsWith('.svg') == true) {
+      return _placeholder(loading: false);
+    }
+    return CachedNetworkImage(
+      imageUrl: url,
+      cacheManager: _productImageCache,
       height: height,
       width: width ?? double.infinity,
-      fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) => ColoredBox(
-        color: DsfColors.background,
-        child: SizedBox(
-          height: height,
-          child: const Center(
-            child: Icon(Icons.image_not_supported_outlined, size: 34),
-          ),
+      fit: fit,
+      placeholder: (context, url) => SizedBox(
+        height: height,
+        width: width ?? double.infinity,
+        child: ColoredBox(
+          color: DsfColors.background,
+          child: DeadlineLoadingIndicator(key: ValueKey(url)),
         ),
       ),
+      errorWidget: (context, url, error) => _placeholder(loading: false),
     );
   }
+
+  Widget _placeholder({required bool loading}) => SizedBox(
+    height: height,
+    width: width ?? double.infinity,
+    child: ColoredBox(
+      color: DsfColors.background,
+      child: Center(
+        child: loading
+            ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(Icons.image_not_supported_outlined, size: 34),
+      ),
+    ),
+  );
 }
 
 Future<bool> ensureCustomerSignIn(BuildContext context, WidgetRef ref) async {
@@ -194,8 +245,12 @@ Future<bool> ensureCustomerSignIn(BuildContext context, WidgetRef ref) async {
     return true;
   }
   if (context.mounted) {
-    context.go(
-      Uri(path: '/sign-in', queryParameters: {'next': '/shop'}).toString(),
+    PageLinks.open(
+      context,
+      Uri(
+        path: '/sign-in',
+        queryParameters: {'next': GoRouterState.of(context).uri.toString()},
+      ).toString(),
     );
   }
   return false;
@@ -217,18 +272,19 @@ class QuantityControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
-          tooltip: 'Decrease quantity',
+          tooltip: tr("Decrease quantity"),
           visualDensity: VisualDensity.compact,
           onPressed: quantity <= minimum ? null : () => onChanged(quantity - 1),
           icon: const Icon(Icons.remove),
         ),
         Text('$quantity', key: const ValueKey('quantity-value')),
         IconButton(
-          tooltip: 'Increase quantity',
+          tooltip: tr("Increase quantity"),
           visualDensity: VisualDensity.compact,
           onPressed: quantity >= maximum ? null : () => onChanged(quantity + 1),
           icon: const Icon(Icons.add),
@@ -245,11 +301,12 @@ String commerceErrorMessage(Object error) {
   return 'Something went wrong. Please try again.';
 }
 
-String formatMmk(int amount) {
-  final digits = amount.toString();
-  final formatted = digits.replaceAllMapped(
-    RegExp(r'\B(?=(\d{3})+(?!\d))'),
-    (match) => ',',
-  );
-  return '$formatted MMK';
-}
+String formatMmk(int amount) => '${displayNumber(amount)} MMK';
+
+String commerceStatusText(String status) => tr(switch (status) {
+  'approved' => 'approved',
+  'rejected' => 'rejected',
+  'pending' => 'pending',
+  'submitted' => 'Payment Submitted',
+  _ => status,
+});

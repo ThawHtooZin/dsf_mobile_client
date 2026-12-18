@@ -1,3 +1,4 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -46,7 +47,9 @@ class PaymentSlipPicker extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('၅ MB အောက် JPG သို့မဟုတ် PNG ပုံကို ရွေးချယ်ပါ။'),
+            content: Text(
+              tr("၅ MB အောက် JPG သို့မဟုတ် PNG ပုံကို ရွေးချယ်ပါ။"),
+            ),
           ),
         );
       }
@@ -54,29 +57,34 @@ class PaymentSlipPicker extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (bytes != null) ...[
-        Image.memory(
-          Uint8List.fromList(bytes!),
-          height: 160,
-          fit: BoxFit.contain,
+  Widget build(BuildContext context) {
+    watchLocale(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (bytes != null) ...[
+          Image.memory(
+            Uint8List.fromList(bytes!),
+            height: 160,
+            fit: BoxFit.contain,
+          ),
+          const SizedBox(height: 8),
+        ],
+        OutlinedButton.icon(
+          onPressed: enabled ? () => pick(context) : null,
+          icon: const Icon(Icons.photo_library_outlined),
+          label: Text(
+            bytes == null
+                ? tr("ငွေလွှဲပြေစာ ရွေးချယ်ရန်")
+                : tr("ပြေစာပုံ ပြောင်းရန်"),
+          ),
         ),
-        const SizedBox(height: 8),
+        if (error != null)
+          Text(
+            tr(error!),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
       ],
-      OutlinedButton.icon(
-        onPressed: enabled ? () => pick(context) : null,
-        icon: const Icon(Icons.photo_library_outlined),
-        label: Text(
-          bytes == null ? 'ငွေလွှဲပြေစာ ရွေးချယ်ရန်' : 'ပြေစာပုံ ပြောင်းရန်',
-        ),
-      ),
-      if (error != null)
-        Text(
-          error!,
-          style: TextStyle(color: Theme.of(context).colorScheme.error),
-        ),
-    ],
-  );
+    );
+  }
 }

@@ -1,3 +1,6 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import '../../support/landing_test_helpers.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:dsf_mobile_client/app/dsf_app.dart';
 import 'package:dsf_mobile_client/core/theme/dsf_theme.dart';
 import 'package:dsf_mobile_client/features/auth/auth_dependencies.dart';
@@ -5,6 +8,7 @@ import 'package:dsf_mobile_client/features/auth/domain/entities/auth_user.dart';
 import 'package:dsf_mobile_client/features/auth/domain/repositories/auth_repository.dart';
 import 'package:dsf_mobile_client/features/ecommerce/domain/entities/commerce_models.dart';
 import 'package:dsf_mobile_client/features/ecommerce/presentation/providers/ecommerce_providers.dart';
+import 'package:dsf_mobile_client/features/ecommerce/presentation/pages/shop_page.dart';
 import 'package:dsf_mobile_client/features/home/presentation/models/home_preview_content.dart';
 import 'package:dsf_mobile_client/features/home/presentation/pages/home_page.dart';
 import 'package:dsf_mobile_client/features/home/presentation/providers/home_preview_provider.dart';
@@ -22,8 +26,11 @@ void main() {
   testWidgets('renders the complete static Home preview', (tester) async {
     await _pumpAppAtHome(tester);
 
-    expect(find.text('ဓမ္မစကူးလ်\nဖောင်ဒေးရှင်း(ဗဟိုရုံး)'), findsOneWidget);
-    expect(find.bySemanticsLabel('DSF Home hero image'), findsOneWidget);
+    expect(
+      find.text(tr('ဓမ္မစကူးလ်\nဖောင်ဒေးရှင်း(ဗဟိုရုံး)')),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel(tr('DSF Home hero image')), findsOneWidget);
     expect(
       find.byKey(const ValueKey('home-bottom-navigation')),
       findsOneWidget,
@@ -58,18 +65,76 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('home-more-button')));
     await tester.pumpAndSettle();
 
-    expect(find.text('LEARN'), findsOneWidget);
+    expect(find.text(tr('LEARN')), findsOneWidget);
   });
 
   testWidgets('bottom Shop tab opens the API-backed catalog', (tester) async {
     final items = _shopItems();
     await _pumpAppAtHome(tester, shopItems: items);
 
-    await tester.tap(find.text('ဈေးဝယ်'));
+    await tester.tap(find.text(tr('ဈေးဝယ်')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Shop'), findsOneWidget);
+    expect(find.text(tr('Shop')), findsOneWidget);
     expect(find.text(items.first.name), findsOneWidget);
+  });
+
+  testWidgets('bottom navigation marks the active tab', (tester) async {
+    await _pumpAppAtHome(tester);
+
+    bool selected(String key) => tester
+        .widget<Semantics>(
+          find
+              .descendant(
+                of: find.byKey(ValueKey(key)).hitTestable(),
+                matching: find.byType(Semantics),
+              )
+              .first,
+        )
+        .properties
+        .selected!;
+
+    expect(selected('home-nav-home'), isTrue);
+    expect(selected('home-nav-shop'), isFalse);
+    await tester.tap(find.byKey(const ValueKey('home-nav-shop')));
+    await tester.pumpAndSettle();
+    expect(selected('home-nav-home'), isFalse);
+    expect(selected('home-nav-shop'), isTrue);
+  });
+
+  testWidgets('main tabs slide both ways and retain Shop state', (
+    tester,
+  ) async {
+    await _pumpAppAtHome(tester, shopItems: _shopItems());
+
+    await tester.tap(find.text(tr('ဈေးဝယ်')).hitTestable());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.getTopLeft(find.byType(ShopPage)).dx, greaterThan(0));
+    await tester.pumpAndSettle();
+
+    final search = find.byKey(const ValueKey('shop-search-field'));
+    await tester.enterText(search, 'product');
+    tester.testTextInput.hide();
+    await tester.tap(find.text(tr('ပင်မ')).hitTestable());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('home-content-scroll'))).dx,
+      lessThan(0),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(tr('ဈေးဝယ်')).hitTestable());
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(search).controller!.text, 'product');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('home-content-scroll')).hitTestable(),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Shop section All opens the catalog and displays real products', (
@@ -82,7 +147,7 @@ void main() {
     await tester.tap(seeAll);
     await tester.pumpAndSettle();
 
-    expect(find.text('Shop'), findsOneWidget);
+    expect(find.text(tr('Shop')), findsOneWidget);
     expect(find.text(items.first.name), findsOneWidget);
   });
 
@@ -106,7 +171,7 @@ void main() {
             ),
           )
           .image,
-      isA<NetworkImage>().having(
+      isA<CachedNetworkImageProvider>().having(
         (image) => image.url,
         'url',
         items.first.imageUrl,
@@ -123,7 +188,7 @@ void main() {
     await tester.tap(firstCard);
     await tester.pumpAndSettle();
     expect(find.text(items.first.name), findsOneWidget);
-    expect(find.text('Currently unavailable'), findsNothing);
+    expect(find.text(tr('Currently unavailable')), findsNothing);
   });
 
   testWidgets('shows an empty message while retaining each section heading', (
@@ -132,9 +197,9 @@ void main() {
     const emptyContent = HomePreviewContent(items: [], shortcuts: []);
     await _pumpAppAtHome(tester, content: emptyContent);
 
-    expect(find.text('No announcements are available.'), findsOneWidget);
-    expect(find.text('No activities are available.'), findsOneWidget);
-    expect(find.text('Available items will appear here.'), findsOneWidget);
+    expect(find.text(tr('No announcements are available.')), findsOneWidget);
+    expect(find.text(tr('No activities are available.')), findsOneWidget);
+    expect(find.text(tr('Available items will appear here.')), findsOneWidget);
     for (final section in HomePreviewSection.values) {
       expect(
         find.byKey(ValueKey('home-section-${section.name}')),
@@ -251,7 +316,9 @@ void main() {
         closeTo(viewport.height, 0.1),
       );
       expect(
-        tester.widget<ColoredBox>(bottomNavigation).color,
+        (tester.widget<DecoratedBox>(bottomNavigation).decoration
+                as BoxDecoration)
+            .color,
         DsfColors.primary,
       );
     }
@@ -287,8 +354,7 @@ Future<void> _pumpAppAtHome(
     ),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(const ValueKey('landing-continue')));
-  await tester.pumpAndSettle();
+  await enterHomeFromLanding(tester);
 }
 
 List<ShopItem> _shopItems() => [

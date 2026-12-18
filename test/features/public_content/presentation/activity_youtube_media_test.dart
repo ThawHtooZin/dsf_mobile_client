@@ -22,7 +22,9 @@ void main() {
     addTearDown(startup.dispose);
 
     expect(startup.status, YouTubePlayerStartupStatus.loading);
-    await tester.pump(const Duration(seconds: 20));
+    await tester.pump(const Duration(seconds: 9));
+    expect(startup.status, YouTubePlayerStartupStatus.loading);
+    await tester.pump(const Duration(seconds: 1));
     expect(startup.status, YouTubePlayerStartupStatus.failed);
   });
 

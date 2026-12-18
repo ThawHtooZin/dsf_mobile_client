@@ -1,6 +1,9 @@
+import 'package:dsf_mobile_client/core/theme/dsf_theme.dart';
+import 'package:dsf_mobile_client/core/navigation/page_links.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
+import 'package:dsf_mobile_client/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../domain/entities/commerce_models.dart';
 import '../providers/ecommerce_providers.dart';
@@ -33,16 +36,17 @@ class _ItemDetailPageState extends ConsumerState<ItemDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     final itemState = ref.watch(shopItemProvider(widget.itemId));
     final cart = ref.watch(cartStateProvider).asData?.value;
 
     return EcommerceScaffold(
-      title: 'Item Detail',
+      title: tr("Item Detail"),
       backLocation: '/shop',
       actions: [
         CartBadgeButton(
           count: cart?.itemCount ?? 0,
-          onPressed: () => context.push('/cart'),
+          onPressed: () => PageLinks.open(context, '/cart'),
         ),
       ],
       body: itemState.when(
@@ -100,15 +104,49 @@ class _ItemDetailPageState extends ConsumerState<ItemDetailPage> {
     final stock = variant?.stock ?? item.maxStock;
     final available = variant?.purchasable ?? stock > 0;
     final images = variant != null && variant.images.isNotEmpty
-        ? variant.images
-        : [item.imageUrl];
+        ? [for (var i = 0; i < variant.images.length; i++) variant.imageAt(i)]
+        : [item.image];
     final imageIndex = _imageIndex < images.length ? _imageIndex : 0;
+    final image = images[imageIndex];
+    final zoomUri = Uri.tryParse(image.zoom);
+    final canZoom =
+        zoomUri != null &&
+        image.zoom.isNotEmpty &&
+        !zoomUri.path.toLowerCase().endsWith('.svg');
     return ListView(
       padding: const EdgeInsets.all(12),
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: ItemImage(url: images[imageIndex], height: 260),
+        Tooltip(
+          message: canZoom
+              ? AppLocalizations.of(context)?.zoomImage ?? 'Zoom image'
+              : '',
+          child: InkWell(
+            onTap: canZoom ? () => _showZoom(context, image) : null,
+            borderRadius: BorderRadius.circular(10),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Stack(
+                children: [
+                  ItemImage(url: image.displayUrl, height: 260),
+                  if (canZoom)
+                    Positioned(
+                      right: 8,
+                      bottom: 8,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.surface,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Padding(
+                          padding: EdgeInsets.all(8),
+                          child: Icon(Icons.zoom_in),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
         ),
         if (images.length > 1)
           SizedBox(
@@ -133,7 +171,11 @@ class _ItemDetailPageState extends ConsumerState<ItemDetailPage> {
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(4),
-                    child: ItemImage(url: images[index], width: 60, height: 60),
+                    child: ItemImage(
+                      url: images[index].thumbnail,
+                      width: 60,
+                      height: 60,
+                    ),
                   ),
                 ),
               ),
@@ -148,11 +190,15 @@ class _ItemDetailPageState extends ConsumerState<ItemDetailPage> {
           formatMmk(variant?.price ?? item.price),
           style: const TextStyle(
             color: Color(0xFF126B36),
-            fontSize: 20,
+            fontSize: DsfTypography.title,
             fontWeight: FontWeight.w700,
           ),
         ),
-        Text(available ? '$stock available' : 'Currently unavailable'),
+        Text(
+          available
+              ? trFormat("{p0} available", [stock])
+              : tr("Currently unavailable"),
+        ),
         if (variant != null)
           for (final group in item.optionGroups.entries) ...[
             const SizedBox(height: 16),
@@ -185,7 +231,7 @@ class _ItemDetailPageState extends ConsumerState<ItemDetailPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Quantity'),
+              Text(tr("Quantity")),
               QuantityControl(
                 quantity: _quantity.clamp(1, stock),
                 maximum: stock,
@@ -205,7 +251,7 @@ class _ItemDetailPageState extends ConsumerState<ItemDetailPage> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.add_shopping_cart),
-          label: const Text('Add to Cart'),
+          label: Text(tr("Add to Cart")),
         ),
       ],
     );
@@ -215,7 +261,53 @@ class _ItemDetailPageState extends ConsumerState<ItemDetailPage> {
     final variant = item.variants
         .where((candidate) => candidate.optionValues[group] == value)
         .firstOrNull;
-    return variant?.buttonImages[group] ?? variant?.images.firstOrNull;
+    return variant?.buttonImages[group] ??
+        (variant != null && variant.images.isNotEmpty
+            ? variant.imageAt(0).thumbnail
+            : null);
+  }
+
+  Future<void> _showZoom(BuildContext context, ShopImage image) {
+    return showDialog<void>(
+      context: context,
+      builder: (context) => Dialog(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 800),
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: InteractiveViewer(
+                    minScale: 1,
+                    maxScale: 4,
+                    child: ItemImage(
+                      url: image.zoom,
+                      width: double.infinity,
+                      height: double.infinity,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Material(
+                    color: Theme.of(context).colorScheme.surface,
+                    shape: const CircleBorder(),
+                    child: IconButton(
+                      tooltip: tr("Close"),
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _add(ShopItem item, ShopVariant? variant, int stock) async {
@@ -229,14 +321,14 @@ class _ItemDetailPageState extends ConsumerState<ItemDetailPage> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Added to your cart.')));
+        ).showSnackBar(SnackBar(content: Text(tr("Added to your cart."))));
       }
     } catch (error) {
       if (mounted) {
         ref.invalidate(shopItemProvider(widget.itemId));
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(commerceErrorMessage(error))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr(commerceErrorMessage(error)))),
+        );
       }
     } finally {
       if (mounted) setState(() => _isAdding = false);
@@ -261,6 +353,7 @@ class _OptionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     final color = Theme.of(context).colorScheme.primary;
     return Semantics(
       selected: selected,
@@ -283,7 +376,7 @@ class _OptionButton extends StatelessWidget {
               ),
               const SizedBox(width: 6),
             ],
-            Text(label),
+            Text(tr(label)),
           ],
         ),
       ),

@@ -12,6 +12,8 @@ void main() {
   testWidgets('next and lesson-list selection stay in the same course', (
     tester,
   ) async {
+    await tester.binding.setSurfaceSize(const Size(412, 915));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final lessons = [
       testVideoLesson(
         id: 31,
@@ -31,8 +33,19 @@ void main() {
       ),
     ];
     final router = GoRouter(
-      initialLocation: '/training/student-videos/12/lessons/31?section=middle',
+      initialLocation: '/training/student-videos/12',
       routes: [
+        GoRoute(
+          path: '/training/student-videos/12',
+          builder: (context, _) => Scaffold(
+            body: TextButton(
+              onPressed: () => context.push(
+                '/training/student-videos/12/lessons/31?section=middle',
+              ),
+              child: const Text('Open lesson'),
+            ),
+          ),
+        ),
         GoRoute(
           path: '/training/student-videos/:courseId/lessons/:lessonId',
           builder: (_, state) => TrainingLessonPage(
@@ -57,20 +70,24 @@ void main() {
       ),
     );
     await tester.pump();
+    await tester.tap(find.text('Open lesson'));
+    await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 20));
     await tester.tap(find.byKey(const ValueKey('training-next-lesson')));
     await tester.pumpAndSettle();
 
+    final lessonMatch =
+        router.routerDelegate.currentConfiguration.last as ImperativeRouteMatch;
     expect(
-      router.routerDelegate.currentConfiguration.uri.path,
+      lessonMatch.matches.uri.path,
       '/training/student-videos/12/lessons/32',
     );
-    expect(
-      router.routerDelegate.currentConfiguration.uri.queryParameters['section'],
-      'middle',
-    );
+    expect(lessonMatch.matches.uri.queryParameters['section'], 'middle');
     expect(find.text('Lesson Two'), findsWidgets);
     expect(find.text('Video unavailable'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Open lesson'), findsOneWidget);
   });
 }

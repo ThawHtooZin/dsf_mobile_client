@@ -1,3 +1,4 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show listEquals;
@@ -84,55 +85,58 @@ class _RepresentativeStepState extends State<RepresentativeStep> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (final (key, label, optional, phone, lines) in const [
-        ('signatoryName', 'ကျောင်းတာဝန်ခံအမည်', false, false, 1),
-        ('signatoryRole', 'ရာထူး', true, false, 1),
-        ('schoolAddress', 'ကျောင်းလိပ်စာ', false, false, 3),
-        ('phone', 'ဖုန်းနံပါတ်', false, true, 1),
-      ])
-        RegistrationField(
-          key: ValueKey(key),
-          field: key,
-          label: label,
-          value: widget.draft.get(key),
-          optional: optional,
-          phone: phone,
-          lines: lines,
-          error: widget.errors[key],
-          onChanged: (value) => widget.onChange(key, value),
-        ),
-      Text('လက်မှတ်ပုံ', style: Theme.of(context).textTheme.titleMedium),
-      const SizedBox(height: 8),
-      if (widget.draft.signatureBytes != null)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Image.memory(
-            Uint8List.fromList(widget.draft.signatureBytes!),
-            height: 120,
-            fit: BoxFit.contain,
+  Widget build(BuildContext context) {
+    watchLocale(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (key, label, optional, phone, lines) in const [
+          ('signatoryName', 'ကျောင်းတာဝန်ခံအမည်', false, false, 1),
+          ('signatoryRole', 'ရာထူး', true, false, 1),
+          ('schoolAddress', 'ကျောင်းလိပ်စာ', false, false, 3),
+          ('phone', 'ဖုန်းနံပါတ်', false, true, 1),
+        ])
+          RegistrationField(
+            key: ValueKey(key),
+            field: key,
+            label: label,
+            value: widget.draft.get(key),
+            optional: optional,
+            phone: phone,
+            lines: lines,
+            error: widget.errors[key],
+            onChanged: (value) => widget.onChange(key, value),
+          ),
+        Text(tr("လက်မှတ်ပုံ"), style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 8),
+        if (widget.draft.signatureBytes != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Image.memory(
+              Uint8List.fromList(widget.draft.signatureBytes!),
+              height: 120,
+              fit: BoxFit.contain,
+            ),
+          ),
+        OutlinedButton.icon(
+          focusNode: _signatureFocus,
+          onPressed: picking ? null : pick,
+          icon: const Icon(Icons.photo_library_outlined),
+          label: Text(
+            widget.draft.signatureBytes == null
+                ? tr("ပုံရွေးချယ်ရန်")
+                : tr("ပုံပြောင်းရန်"),
           ),
         ),
-      OutlinedButton.icon(
-        focusNode: _signatureFocus,
-        onPressed: picking ? null : pick,
-        icon: const Icon(Icons.photo_library_outlined),
-        label: Text(
-          widget.draft.signatureBytes == null
-              ? 'ပုံရွေးချယ်ရန်'
-              : 'ပုံပြောင်းရန်',
-        ),
-      ),
-      if (imageError ?? widget.errors['signatureImage'] case final error?)
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Text(
-            error,
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
+        if (imageError ?? widget.errors['signatureImage'] case final error?)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              localizedValidationError(error) ?? '',
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
           ),
-        ),
-    ],
-  );
+      ],
+    );
+  }
 }

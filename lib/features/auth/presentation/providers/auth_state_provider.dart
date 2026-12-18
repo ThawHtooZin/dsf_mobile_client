@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/network/loading_deadline.dart';
 import '../../auth_dependencies.dart';
 import '../../domain/entities/auth_user.dart';
 
@@ -10,7 +11,10 @@ final authStateProvider = AsyncNotifierProvider<AuthStateController, AuthUser?>(
 class AuthStateController extends AsyncNotifier<AuthUser?> {
   @override
   Future<AuthUser?> build() async {
-    return await ref.watch(getCurrentUserUseCaseProvider).call();
+    return await withLoadingDeadlineFor(
+      ref,
+      () => ref.watch(getCurrentUserUseCaseProvider).call(),
+    );
   }
 
   Future<void> signIn({required String email, required String password}) {
@@ -48,7 +52,10 @@ class AuthStateController extends AsyncNotifier<AuthUser?> {
   Future<void> refresh() async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(
-      () => ref.read(getCurrentUserUseCaseProvider).call(),
+      () => withLoadingDeadlineFor(
+        ref,
+        () => ref.read(getCurrentUserUseCaseProvider).call(),
+      ),
     );
   }
 
@@ -56,7 +63,7 @@ class AuthStateController extends AsyncNotifier<AuthUser?> {
     final previousState = state;
     state = const AsyncLoading();
     try {
-      state = AsyncData(await action());
+      state = AsyncData(await withLoadingDeadlineFor(ref, action));
     } catch (_) {
       state = previousState;
       rethrow;

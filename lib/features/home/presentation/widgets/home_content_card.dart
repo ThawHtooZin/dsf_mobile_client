@@ -44,7 +44,7 @@ class HomeContentCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: DsfColors.primary,
-                      fontSize: 13,
+                      fontSize: DsfTypography.label,
                       fontWeight: FontWeight.w700,
                       height: 1.25,
                     ),
@@ -57,7 +57,7 @@ class HomeContentCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: DsfColors.mutedText,
-                        fontSize: 10,
+                        fontSize: DsfTypography.smallLabel,
                         height: 1.25,
                       ),
                     ),

@@ -1,6 +1,9 @@
+import 'package:dsf_mobile_client/core/theme/dsf_theme.dart';
+import 'package:dsf_mobile_client/core/navigation/page_links.dart';
+import 'package:dsf_mobile_client/core/navigation/main_tab_shell.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../domain/entities/commerce_models.dart';
 import '../../ecommerce_dependencies.dart';
@@ -23,13 +26,14 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     final firstPage = ref.watch(ordersPageProvider(1));
     return EcommerceScaffold(
-      title: 'Orders',
+      title: tr("Orders"),
       actions: [
         TextButton(
-          onPressed: () => context.go('/shop'),
-          child: const Text('Shop', style: TextStyle(color: Colors.white)),
+          onPressed: () => MainTabs.shop(context),
+          child: Text(tr("Shop"), style: TextStyle(color: Colors.white)),
         ),
       ],
       body: firstPage.when(
@@ -43,11 +47,11 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
           final lastPage = _lastPage ?? page.lastPage;
           if (orders.isEmpty) {
             return CommerceEmptyPanel(
-              title: 'No orders yet',
-              message: 'Your orders will appear here after checkout.',
+              title: tr("No orders yet"),
+              message: tr("Your orders will appear here after checkout."),
               action: FilledButton(
-                onPressed: () => context.go('/shop'),
-                child: const Text('Browse Shop'),
+                onPressed: () => MainTabs.shop(context),
+                child: Text(tr("Browse Shop")),
               ),
             );
           }
@@ -64,7 +68,8 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
                 }
                 return _OrderCard(
                   order: orders[index],
-                  onOpen: () => context.push('/orders/${orders[index].id}'),
+                  onOpen: () =>
+                      PageLinks.open(context, '/orders/${orders[index].id}'),
                   onCancel: orders[index].canCancel
                       ? () => _cancel(orders[index])
                       : null,
@@ -81,7 +86,7 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
     return Column(
       children: [
         if (_loadMoreError case final error?)
-          Text(error, style: const TextStyle(color: Colors.red)),
+          Text(tr(error), style: const TextStyle(color: Colors.red)),
         OutlinedButton(
           onPressed: _loadingMore ? null : () => _loadMore(page),
           child: _loadingMore
@@ -90,7 +95,7 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
                   height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Text('Load More'),
+              : Text(tr("Load More")),
         ),
       ],
     );
@@ -138,16 +143,16 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Cancel order?'),
-        content: Text('Cancel ${order.orderNumber}?'),
+        title: Text(tr("Cancel order?")),
+        content: Text(trFormat("Cancel {p0}?", [order.orderNumber])),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep Order'),
+            child: Text(tr("Keep Order")),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Cancel Order'),
+            child: Text(tr("Cancel Order")),
           ),
         ],
       ),
@@ -165,7 +170,7 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
       ref.invalidate(shopOrderProvider(order.id));
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Order cancelled.')));
+      ).showSnackBar(SnackBar(content: Text(tr("Order cancelled."))));
     } catch (error) {
       if (!mounted) {
         return;
@@ -173,7 +178,7 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
       ref.invalidate(ordersPageProvider(1));
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(commerceErrorMessage(error))));
+      ).showSnackBar(SnackBar(content: Text(tr(commerceErrorMessage(error)))));
     }
   }
 }
@@ -191,11 +196,16 @@ class _OrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     final itemSummary = order.items
         .take(2)
         .map((item) => '${item.name} (×${item.quantity})')
         .join(', ');
-    final date = order.createdAt?.toLocal().toString().split(' ').first ?? '';
+    final date = order.createdAt == null
+        ? ''
+        : MaterialLocalizations.of(
+            context,
+          ).formatMediumDate(order.createdAt!.toLocal());
 
     return Card(
       child: Padding(
@@ -239,12 +249,9 @@ class _OrderCard extends StatelessWidget {
                 if (onCancel != null)
                   OutlinedButton(
                     onPressed: onCancel,
-                    child: const Text('Cancel'),
+                    child: Text(tr("Cancel")),
                   ),
-                FilledButton(
-                  onPressed: onOpen,
-                  child: const Text('Open Order'),
-                ),
+                FilledButton(onPressed: onOpen, child: Text(tr("Open Order"))),
               ],
             ),
           ],
@@ -262,6 +269,7 @@ class _StatusLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     final color = status == 'payment_rejected'
         ? Colors.red
         : status == 'delivered'
@@ -273,7 +281,10 @@ class _StatusLabel extends StatelessWidget {
         border: Border.all(color: color),
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Text(label, style: TextStyle(color: color, fontSize: 11)),
+      child: Text(
+        tr(label),
+        style: TextStyle(color: color, fontSize: DsfTypography.smallLabel),
+      ),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/theme/dsf_theme.dart';
+import '../../../../shared/widgets/deadline_loading_indicator.dart';
 import '../../domain/media/public_image_url.dart';
 
 class PublicContentImage extends ConsumerWidget {
@@ -33,15 +34,16 @@ class PublicContentImage extends ConsumerWidget {
       fit: fit,
       width: width,
       height: height,
-      loadingBuilder:
-          loadingBuilder ??
-          (context, child, progress) {
-            if (progress == null) return child;
-            return const ColoredBox(
-              color: DsfColors.background,
-              child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-            );
-          },
+      loadingBuilder: loadingBuilder,
+      frameBuilder: (context, child, frame, synchronous) {
+        if (synchronous || frame != null || loadingBuilder != null) {
+          return child;
+        }
+        return ColoredBox(
+          color: DsfColors.background,
+          child: DeadlineLoadingIndicator(key: ValueKey(resolvedUrl)),
+        );
+      },
       errorBuilder:
           errorBuilder ??
           (_, _, _) => const ColoredBox(

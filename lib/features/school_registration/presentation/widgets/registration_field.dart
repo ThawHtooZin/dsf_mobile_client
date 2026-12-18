@@ -1,3 +1,4 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
@@ -48,52 +49,60 @@ class _RegistrationFieldState extends State<RegistrationField> {
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 20),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          widget.label,
-          style: const TextStyle(
-            color: DsfColors.text,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        if (widget.optional)
-          const Text(
-            'မဖြည့်လည်းရသည်',
-            style: TextStyle(color: DsfColors.mutedText, fontSize: 12),
-          ),
-        const SizedBox(height: 8),
-        Semantics(
-          label: widget.label,
-          child: TextFormField(
-            focusNode: _focusNode,
-            initialValue: widget.value,
-            onChanged: widget.onChanged,
-            keyboardType: widget.number
-                ? TextInputType.number
-                : widget.phone
-                ? TextInputType.phone
-                : widget.lines > 1
-                ? TextInputType.multiline
-                : TextInputType.text,
-            textInputAction: widget.lines > 1
-                ? TextInputAction.newline
-                : widget.last
-                ? TextInputAction.done
-                : TextInputAction.next,
-            maxLines: widget.lines,
-            decoration: InputDecoration(
-              border: const OutlineInputBorder(),
-              filled: true,
-              fillColor: Theme.of(context).colorScheme.surface,
-              errorText: widget.error,
+  Widget build(BuildContext context) {
+    watchLocale(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            localized(context, widget.label),
+            style: const TextStyle(
+              color: DsfColors.text,
+              fontWeight: FontWeight.w600,
             ),
           ),
-        ),
-      ],
-    ),
-  );
+          if (widget.optional)
+            Text(
+              tr("မဖြည့်လည်းရသည်"),
+              style: TextStyle(
+                color: DsfColors.mutedText,
+                fontSize: DsfTypography.caption,
+              ),
+            ),
+          const SizedBox(height: 8),
+          Semantics(
+            label: localized(context, widget.label),
+            child: TextFormField(
+              focusNode: _focusNode,
+              initialValue: widget.value,
+              onChanged: widget.onChanged,
+              keyboardType: widget.number
+                  ? TextInputType.number
+                  : widget.phone
+                  ? TextInputType.phone
+                  : widget.lines > 1
+                  ? TextInputType.multiline
+                  : TextInputType.text,
+              textInputAction: widget.lines > 1
+                  ? TextInputAction.newline
+                  : widget.last
+                  ? TextInputAction.done
+                  : TextInputAction.next,
+              maxLines: widget.lines,
+              decoration: InputDecoration(
+                border: const OutlineInputBorder(),
+                filled: true,
+                fillColor: Theme.of(context).colorScheme.surface,
+                errorText: widget.error == null
+                    ? null
+                    : localizedValidationError(widget.error),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

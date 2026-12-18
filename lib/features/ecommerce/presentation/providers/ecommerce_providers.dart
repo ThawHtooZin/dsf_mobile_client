@@ -1,31 +1,50 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/network/loading_deadline.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../ecommerce_dependencies.dart';
 import '../../domain/entities/commerce_models.dart';
 
 final shopItemsProvider = FutureProvider<List<ShopItem>>((ref) {
-  return ref.watch(ecommerceRepositoryProvider).getShopItems();
+  return withLoadingDeadlineFor(
+    ref,
+    () => ref.watch(ecommerceRepositoryProvider).getShopItems(),
+  );
 });
 
 final shopCategoriesProvider = FutureProvider<List<ShopCategory>>((ref) {
-  return ref.watch(ecommerceRepositoryProvider).getCategories();
+  return withLoadingDeadlineFor(
+    ref,
+    () => ref.watch(ecommerceRepositoryProvider).getCategories(),
+  );
 });
 
 final shopItemProvider = FutureProvider.family<ShopItem, int>((ref, itemId) {
-  return ref.watch(ecommerceRepositoryProvider).getShopItem(itemId);
+  return withLoadingDeadlineFor(
+    ref,
+    () => ref.watch(ecommerceRepositoryProvider).getShopItem(itemId),
+  );
 });
 
 final paymentMethodsProvider = FutureProvider<List<PaymentMethod>>((ref) {
-  return ref.watch(ecommerceRepositoryProvider).getPaymentMethods();
+  return withLoadingDeadlineFor(
+    ref,
+    () => ref.watch(ecommerceRepositoryProvider).getPaymentMethods(),
+  );
 });
 
 final ordersPageProvider = FutureProvider.family<OrdersPage, int>((ref, page) {
-  return ref.watch(ecommerceRepositoryProvider).getOrders(page);
+  return withLoadingDeadlineFor(
+    ref,
+    () => ref.watch(ecommerceRepositoryProvider).getOrders(page),
+  );
 });
 
 final shopOrderProvider = FutureProvider.family<ShopOrder, int>((ref, orderId) {
-  return ref.watch(ecommerceRepositoryProvider).getOrder(orderId);
+  return withLoadingDeadlineFor(
+    ref,
+    () => ref.watch(ecommerceRepositoryProvider).getOrder(orderId),
+  );
 });
 
 final cartStateProvider = AsyncNotifierProvider<CartStateController, Cart>(
@@ -39,13 +58,19 @@ class CartStateController extends AsyncNotifier<Cart> {
     if (user == null) {
       return const Cart.empty();
     }
-    return ref.watch(ecommerceRepositoryProvider).getCart();
+    return withLoadingDeadlineFor(
+      ref,
+      () => ref.watch(ecommerceRepositoryProvider).getCart(),
+    );
   }
 
   Future<void> refresh() async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(
-      () => ref.read(ecommerceRepositoryProvider).getCart(),
+      () => withLoadingDeadlineFor(
+        ref,
+        () => ref.read(ecommerceRepositoryProvider).getCart(),
+      ),
     );
   }
 
@@ -79,11 +104,14 @@ class CartStateController extends AsyncNotifier<Cart> {
 
   Future<void> _mutate(Future<Cart> Function() action) async {
     try {
-      state = AsyncData(await action());
+      state = AsyncData(await withLoadingDeadlineFor(ref, action));
     } catch (error, stackTrace) {
       try {
         state = AsyncData(
-          await ref.read(ecommerceRepositoryProvider).getCart(),
+          await withLoadingDeadlineFor(
+            ref,
+            () => ref.read(ecommerceRepositoryProvider).getCart(),
+          ),
         );
       } catch (refreshError, refreshStackTrace) {
         state = AsyncError(refreshError, refreshStackTrace);

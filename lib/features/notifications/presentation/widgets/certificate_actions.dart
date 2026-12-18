@@ -1,8 +1,9 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
+import 'package:dsf_mobile_client/core/navigation/external_links.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../shared/widgets/media_gallery.dart';
@@ -20,32 +21,32 @@ Future<void> openNoticeLink(
   if (uri == null) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('လင့်ခ်မမှန်ပါ။ အသိပေးချက်ကို ပြန်လည်ရယူပါ။'),
+        SnackBar(
+          content: Text(tr("လင့်ခ်မမှန်ပါ။ အသိပေးချက်ကို ပြန်လည်ရယူပါ။")),
         ),
       );
     }
     return;
   }
   try {
-    if (await (launch ?? _launchExternal)(uri)) return;
+    if (await (launch ?? launchExternalWebLink)(uri)) return;
   } catch (_) {
     // The platform launcher may be unavailable on this device.
   }
   if (!context.mounted) return;
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: const Text('လင့်ခ်ဖွင့်၍ မရပါ။'),
+      content: Text(tr("လင့်ခ်ဖွင့်၍ မရပါ။")),
       action: SnackBarAction(
-        label: 'လင့်ခ်ကူးရန်',
+        label: tr("လင့်ခ်ကူးရန်"),
         onPressed: () async {
           try {
             await Clipboard.setData(ClipboardData(text: uri.toString()));
           } catch (_) {
             if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('လင့်ခ်ကူးယူ၍ မရပါ။')),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(tr("လင့်ခ်ကူးယူ၍ မရပါ။"))));
             }
           }
         },
@@ -53,9 +54,6 @@ Future<void> openNoticeLink(
     ),
   );
 }
-
-Future<bool> _launchExternal(Uri uri) =>
-    launchUrl(uri, mode: LaunchMode.externalApplication);
 
 class CertificateActions extends ConsumerWidget {
   const CertificateActions({
@@ -68,6 +66,7 @@ class CertificateActions extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    watchLocale(context);
     if (!notice.isApproved) return const SizedBox.shrink();
     final languages = [
       for (final code in ['my', 'en'])
@@ -107,7 +106,7 @@ class CertificateActions extends ConsumerWidget {
       final uri = trustedNoticeUrl(notice.previewUrls[code], origin);
       if (uri == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('ဂုဏ်ပြုလွှာလင့်ခ် ပြန်လည်ရယူပါ။')),
+          SnackBar(content: Text(tr("ဂုဏ်ပြုလွှာလင့်ခ် ပြန်လည်ရယူပါ။"))),
         );
         return;
       }
@@ -120,30 +119,32 @@ class CertificateActions extends ConsumerWidget {
       if (!context.mounted || result == null) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(switch (result) {
-            GalleryExportResult.saved =>
-              'ဂုဏ်ပြုလွှာကို ဓာတ်ပုံများထဲ သိမ်းပြီးပါပြီ။',
-            GalleryExportResult.denied =>
-              'ဓာတ်ပုံသိမ်းရန် ခွင့်ပြုချက် လိုအပ်ပါသည်။',
-            GalleryExportResult.failed =>
-              'ဂုဏ်ပြုလွှာ သိမ်း၍မရပါ။ ထပ်ကြိုးစားပါ။',
-          }),
+          content: Text(
+            tr(switch (result) {
+              GalleryExportResult.saved =>
+                'ဂုဏ်ပြုလွှာကို ဓာတ်ပုံများထဲ သိမ်းပြီးပါပြီ။',
+              GalleryExportResult.denied =>
+                'ဓာတ်ပုံသိမ်းရန် ခွင့်ပြုချက် လိုအပ်ပါသည်။',
+              GalleryExportResult.failed =>
+                'ဂုဏ်ပြုလွှာ သိမ်း၍မရပါ။ ထပ်ကြိုးစားပါ။',
+            }),
+          ),
         ),
       );
     }
 
-    String label(String code) => code == 'my' ? 'မြန်မာ' : 'အင်္ဂလိပ်';
+    String label(String code) => tr(code == 'my' ? 'မြန်မာ' : 'အင်္ဂလိပ်');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'လှူဒါန်းမှု ဂုဏ်ပြုလွှာ',
+          tr("လှူဒါန်းမှု ဂုဏ်ပြုလွှာ"),
           style: Theme.of(context).textTheme.titleLarge,
         ),
         if (previews.isNotEmpty) ...[
           const SizedBox(height: 12),
           MediaGallery(
-            title: 'လှူဒါန်းမှု ဂုဏ်ပြုလွှာ',
+            title: tr("လှူဒါန်းမှု ဂုဏ်ပြုလွှာ"),
             itemCount: previews.length,
             aspectRatio: previews.length == 1 ? 794 / 1123 : 2 * 794 / 1123,
             thumbnailBuilder: (context, index) => Stack(
@@ -184,11 +185,11 @@ class CertificateActions extends ConsumerWidget {
             const SizedBox(height: 8),
             OutlinedButton(
               onPressed: () => saveCertificate(code),
-              child: Text('${label(code)} · ဒေါင်းလုဒ်ရန်'),
+              child: Text(trFormat("{p0} · ဒေါင်းလုဒ်ရန်", [label(code)])),
             ),
           ],
         if (languages.isEmpty)
-          const Text('ဂုဏ်ပြုလွှာလင့်ခ် မရှိပါ။ ပြန်လည်ရယူပါ။'),
+          Text(tr("ဂုဏ်ပြုလွှာလင့်ခ် မရှိပါ။ ပြန်လည်ရယူပါ။")),
       ],
     );
   }

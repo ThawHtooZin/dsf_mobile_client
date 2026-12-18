@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:dsf_mobile_client/core/navigation/page_links.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,6 +21,24 @@ class SignInPage extends ConsumerStatefulWidget {
 
 class _SignInPageState extends ConsumerState<SignInPage> {
   final _formKey = GlobalKey<FormState>();
+
+  Locale? _validationLocale;
+  bool _hasValidated = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final locale = Localizations.localeOf(context);
+    if (_validationLocale != null &&
+        _validationLocale != locale &&
+        _hasValidated) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _formKey.currentState?.validate();
+      });
+    }
+    _validationLocale = locale;
+  }
+
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
@@ -35,6 +57,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     if (_isSubmitting) {
       return;
     }
+    _hasValidated = true;
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -75,21 +98,13 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     }
   }
 
-  void _showDemoNotice() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('This option is not connected in the local demo.'),
-      ),
-    );
-  }
-
   String? _emailError(String? value) {
     final requiredError = requiredAuthField(value);
     if (requiredError != null) {
       return requiredError;
     }
     if (!value!.contains('@') || value.startsWith('@') || value.endsWith('@')) {
-      return 'Enter a valid email address';
+      return tr("Enter a valid email address");
     }
     return null;
   }
@@ -101,11 +116,12 @@ class _SignInPageState extends ConsumerState<SignInPage> {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return AuthPageScaffold(
-      title: 'Sign In',
+      title: tr("Sign In"),
       child: Column(
         children: [
-          const AuthBrandHeader(heading: 'Dhamma School Foundation'),
+          AuthBrandHeader(heading: tr("Dhamma School Foundation")),
           const SizedBox(height: DsfSpacing.lg),
           AuthFormPanel(
             child: Form(
@@ -115,8 +131,8 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                 children: [
                   AuthTextField(
                     fieldKey: const ValueKey('sign-in-email-field'),
-                    label: 'Email Address',
-                    hint: 'Enter your email address',
+                    label: tr("Email Address"),
+                    hint: tr("Enter your email address"),
                     prefixIcon: Icons.person_outline,
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
@@ -127,8 +143,8 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                   const SizedBox(height: DsfSpacing.md),
                   AuthTextField(
                     fieldKey: const ValueKey('sign-in-password-field'),
-                    label: 'Password',
-                    hint: 'Enter your password',
+                    label: tr("Password"),
+                    hint: tr("Enter your password"),
                     prefixIcon: Icons.lock_outline,
                     controller: _passwordController,
                     textInputAction: TextInputAction.done,
@@ -137,8 +153,8 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                     serverErrorText: _serverError('password'),
                     suffixIcon: IconButton(
                       tooltip: _obscurePassword
-                          ? 'Show password'
-                          : 'Hide password',
+                          ? tr("Show password")
+                          : tr("Hide password"),
                       onPressed: () {
                         setState(() => _obscurePassword = !_obscurePassword);
                       },
@@ -153,23 +169,16 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                   if (_formError != null) ...[
                     const SizedBox(height: DsfSpacing.xs),
                     Text(
-                      _formError!,
+                      tr(_formError!),
                       key: const ValueKey('sign-in-error'),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.error,
-                        fontSize: 12,
+                        fontSize: DsfTypography.caption,
                       ),
                       textAlign: TextAlign.center,
                     ),
                   ],
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      key: const ValueKey('forgot-password-button'),
-                      onPressed: _showDemoNotice,
-                      child: const Text('Forgot Password?'),
-                    ),
-                  ),
+                  const SizedBox(height: DsfSpacing.md),
                   SizedBox(
                     height: 48,
                     child: ElevatedButton(
@@ -181,40 +190,19 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                               height: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Sign In'),
+                          : Text(tr("Sign In")),
                     ),
-                  ),
-                  const SizedBox(height: DsfSpacing.md),
-                  const AuthDivider(),
-                  const SizedBox(height: DsfSpacing.md),
-                  OutlinedButton.icon(
-                    key: const ValueKey('google-sign-in-button'),
-                    onPressed: _showDemoNotice,
-                    icon: const Text(
-                      'G',
-                      style: TextStyle(
-                        color: Color(0xFF4285F4),
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    label: const Text('Continue with Google'),
-                  ),
-                  const SizedBox(height: DsfSpacing.sm),
-                  OutlinedButton.icon(
-                    key: const ValueKey('apple-sign-in-button'),
-                    onPressed: _showDemoNotice,
-                    icon: const Icon(Icons.apple, size: 18),
-                    label: const Text('Continue with Apple'),
                   ),
                   const SizedBox(height: DsfSpacing.md),
                   Wrap(
                     alignment: WrapAlignment.center,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      const Text("Don't have an account?"),
+                      Text(tr("Don't have an account?")),
                       TextButton(
                         key: const ValueKey('open-register-button'),
-                        onPressed: () => context.push(
+                        onPressed: () => PageLinks.open(
+                          context,
                           authRouteWithNext(
                             '/register',
                             GoRouterState.of(
@@ -222,7 +210,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                             ).uri.queryParameters['next'],
                           ),
                         ),
-                        child: const Text('Register'),
+                        child: Text(tr("Register")),
                       ),
                     ],
                   ),
@@ -237,6 +225,9 @@ class _SignInPageState extends ConsumerState<SignInPage> {
 }
 
 String _errorMessage(Object error) {
+  if (error is TimeoutException) {
+    return 'The request timed out. Check your connection and retry.';
+  }
   if (error is AuthFailure) {
     return error.message;
   }

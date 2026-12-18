@@ -1,5 +1,6 @@
+import 'package:dsf_mobile_client/core/navigation/page_links.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../../../public_content/presentation/widgets/public_content_state_widgets.dart';
@@ -9,8 +10,9 @@ class MediaLibraryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return PublicContentScaffold(
-      title: 'Media',
+      title: tr("Media"),
       body: ListView(
         padding: const EdgeInsets.all(DsfSpacing.md),
         children: [
@@ -37,10 +39,10 @@ class MediaLibraryPage extends StatelessWidget {
             Card(
               child: ListTile(
                 leading: Icon(item.$3, color: DsfColors.primary),
-                title: Text(item.$1),
-                subtitle: Text(item.$2),
+                title: Text(tr(item.$1)),
+                subtitle: Text(tr(item.$2)),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push(item.$4),
+                onTap: () => PageLinks.open(context, item.$4),
               ),
             ),
         ],

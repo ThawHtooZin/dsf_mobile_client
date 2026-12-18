@@ -1,6 +1,7 @@
+import 'package:dsf_mobile_client/core/navigation/page_back.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../../domain/failures/public_content_failure.dart';
@@ -15,18 +16,19 @@ class ActivityDetailPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    watchLocale(context);
     final state = ref.watch(activityProvider(activityId));
     return PublicContentScaffold(
-      title: 'Activity',
+      title: tr("Activity"),
       body: SafeArea(
         top: false,
         child: state.when(
           loading: () => const PublicContentLoading(),
           error: (error, stackTrace) {
             if (error is PublicContentNotFoundFailure) {
-              return const PublicContentEmpty(
-                title: 'Activity not found',
-                message: 'This activity is unavailable.',
+              return PublicContentEmpty(
+                title: tr("Activity not found"),
+                message: tr("This activity is unavailable."),
               );
             }
             return PublicContentError(
@@ -50,22 +52,25 @@ class ActivityDetailPage extends ConsumerWidget {
                 if (item.createdAt != null) ...[
                   const SizedBox(height: DsfSpacing.sm),
                   Text(
-                    item.createdAt!.split('T').first,
+                    displayDate(context, item.createdAt!),
                     style: const TextStyle(
                       color: DsfColors.mutedText,
-                      fontSize: 12,
+                      fontSize: DsfTypography.caption,
                     ),
                   ),
                 ],
                 const SizedBox(height: DsfSpacing.md),
                 if (item.media.isNotEmpty)
-                  PublicContentMediaGallery(items: item.media, title: item.title)
+                  PublicContentMediaGallery(
+                    items: item.media,
+                    title: item.title,
+                  )
                 else
-                  const ColoredBox(
+                  ColoredBox(
                     color: DsfColors.background,
                     child: AspectRatio(
                       aspectRatio: 16 / 9,
-                      child: Center(child: Text('Media unavailable')),
+                      child: Center(child: Text(tr("Media unavailable"))),
                     ),
                   ),
                 if (item.description.isNotEmpty) ...[
@@ -74,21 +79,15 @@ class ActivityDetailPage extends ConsumerWidget {
                     item.description,
                     style: const TextStyle(
                       color: DsfColors.text,
-                      fontSize: 15,
+                      fontSize: DsfTypography.body,
                       height: 1.65,
                     ),
                   ),
                 ],
                 const SizedBox(height: DsfSpacing.lg),
                 OutlinedButton(
-                  onPressed: () {
-                    if (context.canPop()) {
-                      context.pop();
-                    } else {
-                      context.go('/activities');
-                    }
-                  },
-                  child: const Text('Return to list'),
+                  onPressed: () => PageBack.go(context, '/activities'),
+                  child: Text(tr("Return to list")),
                 ),
               ],
             ),

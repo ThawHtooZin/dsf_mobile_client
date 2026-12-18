@@ -1,10 +1,15 @@
+import 'dart:ui' as ui;
+
+import 'package:dsf_mobile_client/core/theme/dsf_theme.dart';
+import 'package:dsf_mobile_client/core/navigation/page_links.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../domain/entities/commerce_models.dart';
 import '../providers/ecommerce_providers.dart';
 import '../widgets/ecommerce_widgets.dart';
+import '../widgets/order_arrival_button.dart';
 
 class ShopPage extends ConsumerStatefulWidget {
   const ShopPage({super.key});
@@ -29,23 +34,24 @@ class _ShopPageState extends ConsumerState<ShopPage> {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     final itemsState = ref.watch(shopItemsProvider);
     final categoriesState = ref.watch(shopCategoriesProvider);
     final cartState = ref.watch(cartStateProvider);
     final cart = cartState.asData?.value;
 
     return EcommerceScaffold(
-      title: 'Shop',
+      title: tr("Shop"),
       showBack: false,
+      enableHomeShopSwipes: true,
       actions: [
-        IconButton(
-          tooltip: 'Orders',
-          onPressed: () => context.push('/orders'),
-          icon: const Icon(Icons.receipt_long_outlined),
+        OrderArrivalButton(
+          onOpenOrders: () => PageLinks.open(context, '/orders'),
+          onOpenOrder: (id) => PageLinks.open(context, '/orders/$id'),
         ),
         CartBadgeButton(
           count: cart?.itemCount ?? 0,
-          onPressed: () => context.push('/cart'),
+          onPressed: () => PageLinks.open(context, '/cart'),
         ),
       ],
       body: itemsState.when(
@@ -92,12 +98,12 @@ class _ShopPageState extends ConsumerState<ShopPage> {
             controller: _searchController,
             onChanged: (value) => setState(() => _search = value),
             decoration: InputDecoration(
-              hintText: 'Search products...',
+              hintText: tr("Search products..."),
               prefixIcon: const Icon(Icons.search),
               suffixIcon: _search.isEmpty
                   ? null
                   : IconButton(
-                      tooltip: 'Clear search',
+                      tooltip: tr("Clear search"),
                       onPressed: () {
                         _searchController.clear();
                         setState(() => _search = '');
@@ -115,7 +121,7 @@ class _ShopPageState extends ConsumerState<ShopPage> {
           child: Row(
             children: [
               _CategoryLabel(
-                label: 'All',
+                label: tr("All"),
                 selected: _categoryId == null && _legacyCategory == null,
                 onTap: () => setState(() {
                   _categoryId = null;
@@ -147,16 +153,23 @@ class _ShopPageState extends ConsumerState<ShopPage> {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           child: Align(
             alignment: Alignment.centerLeft,
-            child: Text('${filtered.length} products'),
+            child: Text(
+              trFormat(
+                filtered.length == 1 ? "{p0} product" : "{p0} products",
+                [displayNumber(filtered.length)],
+              ),
+            ),
           ),
         ),
         Expanded(
           child: filtered.isEmpty
               ? CommerceEmptyPanel(
-                  title: items.isEmpty ? 'Shop is empty' : 'No products found',
+                  title: items.isEmpty
+                      ? tr("Shop is empty")
+                      : tr("No products found"),
                   message: items.isEmpty
-                      ? 'Available items will appear here.'
-                      : 'Try a different search or category.',
+                      ? tr("Available items will appear here.")
+                      : tr("Try a different search or category."),
                   action: items.isEmpty
                       ? null
                       : TextButton(
@@ -168,7 +181,7 @@ class _ShopPageState extends ConsumerState<ShopPage> {
                               _legacyCategory = null;
                             });
                           },
-                          child: const Text('Clear filters'),
+                          child: Text(tr("Clear filters")),
                         ),
                 )
               : LayoutBuilder(
@@ -195,12 +208,16 @@ class _ShopPageState extends ConsumerState<ShopPage> {
                           item: item,
                           quantity: _quantities[item.id] ?? 1,
                           isAdding: _addingItemId == item.id,
-                          onOpen: () => context.push('/shop/items/${item.id}'),
+                          onOpen: () =>
+                              PageLinks.open(context, '/shop/items/${item.id}'),
                           onQuantityChanged: (quantity) {
                             setState(() => _quantities[item.id] = quantity);
                           },
                           onAdd: item.optionGroups.isNotEmpty
-                              ? () => context.push('/shop/items/${item.id}')
+                              ? () => PageLinks.open(
+                                  context,
+                                  '/shop/items/${item.id}',
+                                )
                               : () => _addToCart(item),
                         );
                       },
@@ -240,7 +257,7 @@ class _ShopPageState extends ConsumerState<ShopPage> {
       }
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Added to your cart.')));
+      ).showSnackBar(SnackBar(content: Text(tr("Added to your cart."))));
     } catch (error) {
       if (!mounted) {
         return;
@@ -248,7 +265,7 @@ class _ShopPageState extends ConsumerState<ShopPage> {
       ref.invalidate(shopItemsProvider);
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(commerceErrorMessage(error))));
+      ).showSnackBar(SnackBar(content: Text(tr(commerceErrorMessage(error)))));
     } finally {
       if (mounted) {
         setState(() => _addingItemId = null);
@@ -276,6 +293,7 @@ class _ShopItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -284,7 +302,7 @@ class _ShopItemCard extends StatelessWidget {
           Expanded(
             child: InkWell(
               onTap: onOpen,
-              child: ItemImage(url: item.imageUrl),
+              child: ItemImage(url: item.image.thumbnail),
             ),
           ),
           Padding(
@@ -305,7 +323,7 @@ class _ShopItemCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: DsfTypography.caption,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -314,7 +332,7 @@ class _ShopItemCard extends StatelessWidget {
                     maxLines: 1,
                     style: const TextStyle(
                       color: Color(0xFF126B36),
-                      fontSize: 11,
+                      fontSize: DsfTypography.smallLabel,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -348,7 +366,7 @@ class _ShopItemCard extends StatelessWidget {
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Add to Cart', maxLines: 1),
+                  : Text(tr("Add to Cart"), maxLines: 1),
             ),
           ),
         ],
@@ -364,46 +382,109 @@ class _CartSummaryBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
+    final summary = trFormat(
+      cart.itemCount == 1
+          ? "In Cart\n{p0} item • {p1}"
+          : "In Cart\n{p0} items • {p1}",
+      [displayNumber(cart.itemCount), formatMmk(cart.subtotal)],
+    ).split('\n');
+    final images = cart.items
+        .map((line) => line.imageUrl)
+        .where((url) => url.isNotEmpty)
+        .take(3)
+        .toList();
     return Material(
       elevation: 3,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final compact =
-                constraints.maxWidth < 380 ||
-                MediaQuery.textScalerOf(context).scale(1) > 1.2;
-            final summary = Text(
-              'In Cart\n${cart.itemCount} items • ${formatMmk(cart.subtotal)}',
-              style: Theme.of(context).textTheme.bodySmall,
-            );
-            final viewCartButton = FilledButton(
-              onPressed: () => context.push('/cart'),
-              child: const Text('View Cart'),
-            );
-
-            if (compact) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  summary,
-                  const SizedBox(height: 8),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: viewCartButton,
+      color: DsfColors.surface,
+      child: ClipRect(
+        child: Stack(
+          children: [
+            if (images.isNotEmpty)
+              Positioned.fill(
+                child: ExcludeSemantics(
+                  child: IgnorePointer(
+                    child: ImageFiltered(
+                      imageFilter: ui.ImageFilter.blur(
+                        sigmaX: 18,
+                        sigmaY: 18,
+                        tileMode: ui.TileMode.mirror,
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final url in images)
+                            Expanded(
+                              child: ItemImage(url: url),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
-                ],
-              );
-            }
-
-            return Row(
-              children: [
-                Expanded(child: summary),
-                viewCartButton,
-              ],
-            );
-          },
+                ),
+              ),
+            if (images.isNotEmpty)
+              Positioned.fill(
+                child: ColoredBox(
+                  color: DsfColors.surface.withValues(alpha: 0.84),
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: DsfSpacing.lg,
+                vertical: DsfSpacing.sm,
+              ),
+              child: LayoutBuilder(
+                builder: (context, constraints) => Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            summary.first,
+                            style: const TextStyle(
+                              color: DsfColors.text,
+                              fontSize: DsfTypography.label,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            summary.last,
+                            style: const TextStyle(
+                              color: DsfColors.text,
+                              fontSize: DsfTypography.caption,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: DsfSpacing.sm),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: constraints.maxWidth * 0.44,
+                      ),
+                      child: FilledButton(
+                        onPressed: () => PageLinks.open(context, '/cart'),
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: DsfSpacing.md,
+                            vertical: DsfSpacing.sm,
+                          ),
+                          minimumSize: const Size(0, 48),
+                        ),
+                        child: Text(
+                          tr('View Cart'),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -423,6 +504,7 @@ class _CategoryLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     final color = Theme.of(context).colorScheme.primary;
     return TextButton(
       onPressed: onTap,
@@ -435,7 +517,7 @@ class _CategoryLabel extends StatelessWidget {
           decoration: selected ? TextDecoration.underline : TextDecoration.none,
         ),
       ),
-      child: Text(label),
+      child: Text(tr(label)),
     );
   }
 }

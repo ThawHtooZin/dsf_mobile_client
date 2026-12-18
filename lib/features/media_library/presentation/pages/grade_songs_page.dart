@@ -1,9 +1,11 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 
+import '../../../../core/network/loading_deadline.dart';
 import '../../../../core/theme/dsf_theme.dart';
 import '../../../public_content/presentation/widgets/public_content_state_widgets.dart';
 import '../../domain/entities/media_models.dart';
@@ -99,14 +101,18 @@ class _GradeSongsPageState extends ConsumerState<GradeSongsPage>
         _failed = false;
         _playing = false;
       });
-      await _player.stop();
-      if (!mounted || generation != _generation) return;
-      await _player.setUrl(url);
+      await withLoadingDeadline(() async {
+        await _player.stop();
+        if (!mounted || generation != _generation) return;
+        await _player.setUrl(url);
+      });
       if (!mounted || generation != _generation) return;
       setState(() => _loading = false);
       _play(generation);
     } catch (_) {
       if (!mounted || generation != _generation) return;
+      _generation++;
+      unawaited(_player.stop().catchError((Object _) {}));
       setState(() {
         _loading = false;
         _failed = true;
@@ -139,19 +145,20 @@ class _GradeSongsPageState extends ConsumerState<GradeSongsPage>
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     final repository = ref.watch(mediaRepositoryProvider);
     return PublicContentScaffold(
-      title: 'Songs by Grade',
+      title: tr("Songs by Grade"),
       body: MediaCollectionView<MediaGrade>(
         loadPage: repository.grades,
-        emptyMessage: 'No grades yet.',
+        emptyMessage: tr("No grades yet."),
         buildItems: (context, grades) => [
           for (final band in ['Primary', 'Middle', 'High', 'Other'])
             if (grades.any((grade) => grade.band == band)) ...[
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: DsfSpacing.md),
                 child: Text(
-                  band,
+                  tr(band),
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
@@ -166,8 +173,7 @@ class _GradeSongsPageState extends ConsumerState<GradeSongsPage>
                         ListTile(
                           title: Text(grade.name),
                           subtitle: Text(
-                            grade.songCount.toString() +
-                                (grade.songCount == 1 ? ' song' : ' songs'),
+                            '${displayNumber(grade.songCount)} ${tr(grade.songCount == 1 ? 'song' : 'songs')}',
                           ),
                           trailing: Icon(
                             _expandedGrade == grade.id
@@ -182,7 +188,7 @@ class _GradeSongsPageState extends ConsumerState<GradeSongsPage>
                             embedded: true,
                             loadPage: (page) =>
                                 repository.gradeSongs(grade.id, page),
-                            emptyMessage: 'No songs yet.',
+                            emptyMessage: tr("No songs yet."),
                             buildItems: (context, songs) => [
                               for (final song in songs)
                                 GradeSongTile(

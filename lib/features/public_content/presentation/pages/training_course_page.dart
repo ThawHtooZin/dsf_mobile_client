@@ -1,6 +1,7 @@
+import 'package:dsf_mobile_client/core/navigation/page_links.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../../domain/entities/training_models.dart';
@@ -27,18 +28,19 @@ class TrainingCoursePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    watchLocale(context);
     final key = (id: courseId, collection: collectionId);
     final state = ref.watch(trainingCourseProvider(key));
     return TrainingScaffold(
-      title: state.asData?.value.title ?? 'Course',
+      title: state.asData?.value.title ?? tr("Course"),
       backPath: '$_collectionPath?section=$section',
       body: state.when(
         loading: () => const PublicContentLoading(),
         error: (error, _) {
           if (error is PublicContentNotFoundFailure) {
-            return const PublicContentEmpty(
-              title: 'Course not found',
-              message: 'This course is unavailable.',
+            return PublicContentEmpty(
+              title: tr("Course not found"),
+              message: tr("This course is unavailable."),
             );
           }
           return PublicContentError(
@@ -49,7 +51,8 @@ class TrainingCoursePage extends ConsumerWidget {
         data: (course) => _CourseContent(
           course: course,
           onLessonSelected: (lesson) {
-            context.push(
+            PageLinks.open(
+              context,
               '$_collectionPath/$courseId/lessons/${lesson.id}?section=$section',
             );
           },
@@ -67,10 +70,11 @@ class _CourseContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     if (course.lessons.isEmpty) {
-      return const PublicContentEmpty(
-        title: 'No lessons yet',
-        message: 'This course has no published lessons.',
+      return PublicContentEmpty(
+        title: tr("No lessons yet"),
+        message: tr("This course has no published lessons."),
       );
     }
 
@@ -110,6 +114,7 @@ class _LessonRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return Card(
       child: InkWell(
         key: ValueKey('training-lesson-${lesson.id}'),

@@ -1,5 +1,6 @@
+import 'package:dsf_mobile_client/core/navigation/page_links.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../../domain/entities/public_content_models.dart';
@@ -17,7 +18,7 @@ class AnnouncementCard extends StatelessWidget {
       key: ValueKey('announcement-card-${item.id}'),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => context.push('/announcements/${item.id}'),
+        onTap: () => PageLinks.open(context, '/announcements/${item.id}'),
         child: Padding(
           padding: const EdgeInsets.all(DsfSpacing.sm),
           child: Row(
@@ -26,7 +27,10 @@ class AnnouncementCard extends StatelessWidget {
               if (item.media.isNotEmpty)
                 SizedBox(
                   width: 96,
-                  child: PublicContentMediaGallery(items: item.media, title: item.title),
+                  child: PublicContentMediaGallery(
+                    items: item.media,
+                    title: item.title,
+                  ),
                 ),
               if (item.media.isNotEmpty) const SizedBox(width: DsfSpacing.sm),
               Expanded(
@@ -39,17 +43,17 @@ class AnnouncementCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: DsfColors.primary,
-                        fontSize: 13,
+                        fontSize: DsfTypography.label,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     if (date != null) ...[
                       const SizedBox(height: DsfSpacing.xs),
                       Text(
-                        date.split('T').first,
+                        displayDate(context, date),
                         style: const TextStyle(
                           color: DsfColors.mutedText,
-                          fontSize: 10,
+                          fontSize: DsfTypography.smallLabel,
                         ),
                       ),
                     ],
@@ -61,7 +65,7 @@ class AnnouncementCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: DsfColors.mutedText,
-                          fontSize: 11,
+                          fontSize: DsfTypography.smallLabel,
                           height: 1.25,
                         ),
                       ),

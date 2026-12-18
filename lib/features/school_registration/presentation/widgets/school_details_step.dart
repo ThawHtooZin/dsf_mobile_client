@@ -1,3 +1,4 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/school_registration_draft.dart';
@@ -27,40 +28,43 @@ class SchoolDetailsStep extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Text(
-        'ပညာသင်နှစ်  2026 – 2027',
-        style: Theme.of(context).textTheme.titleMedium,
-      ),
-      const SizedBox(height: 12),
-      OutlinedButton.icon(
-        icon: const Icon(Icons.calendar_today_outlined),
-        label: Text('နေ့စွဲ  ${draft.isoDate}'),
-        onPressed: () async {
-          final date = await showDatePicker(
-            context: context,
-            initialDate: draft.applicationDate,
-            firstDate: DateTime(1900),
-            lastDate: DateTime(2100),
-          );
-          if (date != null) onDate(date);
-        },
-      ),
-      const SizedBox(height: 20),
-      for (final (key, label, number, optional) in fields)
-        RegistrationField(
-          key: ValueKey(key),
-          field: key,
-          label: label,
-          value: draft.get(key),
-          number: number,
-          optional: optional,
-          last: key == 'studentCount',
-          error: errors[key],
-          onChanged: (value) => onChange(key, value),
+  Widget build(BuildContext context) {
+    watchLocale(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          localized(context, 'ပညာသင်နှစ်  2026 – 2027'),
+          style: Theme.of(context).textTheme.titleMedium,
         ),
-    ],
-  );
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.calendar_today_outlined),
+          label: Text(trFormat("နေ့စွဲ  {p0}", [draft.isoDate])),
+          onPressed: () async {
+            final date = await showDatePicker(
+              context: context,
+              initialDate: draft.applicationDate,
+              firstDate: DateTime(1900),
+              lastDate: DateTime(2100),
+            );
+            if (date != null) onDate(date);
+          },
+        ),
+        const SizedBox(height: 20),
+        for (final (key, label, number, optional) in fields)
+          RegistrationField(
+            key: ValueKey(key),
+            field: key,
+            label: label,
+            value: draft.get(key),
+            number: number,
+            optional: optional,
+            last: key == 'studentCount',
+            error: errors[key],
+            onChanged: (value) => onChange(key, value),
+          ),
+      ],
+    );
+  }
 }

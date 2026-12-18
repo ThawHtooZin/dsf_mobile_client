@@ -1,5 +1,6 @@
+import 'package:dsf_mobile_client/core/navigation/page_links.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../widgets/training_scaffold.dart';
@@ -9,47 +10,45 @@ class TotInfoPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return TrainingScaffold(
-      title: 'ToT',
+      title: tr("ToT"),
       backPath: '/more',
       body: ListView(
         padding: const EdgeInsets.all(DsfSpacing.md),
         children: [
           Text(
-            'Training collections',
+            tr("Training collections"),
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: DsfSpacing.sm),
-          for (final section in const [
-            ('Primary School', 'primary'),
-            ('Middle School', 'middle'),
-            ('High School', 'high'),
+          for (final choice in const [
+            (
+              'Student Teaching Videos',
+              '',
+              Icons.school_outlined,
+              '/training/student-videos',
+            ),
+            (
+              'Teacher Training Videos',
+              '',
+              Icons.play_lesson_outlined,
+              '/training/teacher-videos',
+            ),
           ])
             Card(
               child: ListTile(
-                leading: const Icon(
-                  Icons.school_outlined,
-                  color: DsfColors.primary,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: DsfSpacing.md,
+                  vertical: DsfSpacing.sm,
                 ),
-                title: Text(section.$1),
-                subtitle: const Text('Student teaching videos'),
+                leading: Icon(choice.$3, color: DsfColors.primary),
+                title: Text(tr(choice.$1)),
+                subtitle: choice.$2.isEmpty ? null : Text(tr(choice.$2)),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push(
-                  '/training/student-videos?section=${section.$2}',
-                ),
+                onTap: () => PageLinks.open(context, choice.$4),
               ),
             ),
-          Card(
-            child: ListTile(
-              leading: const Icon(
-                Icons.play_lesson_outlined,
-                color: DsfColors.primary,
-              ),
-              title: const Text('Teacher Training Videos'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('/training/teacher-videos'),
-            ),
-          ),
         ],
       ),
     );

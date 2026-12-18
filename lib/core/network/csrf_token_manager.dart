@@ -10,29 +10,53 @@ class CsrfTokenManager {
   final CookieJar _cookieJar;
 
   Future<String> prepareStateChangingRequest() async {
-    await _dio.get<void>(
+    final response = await _dio.get<void>(
       '/sanctum/csrf-cookie',
       options: Options(headers: {'Accept': 'application/json'}),
     );
 
-    final cookies = await _cookieJar.loadForRequest(
-      Uri.parse(_dio.options.baseUrl),
-    );
-    for (final cookie in cookies) {
-      if (cookie.name == 'XSRF-TOKEN') {
+    // A production server may redirect to its canonical host. Cookies belong
+    // to the final response origin, which can differ from Dio's configured URL.
+    final responseUri = response.realUri;
+    final setCookieHeaders = response.headers['set-cookie'] ?? const [];
+    final responseCookies = <Cookie>[];
+    for (final header in setCookieHeaders) {
+      // Some proxies combine multiple Set-Cookie values into one header.
+      for (final value in header.split(RegExp(r',(?=[^;,]+=)'))) {
         try {
-          return Uri.decodeComponent(cookie.value);
-        } on FormatException {
-          throw const CsrfTokenException(
-            'The secure session returned an invalid CSRF token.',
-          );
+          responseCookies.add(Cookie.fromSetCookieValue(value.trim()));
+        } catch (_) {
+          // Ignore malformed proxy headers and continue with valid cookies.
         }
       }
     }
+    if (responseCookies.isNotEmpty) {
+      await _cookieJar.saveFromResponse(responseUri, responseCookies);
+    }
 
-    throw const CsrfTokenException(
-      'The secure session could not be initialized. Please try again.',
-    );
+    final cookies = await _cookieJar.loadForRequest(responseUri);
+    final xsrfCookie = _findXsrfCookie(cookies) ??
+        _findXsrfCookie(responseCookies);
+    if (xsrfCookie == null) {
+      throw const CsrfTokenException(
+        'The secure session could not be initialized. Please try again.',
+      );
+    }
+
+    try {
+      return Uri.decodeComponent(xsrfCookie.value);
+    } on FormatException {
+      throw const CsrfTokenException(
+        'The secure session returned an invalid CSRF token.',
+      );
+    }
+  }
+
+  Cookie? _findXsrfCookie(Iterable<Cookie> cookies) {
+    for (final cookie in cookies) {
+      if (cookie.name == 'XSRF-TOKEN') return cookie;
+    }
+    return null;
   }
 }
 

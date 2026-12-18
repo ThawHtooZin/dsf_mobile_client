@@ -1,10 +1,17 @@
+import '../../support/landing_test_helpers.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:dsf_mobile_client/app/dsf_app.dart';
 import 'package:dsf_mobile_client/features/landing/presentation/pages/landing_page.dart';
+import 'package:dsf_mobile_client/features/auth/auth_dependencies.dart';
+import 'package:dsf_mobile_client/features/ecommerce/ecommerce_dependencies.dart';
+import 'package:dsf_mobile_client/features/public_content/public_content_dependencies.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/responsive_test_helpers.dart';
+import '../ecommerce/ecommerce_test_support.dart';
+import '../public_content/training_test_support.dart';
 
 void main() {
   testWidgets('Landing content animates downward one element at a time', (
@@ -21,8 +28,10 @@ void main() {
     final welcomeSlide = _slideFor(tester, 'welcome');
     final buttonSlide = _slideFor(tester, 'button');
     final logo = find.byKey(const ValueKey('landing-logo'));
-    final organization = find.text('ဓမ္မစကူးလ် ဖောင်ဒေးရှင်း(ဗဟိုရုံး)');
-    final welcome = find.text('ပညာပြည့်ဝ နှလုံးလှဖို့ ဓမ္မအမွေ ဖြန့်ဝေစို့');
+    final organization = find.text(tr('ဓမ္မစကူးလ် ဖောင်ဒေးရှင်း(ဗဟိုရုံး)'));
+    final welcome = find.text(
+      tr('ပညာပြည့်ဝ နှလုံးလှဖို့ ဓမ္မအမွေ ဖြန့်ဝေစို့'),
+    );
     final button = find.byKey(const ValueKey('landing-continue'));
     final initialLogoTop = tester.getTopLeft(logo).dy;
     final initialOrganizationTop = tester.getTopLeft(organization).dy;
@@ -74,14 +83,27 @@ void main() {
   testWidgets('Landing Page displays approved content and opens Home', (
     tester,
   ) async {
-    await tester.pumpWidget(const ProviderScope(child: DsfApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+          ecommerceRepositoryProvider.overrideWithValue(
+            FakeEcommerceRepository(),
+          ),
+          publicContentRepositoryProvider.overrideWithValue(
+            FakeTrainingRepository(),
+          ),
+        ],
+        child: const DsfApp(),
+      ),
+    );
     await tester.pumpAndSettle();
 
-    expect(find.text('ဓမ္မစကူးလ် ဖောင်ဒေးရှင်း(ဗဟိုရုံး)'), findsOneWidget);
-    expect(find.text('Dhamma School'), findsOneWidget);
+    expect(find.text(tr('ဓမ္မစကူးလ် ဖောင်ဒေးရှင်း(ဗဟိုရုံး)')), findsOneWidget);
+    expect(find.text(tr('Dhamma School')), findsOneWidget);
     expect(find.byKey(const ValueKey('landing-watermark')), findsOneWidget);
     expect(
-      find.text('ပညာပြည့်ဝ နှလုံးလှဖို့ ဓမ္မအမွေ ဖြန့်ဝေစို့'),
+      find.text(tr('ပညာပြည့်ဝ နှလုံးလှဖို့ ဓမ္မအမွေ ဖြန့်ဝေစို့')),
       findsOneWidget,
     );
 
@@ -89,10 +111,9 @@ void main() {
     expect(continueButton, findsOneWidget);
     expect(tester.getSize(continueButton).height, greaterThanOrEqualTo(48));
 
-    await tester.tap(continueButton);
-    await tester.pumpAndSettle();
+    await enterHomeFromLanding(tester);
 
-    expect(find.bySemanticsLabel('DSF Home hero image'), findsOneWidget);
+    expect(find.bySemanticsLabel(tr('DSF Home hero image')), findsOneWidget);
   });
 
   testWidgets('Landing fits phone widths with accessible text scaling', (

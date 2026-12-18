@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/network/loading_deadline.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../domain/entities/notification_models.dart';
 import '../../domain/repositories/notification_repository.dart';
@@ -114,7 +115,10 @@ class NotificationInboxController extends Notifier<NotificationInboxState> {
       clearCount: true,
     );
     try {
-      final first = await ref.read(notificationRepositoryProvider).list(1);
+      final first = await withLoadingDeadlineFor(
+        ref,
+        () => ref.read(notificationRepositoryProvider).list(1),
+      );
       if (!_current(generation)) return;
       final items = _merge(first.items);
       state = state.copyWith(
@@ -140,7 +144,10 @@ class NotificationInboxController extends Notifier<NotificationInboxState> {
     try {
       for (var page = 2; page <= first.lastPage; page++) {
         if (!_current(generation) || scan != _scanVersion) return;
-        final next = await ref.read(notificationRepositoryProvider).list(page);
+        final next = await withLoadingDeadlineFor(
+          ref,
+          () => ref.read(notificationRepositoryProvider).list(page),
+        );
         if (!_current(generation) || scan != _scanVersion) return;
         for (final item in next.items) {
           notices[item.id] = item;
@@ -173,7 +180,10 @@ class NotificationInboxController extends Notifier<NotificationInboxState> {
     final version = _pageVersion;
     state = state.copyWith(loadingMore: true, clearError: true);
     try {
-      final next = await ref.read(notificationRepositoryProvider).list(page);
+      final next = await withLoadingDeadlineFor(
+        ref,
+        () => ref.read(notificationRepositoryProvider).list(page),
+      );
       if (!_current(generation) || version != _pageVersion) return;
       state = state.copyWith(
         items: _merge([...state.items, ...next.items]),
@@ -206,7 +216,10 @@ class NotificationInboxController extends Notifier<NotificationInboxState> {
   Future<void> _performMarkRead(String id, int generation) async {
     if (!_current(generation)) return;
     try {
-      final time = await ref.read(notificationRepositoryProvider).markRead(id);
+      final time = await withLoadingDeadlineFor(
+        ref,
+        () => ref.read(notificationRepositoryProvider).markRead(id),
+      );
       if (!_current(generation)) return;
       _confirmedReads[id] = time;
       _scanVersion++;
@@ -232,7 +245,10 @@ class NotificationInboxController extends Notifier<NotificationInboxState> {
 
   Future<void> _rescan(int generation, int scan) async {
     try {
-      final first = await ref.read(notificationRepositoryProvider).list(1);
+      final first = await withLoadingDeadlineFor(
+        ref,
+        () => ref.read(notificationRepositoryProvider).list(1),
+      );
       if (_current(generation) && scan == _scanVersion) {
         await _countAll(first, generation, scan);
       }

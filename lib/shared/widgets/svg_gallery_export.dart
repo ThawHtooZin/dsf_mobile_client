@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
+import '../../core/network/loading_deadline.dart';
 import 'svg_document_view.dart';
 
 const _galleryChannel = MethodChannel('com.dsf.mobile/gallery');
@@ -53,11 +54,8 @@ class _SvgGalleryExportDialogState extends State<_SvgGalleryExportDialog> {
   @override
   void initState() {
     super.initState();
-    document = Future<Uint8List>.sync(() => widget.load(widget.uri));
-    timeout = Timer(
-      const Duration(seconds: 45),
-      () => finish(GalleryExportResult.failed),
-    );
+    document = withLoadingDeadline(() => widget.load(widget.uri));
+    timeout = Timer(loadingDeadline, () => finish(GalleryExportResult.failed));
   }
 
   @override

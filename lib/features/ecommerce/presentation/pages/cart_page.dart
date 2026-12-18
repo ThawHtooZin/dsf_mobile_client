@@ -1,6 +1,9 @@
+import 'package:dsf_mobile_client/core/theme/dsf_theme.dart';
+import 'package:dsf_mobile_client/core/navigation/page_links.dart';
+import 'package:dsf_mobile_client/core/navigation/main_tab_shell.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../domain/entities/commerce_models.dart';
 import '../providers/ecommerce_providers.dart';
@@ -19,16 +22,14 @@ class _CartPageState extends ConsumerState<CartPage> {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     final cartState = ref.watch(cartStateProvider);
     return EcommerceScaffold(
-      title: 'Cart',
+      title: tr("Cart"),
       actions: [
         TextButton(
           onPressed: _isClearing ? null : _confirmClear,
-          child: const Text(
-            'Clear Cart',
-            style: TextStyle(color: Colors.white),
-          ),
+          child: Text(tr("Clear Cart"), style: TextStyle(color: Colors.white)),
         ),
       ],
       body: cartState.when(
@@ -45,11 +46,11 @@ class _CartPageState extends ConsumerState<CartPage> {
   Widget _buildCart(Cart cart) {
     if (cart.items.isEmpty) {
       return CommerceEmptyPanel(
-        title: 'Your cart is empty',
-        message: 'Browse the shop and add available items to your cart.',
+        title: tr("Your cart is empty"),
+        message: tr("Browse the shop and add available items to your cart."),
         action: FilledButton(
-          onPressed: () => context.go('/shop'),
-          child: const Text('Continue Shopping'),
+          onPressed: () => MainTabs.shop(context),
+          child: Text(tr("Continue Shopping")),
         ),
       );
     }
@@ -97,7 +98,7 @@ class _CartPageState extends ConsumerState<CartPage> {
               children: [
                 Row(
                   children: [
-                    const Expanded(child: Text('Subtotal')),
+                    Expanded(child: Text(tr("Subtotal"))),
                     Flexible(
                       child: Text(
                         formatMmk(cart.subtotal),
@@ -111,12 +112,12 @@ class _CartPageState extends ConsumerState<CartPage> {
                 FilledButton(
                   onPressed: _pendingItemIds.isNotEmpty
                       ? null
-                      : () => context.push('/checkout'),
-                  child: const Text('Continue to Checkout'),
+                      : () => PageLinks.open(context, '/checkout'),
+                  child: Text(tr("Continue to Checkout")),
                 ),
                 OutlinedButton(
-                  onPressed: () => context.go('/shop'),
-                  child: const Text('Continue Shopping'),
+                  onPressed: () => MainTabs.shop(context),
+                  child: Text(tr("Continue Shopping")),
                 ),
               ],
             ),
@@ -130,16 +131,16 @@ class _CartPageState extends ConsumerState<CartPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Clear cart?'),
-        content: const Text('This removes all items from your cart.'),
+        title: Text(tr("Clear cart?")),
+        content: Text(tr("This removes all items from your cart.")),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep Cart'),
+            child: Text(tr("Keep Cart")),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Clear Cart'),
+            child: Text(tr("Clear Cart")),
           ),
         ],
       ),
@@ -179,7 +180,7 @@ class _CartPageState extends ConsumerState<CartPage> {
     }
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(commerceErrorMessage(error))));
+    ).showSnackBar(SnackBar(content: Text(tr(commerceErrorMessage(error)))));
   }
 }
 
@@ -198,6 +199,7 @@ class _CartLineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return LayoutBuilder(
       builder: (context, constraints) {
         final compact =
@@ -235,7 +237,7 @@ class _CartLineCard extends StatelessWidget {
         const SizedBox(height: 8),
         Row(
           children: [
-            const Expanded(child: Text('Quantity')),
+            Expanded(child: Text(tr("Quantity"))),
             Flexible(
               child: busy
                   ? const SizedBox(
@@ -309,9 +311,12 @@ class _CartLineCard extends StatelessWidget {
           ),
         ),
         if (line.quantity > line.maxStock || !line.isActive)
-          const Text(
-            'Availability changed. Reduce quantity or remove item.',
-            style: TextStyle(color: Colors.red, fontSize: 12),
+          Text(
+            tr("Availability changed. Reduce quantity or remove item."),
+            style: TextStyle(
+              color: Colors.red,
+              fontSize: DsfTypography.caption,
+            ),
           ),
         if (showQuantity)
           QuantityControl(
@@ -325,7 +330,7 @@ class _CartLineCard extends StatelessWidget {
 
   Widget _removeButton() {
     return IconButton(
-      tooltip: 'Remove ${line.name}',
+      tooltip: trFormat("Remove {p0}", [line.name]),
       onPressed: busy ? null : onRemove,
       icon: const Icon(Icons.delete_outline),
     );

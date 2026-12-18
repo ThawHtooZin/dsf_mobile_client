@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dsf_mobile_client/app/dsf_app.dart';
+import 'package:dsf_mobile_client/core/localization/locale_provider.dart';
 import 'package:dsf_mobile_client/features/auth/auth_dependencies.dart';
 import 'package:dsf_mobile_client/features/auth/domain/entities/auth_user.dart';
 import 'package:dsf_mobile_client/features/ecommerce/ecommerce_dependencies.dart';
@@ -23,6 +24,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          initialLanguageProvider.overrideWithValue(const Locale('en')),
           authRepositoryProvider.overrideWithValue(
             FakeAuthRepository(
               user: const AuthUser(
@@ -53,9 +55,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('landing-continue')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('home-more-button')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('more-item-shop-shop')));
+    await tester.tap(find.byKey(const ValueKey('home-nav-shop')).hitTestable());
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(testShopItem.name));
@@ -121,6 +121,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.paymentSubmissionCalls, 1);
+    expect(find.byKey(const ValueKey('shop-search-field')), findsOneWidget);
+    await tester.tap(find.text('+1 order'));
+    await tester.pumpAndSettle();
     expect(find.text('Order Detail'), findsOneWidget);
     expect(find.text('Payment Submitted'), findsOneWidget);
   });

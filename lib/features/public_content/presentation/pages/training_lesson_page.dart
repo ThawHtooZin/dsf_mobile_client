@@ -1,3 +1,4 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -32,20 +33,21 @@ class TrainingLessonPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    watchLocale(context);
     final lessonKey = (id: lessonId, collection: collectionId);
     final courseKey = (id: courseId, collection: collectionId);
     final lessonState = ref.watch(trainingLessonProvider(lessonKey));
     final courseState = ref.watch(trainingCourseProvider(courseKey));
     return TrainingScaffold(
-      title: lessonState.asData?.value.title ?? 'Lesson',
+      title: lessonState.asData?.value.title ?? tr("Lesson"),
       backPath: _coursePath,
       body: lessonState.when(
         loading: () => const PublicContentLoading(),
         error: (error, _) {
           if (error is PublicContentNotFoundFailure) {
-            return const PublicContentEmpty(
-              title: 'Lesson not found',
-              message: 'This lesson is unavailable.',
+            return PublicContentEmpty(
+              title: tr("Lesson not found"),
+              message: tr("This lesson is unavailable."),
             );
           }
           return PublicContentError(
@@ -59,7 +61,7 @@ class TrainingLessonPage extends ConsumerWidget {
         data: (lesson) => _LessonContent(
           lesson: lesson,
           course: courseState.asData?.value,
-          onSelectLesson: (selected) => context.go(
+          onSelectLesson: (selected) => context.replace(
             '$_collectionPath/$courseId/lessons/${selected.id}?section=$section',
           ),
         ),
@@ -81,13 +83,14 @@ class _LessonContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     final orderedLessons = course?.lessons ?? const <VideoLesson>[];
     return ListView(
       key: ValueKey('training-lesson-detail-${lesson.id}'),
       padding: const EdgeInsets.all(DsfSpacing.md),
       children: [
         Text(
-          lesson.course?.title ?? course?.title ?? 'Training lesson',
+          lesson.course?.title ?? course?.title ?? tr("Training lesson"),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
@@ -132,7 +135,7 @@ class _LessonContent extends StatelessWidget {
                     ? null
                     : () => onSelectLesson(lesson.previousLesson!),
                 icon: const Icon(Icons.chevron_left),
-                label: const Text('Previous'),
+                label: Text(tr("Previous")),
               ),
             ),
             const SizedBox(width: DsfSpacing.sm),
@@ -143,7 +146,7 @@ class _LessonContent extends StatelessWidget {
                     ? null
                     : () => onSelectLesson(lesson.nextLesson!),
                 icon: const Icon(Icons.chevron_right),
-                label: const Text('Next'),
+                label: Text(tr("Next")),
                 iconAlignment: IconAlignment.end,
               ),
             ),
@@ -152,7 +155,7 @@ class _LessonContent extends StatelessWidget {
         if (orderedLessons.isNotEmpty) ...[
           const SizedBox(height: DsfSpacing.xl),
           Text(
-            'Lessons',
+            tr("Lessons"),
             style: Theme.of(
               context,
             ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),

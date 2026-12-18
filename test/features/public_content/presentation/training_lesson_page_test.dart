@@ -39,6 +39,8 @@ void main() {
   testWidgets('shows lesson position, adjacent controls, and course list', (
     tester,
   ) async {
+    await tester.binding.setSurfaceSize(const Size(412, 915));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final lessons = [
       testVideoLesson(
         id: 31,
@@ -87,7 +89,7 @@ void main() {
       find.byKey(const ValueKey('training-lesson-list-32')),
       findsOneWidget,
     );
-    expect(find.byType(ActivityYouTubeMedia), findsOneWidget);
+    expect(find.text('Video unavailable'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

@@ -7,6 +7,8 @@ class ShopItem {
     required this.price,
     required this.imageUrl,
     required this.maxStock,
+    this.thumbnailUrl,
+    this.zoomUrl,
     this.categoryId,
     this.categoryNameMm,
     this.optionGroups = const {},
@@ -19,11 +21,19 @@ class ShopItem {
   final String? description;
   final int price;
   final String imageUrl;
+  final String? thumbnailUrl;
+  final String? zoomUrl;
   final int maxStock;
   final int? categoryId;
   final String? categoryNameMm;
   final Map<String, Map<String, String?>> optionGroups;
   final List<ShopVariant> variants;
+
+  ShopImage get image => ShopImage(
+    displayUrl: imageUrl,
+    thumbnailUrl: thumbnailUrl,
+    zoomUrl: zoomUrl,
+  );
 
   factory ShopItem.fromJson(Map<String, dynamic> json) {
     return ShopItem(
@@ -33,6 +43,8 @@ class ShopItem {
       description: json['description'] as String?,
       price: _intValue(json, 'price'),
       imageUrl: _stringValue(json, 'image_url'),
+      thumbnailUrl: json['thumbnail_url'] as String?,
+      zoomUrl: json['zoom_url'] as String?,
       maxStock: _nonNegativeInt(json, 'max_stock'),
       categoryId: _optionalInt(json['category_id']),
       categoryNameMm: json['category_name_mm'] as String?,
@@ -40,6 +52,25 @@ class ShopItem {
       variants: _records(json['variants']).map(ShopVariant.fromJson).toList(),
     );
   }
+}
+
+class ShopImage {
+  const ShopImage({required this.displayUrl, this.thumbnailUrl, this.zoomUrl});
+
+  final String displayUrl;
+  final String? thumbnailUrl;
+  final String? zoomUrl;
+
+  String get thumbnail =>
+      thumbnailUrl?.isNotEmpty == true ? thumbnailUrl! : displayUrl;
+
+  String get zoom => zoomUrl?.isNotEmpty == true ? zoomUrl! : displayUrl;
+
+  factory ShopImage.fromJson(Map<String, dynamic> json) => ShopImage(
+    displayUrl: _stringValue(json, 'image_url'),
+    thumbnailUrl: json['thumbnail_url'] as String?,
+    zoomUrl: json['zoom_url'] as String?,
+  );
 }
 
 class ShopVariant {
@@ -51,6 +82,7 @@ class ShopVariant {
     required this.isActive,
     required this.isDefault,
     required this.images,
+    this.imageDetails = const [],
     this.buttonImages = const {},
   });
 
@@ -61,11 +93,17 @@ class ShopVariant {
   final bool isActive;
   final bool isDefault;
   final List<String> images;
+  final List<ShopImage> imageDetails;
   final Map<String, String> buttonImages;
 
   bool get purchasable => isActive && stock > 0;
 
+  ShopImage imageAt(int index) => index < imageDetails.length
+      ? imageDetails[index]
+      : ShopImage(displayUrl: images[index]);
+
   factory ShopVariant.fromJson(Map<String, dynamic> json) {
+    final images = _records(json['images']).map(ShopImage.fromJson).toList();
     return ShopVariant(
       id: _intValue(json, 'id'),
       optionValues: _stringMap(json['option_values']),
@@ -73,9 +111,8 @@ class ShopVariant {
       stock: _nonNegativeInt(json, 'stock_quantity'),
       isActive: json['is_active'] == true,
       isDefault: json['is_default'] == true,
-      images: _records(
-        json['images'],
-      ).map((image) => _stringValue(image, 'image_url')).toList(),
+      images: images.map((image) => image.displayUrl).toList(),
+      imageDetails: images,
       buttonImages: _stringMap(json['button_images']),
     );
   }
@@ -194,12 +231,16 @@ class PaymentMethod {
   final String instructions;
 
   factory PaymentMethod.fromJson(Map<String, dynamic> json) {
+    final accountNumber = json['account_number'];
+    final instructions = json['instructions'];
     return PaymentMethod(
       id: _intValue(json, 'id'),
       name: _stringValue(json, 'name'),
       accountName: _stringValue(json, 'account_name'),
-      accountNumber: _stringValue(json, 'account_number'),
-      instructions: _stringValue(json, 'instructions'),
+      accountNumber: accountNumber is String && accountNumber.trim().isNotEmpty
+          ? accountNumber
+          : _stringValue(json, 'phone_number'),
+      instructions: instructions is String ? instructions : '',
     );
   }
 }
@@ -331,6 +372,9 @@ class ShopOrder {
       status == 'pending_payment' || status == 'payment_submitted';
 
   bool get canResubmitPayment => status == 'payment_rejected';
+
+  bool get canSubmitPayment =>
+      status == 'pending_payment' || canResubmitPayment;
 
   String get statusLabel => switch (status) {
     'pending_payment' => 'Ordered',

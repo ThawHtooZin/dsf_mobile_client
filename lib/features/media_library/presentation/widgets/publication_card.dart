@@ -1,3 +1,4 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
@@ -18,6 +19,7 @@ class PublicationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     final cover = publication.coverUrl;
     return Card(
       child: Padding(
@@ -50,7 +52,10 @@ class PublicationCard extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   if (publication.publicationDate case final date?)
-                    Text(date, style: Theme.of(context).textTheme.bodySmall),
+                    Text(
+                      displayDate(context, date),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                   if (publication.summary case final summary?)
                     Padding(
                       padding: const EdgeInsets.only(top: DsfSpacing.xs),
@@ -62,12 +67,12 @@ class PublicationCard extends StatelessWidget {
                       TextButton.icon(
                         onPressed: onRead,
                         icon: const Icon(Icons.menu_book_outlined),
-                        label: const Text('Read'),
+                        label: Text(tr("Read")),
                       ),
                       TextButton.icon(
                         onPressed: onDownload,
                         icon: const Icon(Icons.download_outlined),
-                        label: const Text('Download'),
+                        label: Text(tr("Download")),
                       ),
                     ],
                   ),
@@ -85,8 +90,11 @@ class _CoverPlaceholder extends StatelessWidget {
   const _CoverPlaceholder();
 
   @override
-  Widget build(BuildContext context) => const ColoredBox(
-    color: DsfColors.background,
-    child: Center(child: Icon(Icons.menu_book_outlined)),
-  );
+  Widget build(BuildContext context) {
+    watchLocale(context);
+    return const ColoredBox(
+      color: DsfColors.background,
+      child: Center(child: Icon(Icons.menu_book_outlined)),
+    );
+  }
 }

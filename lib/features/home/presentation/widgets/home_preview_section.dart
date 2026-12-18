@@ -1,6 +1,8 @@
+import 'package:dsf_mobile_client/core/navigation/page_links.dart';
+import 'package:dsf_mobile_client/core/navigation/main_tab_shell.dart';
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../../../ecommerce/domain/entities/commerce_models.dart';
@@ -34,6 +36,7 @@ class HomePreviewSectionWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return Column(
       key: ValueKey('home-section-${section.name}'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -43,10 +46,10 @@ class HomePreviewSectionWidget extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                section.label,
+                tr(section.label),
                 style: const TextStyle(
                   color: DsfColors.text,
-                  fontSize: 15,
+                  fontSize: DsfTypography.body,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -54,38 +57,38 @@ class HomePreviewSectionWidget extends StatelessWidget {
             if (section == HomePreviewSection.shop)
               TextButton(
                 key: const ValueKey('home-section-shop-see-all'),
-                onPressed: () => context.go('/shop'),
+                onPressed: () => MainTabs.shop(context),
                 style: TextButton.styleFrom(
                   visualDensity: VisualDensity.compact,
                   padding: const EdgeInsets.symmetric(
                     horizontal: DsfSpacing.xs,
                   ),
                 ),
-                child: const Text('အားလုံး ›'),
+                child: Text(tr("အားလုံး ›")),
               )
             else if (section == HomePreviewSection.news)
               TextButton(
                 key: const ValueKey('home-section-announcements-see-all'),
-                onPressed: () => context.push('/announcements'),
+                onPressed: () => PageLinks.open(context, '/announcements'),
                 style: TextButton.styleFrom(
                   visualDensity: VisualDensity.compact,
                   padding: const EdgeInsets.symmetric(
                     horizontal: DsfSpacing.xs,
                   ),
                 ),
-                child: const Text('အားလုံး ›'),
+                child: Text(tr("အားလုံး ›")),
               )
             else
               TextButton(
                 key: const ValueKey('home-section-activities-see-all'),
-                onPressed: () => context.push('/activities'),
+                onPressed: () => PageLinks.open(context, '/activities'),
                 style: TextButton.styleFrom(
                   visualDensity: VisualDensity.compact,
                   padding: const EdgeInsets.symmetric(
                     horizontal: DsfSpacing.xs,
                   ),
                 ),
-                child: const Text('အားလုံး ›'),
+                child: Text(tr("အားလုံး ›")),
               ),
           ],
         ),
@@ -101,25 +104,25 @@ class HomePreviewSectionWidget extends StatelessWidget {
                 padding: const EdgeInsets.all(DsfSpacing.md),
                 child: Column(
                   children: [
-                    const Text(
-                      'Shop items are unavailable right now.',
+                    Text(
+                      tr("Shop items are unavailable right now."),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: DsfColors.mutedText),
                     ),
                     TextButton(
                       onPressed: onShopRetry,
-                      child: const Text('Retry'),
+                      child: Text(tr("Retry")),
                     ),
                   ],
                 ),
               ),
             ),
             data: (shopItems) => shopItems.isEmpty
-                ? const Card(
+                ? Card(
                     child: Padding(
                       padding: EdgeInsets.all(DsfSpacing.lg),
                       child: Text(
-                        'Available items will appear here.',
+                        tr("Available items will appear here."),
                         textAlign: TextAlign.center,
                         style: TextStyle(color: DsfColors.mutedText),
                       ),
@@ -136,9 +139,9 @@ class HomePreviewSectionWidget extends StatelessWidget {
             error: (error, stackTrace) =>
                 PublicContentError(error: error, onRetry: onAnnouncementRetry),
             data: (items) => items.isEmpty
-                ? const PublicContentEmpty(
-                    title: 'Announcements',
-                    message: 'No announcements are available.',
+                ? PublicContentEmpty(
+                    title: tr("Announcements"),
+                    message: tr("No announcements are available."),
                   )
                 : Column(
                     children: [
@@ -159,9 +162,9 @@ class HomePreviewSectionWidget extends StatelessWidget {
             error: (error, stackTrace) =>
                 PublicContentError(error: error, onRetry: onActivityRetry),
             data: (items) => items.isEmpty
-                ? const PublicContentEmpty(
-                    title: 'Activities',
-                    message: 'No activities are available.',
+                ? PublicContentEmpty(
+                    title: tr("Activities"),
+                    message: tr("No activities are available."),
                   )
                 : Column(
                     children: [
@@ -185,6 +188,7 @@ class _ShopItemsCarousel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return LayoutBuilder(
       builder: (context, constraints) {
         const spacing = DsfSpacing.sm;
@@ -236,11 +240,12 @@ class _ShopItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     return Card(
       key: ValueKey('home-card-${item.id}'),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => context.push('/shop/items/${item.id}'),
+        onTap: () => PageLinks.open(context, '/shop/items/${item.id}'),
         child: Padding(
           padding: const EdgeInsets.all(DsfSpacing.sm),
           child: Column(
@@ -263,7 +268,7 @@ class _ShopItemCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: DsfColors.primary,
-                  fontSize: 11,
+                  fontSize: DsfTypography.smallLabel,
                   fontWeight: FontWeight.w600,
                   height: 1.25,
                 ),
@@ -273,7 +278,7 @@ class _ShopItemCard extends StatelessWidget {
                 formatMmk(item.price),
                 style: const TextStyle(
                   color: DsfColors.primary,
-                  fontSize: 14,
+                  fontSize: DsfTypography.label,
                   fontWeight: FontWeight.w700,
                 ),
               ),

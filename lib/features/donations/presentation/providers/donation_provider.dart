@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/network/loading_deadline.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../../notifications/presentation/providers/notification_provider.dart';
 import '../../donation_dependencies.dart';
@@ -8,7 +9,10 @@ import '../../domain/repositories/donation_repository.dart';
 
 final donationMethodsProvider =
     FutureProvider.autoDispose<List<DonationMethod>>(
-      (ref) => ref.watch(donationRepositoryProvider).methods(),
+      (ref) => withLoadingDeadlineFor(
+        ref,
+        () => ref.watch(donationRepositoryProvider).methods(),
+      ),
     );
 
 class DonationState {
@@ -156,7 +160,10 @@ class DonationController extends Notifier<DonationState> {
     final wasUncertain = state.uncertain;
     state = DonationState(draft, busy: true, uncertain: wasUncertain);
     try {
-      final receipt = await ref.read(donationRepositoryProvider).submit(draft);
+      final receipt = await withLoadingDeadlineFor(
+        ref,
+        () => ref.read(donationRepositoryProvider).submit(draft),
+      );
       if (!ref.mounted || state.draft.key != draft.key) return;
       formRevision++;
       state = DonationState(

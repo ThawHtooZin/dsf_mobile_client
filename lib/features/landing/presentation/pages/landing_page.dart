@@ -1,5 +1,5 @@
+import 'package:dsf_mobile_client/core/navigation/main_tab_shell.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../../../../shared/widgets/dsf_asset_image.dart';
@@ -145,32 +145,31 @@ class _LandingPageState extends State<LandingPage>
                                     width: logoSize,
                                     height: logoSize,
                                     fit: BoxFit.contain,
-                                    semanticLabel:
-                                        'Dhamma School Foundation logo',
+                                    semanticLabel: _organizationName,
                                   ),
                                 ),
                                 const SizedBox(height: DsfSpacing.xl),
                                 _animateEntrance(
                                   element: 'organization',
                                   entrance: _organizationEntrance,
-                                  child: const Column(
+                                  child: Column(
                                     children: [
                                       Text(
                                         _organizationName,
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                           color: Colors.white,
-                                          fontSize: 16,
+                                          fontSize: DsfTypography.body,
                                           height: 1.35,
                                         ),
                                       ),
                                       SizedBox(height: DsfSpacing.xs),
                                       Text(
-                                        'Dhamma School',
+                                        'ဓမ္မစကူးလ်',
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                           color: Colors.white,
-                                          fontSize: 23,
+                                          fontSize: DsfTypography.heading,
                                           height: 1.2,
                                         ),
                                       ),
@@ -181,12 +180,12 @@ class _LandingPageState extends State<LandingPage>
                                 _animateEntrance(
                                   element: 'welcome',
                                   entrance: _welcomeEntrance,
-                                  child: const Text(
+                                  child: Text(
                                     _welcomeMessage,
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       color: Colors.white,
-                                      fontSize: 28,
+                                      fontSize: DsfTypography.display,
                                       height: 1.45,
                                     ),
                                   ),
@@ -200,7 +199,7 @@ class _LandingPageState extends State<LandingPage>
                                 width: double.infinity,
                                 child: ElevatedButton(
                                   key: const ValueKey('landing-continue'),
-                                  onPressed: () => context.go('/home'),
+                                  onPressed: () => MainTabs.home(context),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: DsfColors.landingAction,
                                     foregroundColor: DsfColors.primary,

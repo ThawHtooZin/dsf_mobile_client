@@ -1,3 +1,4 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -6,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:pdfx/pdfx.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../core/network/loading_deadline.dart';
 import '../../../public_content/presentation/widgets/public_content_state_widgets.dart';
 import '../../domain/entities/media_models.dart';
 import '../widgets/pdf_download.dart';
@@ -22,8 +24,8 @@ class PdfReaderPage extends StatefulWidget {
 class _PdfReaderPageState extends State<PdfReaderPage> {
   final _client = Dio(
     BaseOptions(
-      connectTimeout: const Duration(seconds: 15),
-      receiveTimeout: const Duration(minutes: 2),
+      connectTimeout: loadingDeadline,
+      receiveTimeout: loadingDeadline,
     ),
   );
   CancelToken? _cancel;
@@ -49,7 +51,15 @@ class _PdfReaderPageState extends State<PdfReaderPage> {
       final root = await getTemporaryDirectory();
       directory = await Directory(root.path).createTemp('dsf-reader-');
       final file = File('${directory.path}${Platform.pathSeparator}issue.pdf');
-      await _client.download(url, file.path, cancelToken: cancel);
+      await _client
+          .download(url, file.path, cancelToken: cancel)
+          .timeout(
+            loadingDeadline,
+            onTimeout: () {
+              cancel.cancel('Loading deadline exceeded');
+              throw TimeoutException('PDF loading deadline exceeded');
+            },
+          );
       if (!mounted) return;
       document = await PdfDocument.openFile(file.path);
       if (!mounted) return;
@@ -97,11 +107,12 @@ class _PdfReaderPageState extends State<PdfReaderPage> {
 
   @override
   Widget build(BuildContext context) {
+    watchLocale(context);
     final publication = widget.publication;
     return PublicContentScaffold(
-      title: publication?.title ?? 'PDF reader',
+      title: publication?.title ?? tr("PDF reader"),
       body: publication?.previewUrl == null
-          ? const Center(child: Text('This PDF is unavailable.'))
+          ? Center(child: Text(tr("This PDF is unavailable.")))
           : Column(
               children: [
                 Expanded(
@@ -110,13 +121,13 @@ class _PdfReaderPageState extends State<PdfReaderPage> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Text('Unable to open this PDF.'),
+                              Text(tr("Unable to open this PDF.")),
                               TextButton(
                                 onPressed: () {
                                   setState(() => _failed = false);
                                   _load();
                                 },
-                                child: const Text('Retry'),
+                                child: Text(tr("Retry")),
                               ),
                             ],
                           ),
@@ -135,7 +146,7 @@ class _PdfReaderPageState extends State<PdfReaderPage> {
                   TextButton.icon(
                     onPressed: () => sharePublication(context, publication!),
                     icon: const Icon(Icons.download_outlined),
-                    label: const Text('Download PDF'),
+                    label: Text(tr("Download PDF")),
                   ),
               ],
             ),

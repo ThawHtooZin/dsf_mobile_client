@@ -1,3 +1,4 @@
+import 'package:dsf_mobile_client/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/school_registration_draft.dart';
@@ -40,7 +41,7 @@ class RegistrationReviewStep extends StatelessWidget {
                 Semantics(
                   header: true,
                   child: Text(
-                    title,
+                    localized(context, title),
                     style: theme.textTheme.titleLarge?.copyWith(
                       color: colors.primary,
                       fontWeight: FontWeight.w800,
@@ -50,7 +51,7 @@ class RegistrationReviewStep extends StatelessWidget {
                 OutlinedButton.icon(
                   onPressed: () => onEdit(step),
                   icon: const Icon(Icons.edit_outlined, size: 16),
-                  label: const Text('ပြင်ဆင်ရန်'),
+                  label: Text(tr("ပြင်ဆင်ရန်")),
                 ),
               ],
             ),
@@ -67,7 +68,7 @@ class RegistrationReviewStep extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          label,
+                          tr(label),
                           style: theme.textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w900,
                             decoration: TextDecoration.underline,
@@ -87,35 +88,38 @@ class RegistrationReviewStep extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      section(context, 'ကျောင်းအချက်အလက်', 0, [
-        ('ပညာသင်နှစ်', draft.academicYear),
-        ('နေ့စွဲ', draft.isoDate),
-        for (final (key, label, _, _) in SchoolDetailsStep.fields)
-          (label, draft.get(key)),
-      ]),
-      section(context, 'တာဝန်ခံအချက်အလက်', 1, [
-        ('အမည်', draft.get('signatoryName')),
-        ('ရာထူး', draft.get('signatoryRole')),
-        ('လိပ်စာ', draft.get('schoolAddress')),
-        ('ဖုန်းနံပါတ်', draft.get('phone')),
-        ('လက်မှတ်ပုံ', draft.signatureName ?? ''),
-      ]),
-      for (var i = 0; i < draft.rows.length; i++)
-        section(context, 'အတန်း ${i + 1}', 2, [
-          for (final (key, label) in const [
-            ('className', 'အတန်းအမည်'),
-            ('maleStudentCount', 'ကျားဦးရေ'),
-            ('femaleStudentCount', 'မဦးရေ'),
-            ('totalStudentCount', 'စုစုပေါင်းဦးရေ'),
-            ('teacherName', 'ဆရာအမည်'),
-            ('teacherTrainingStatus', 'သင်တန်းဆင်း ဆရာဖြစ် / မဖြစ်'),
-            ('remarks', 'မှတ်ချက်'),
-          ])
-            (label, draft.rows[i].get(key)),
+  Widget build(BuildContext context) {
+    watchLocale(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        section(context, 'ကျောင်းအချက်အလက်', 0, [
+          ('ပညာသင်နှစ်', draft.academicYear),
+          ('နေ့စွဲ', draft.isoDate),
+          for (final (key, label, _, _) in SchoolDetailsStep.fields)
+            (label, draft.get(key)),
         ]),
-    ],
-  );
+        section(context, 'တာဝန်ခံအချက်အလက်', 1, [
+          ('အမည်', draft.get('signatoryName')),
+          ('ရာထူး', draft.get('signatoryRole')),
+          ('လိပ်စာ', draft.get('schoolAddress')),
+          ('ဖုန်းနံပါတ်', draft.get('phone')),
+          ('လက်မှတ်ပုံ', draft.signatureName ?? ''),
+        ]),
+        for (var i = 0; i < draft.rows.length; i++)
+          section(context, trFormat('အတန်း {p0}', [i + 1]), 2, [
+            for (final (key, label) in const [
+              ('className', 'အတန်းအမည်'),
+              ('maleStudentCount', 'ကျားဦးရေ'),
+              ('femaleStudentCount', 'မဦးရေ'),
+              ('totalStudentCount', 'စုစုပေါင်းဦးရေ'),
+              ('teacherName', 'ဆရာအမည်'),
+              ('teacherTrainingStatus', 'သင်တန်းဆင်း ဆရာဖြစ် / မဖြစ်'),
+              ('remarks', 'မှတ်ချက်'),
+            ])
+              (label, draft.rows[i].get(key)),
+          ]),
+      ],
+    );
+  }
 }
