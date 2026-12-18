@@ -2,6 +2,7 @@ package org.dhammaschoolfoundation.app
 
 import android.Manifest
 import android.content.ContentValues
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.MediaStore
@@ -16,6 +17,35 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Hot restart keeps the engine and this channel alive.
+        var dartStarted = false
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.dsf.mobile/launch")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "getLaunchInfo") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                try {
+                    @Suppress("DEPRECATION")
+                    val packageInfo = packageManager.getPackageInfo(packageName, 0)
+                    @Suppress("DEPRECATION")
+                    val build = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        packageInfo.longVersionCode
+                    } else {
+                        packageInfo.versionCode.toLong()
+                    }
+                    val debug = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+                    val restart = debug && dartStarted
+                    if (debug) dartStarted = true
+                    result.success(mapOf(
+                        "version" to packageInfo.versionName,
+                        "build" to build.toString(),
+                        "debugRestart" to restart
+                    ))
+                } catch (error: Exception) {
+                    result.error("launch_info_failed", error.message, null)
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.dsf.mobile/gallery")
             .setMethodCallHandler { call, result ->
                 if (call.method != "saveJpeg") {

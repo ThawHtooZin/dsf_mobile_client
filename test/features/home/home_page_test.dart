@@ -26,10 +26,7 @@ void main() {
   testWidgets('renders the complete static Home preview', (tester) async {
     await _pumpAppAtHome(tester);
 
-    expect(
-      find.text(tr('ဓမ္မစကူးလ်\nဖောင်ဒေးရှင်း(ဗဟိုရုံး)')),
-      findsOneWidget,
-    );
+    expect(find.text(tr('ဓမ္မစကူးလ်\nဖောင်ဒေးရှင်း(ဗဟို)')), findsOneWidget);
     expect(find.bySemanticsLabel(tr('DSF Home hero image')), findsOneWidget);
     expect(
       find.byKey(const ValueKey('home-bottom-navigation')),
@@ -189,6 +186,45 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(items.first.name), findsOneWidget);
     expect(find.text(tr('Currently unavailable')), findsNothing);
+  });
+
+  for (final width in [320.0, 390.0]) {
+    for (final count in [2, 4]) {
+      testWidgets(
+        'Shop previews a partial next card with $count products at $width',
+        (tester) async {
+          setResponsiveTestViewport(tester, Size(width, 844));
+          addTearDown(() => resetResponsiveTestViewport(tester));
+          final items = _shopItems().take(count).toList();
+          await _pumpAppAtHome(tester, shopItems: items);
+
+          final carousel = find.byKey(const ValueKey('home-shop-carousel'));
+          await tester.ensureVisible(carousel);
+          await tester.pumpAndSettle();
+
+          final nextCard = find.byKey(
+            ValueKey('home-card-${items[count == 2 ? 1 : 2].id}'),
+          );
+          final edge = tester.getRect(carousel).right;
+          expect(tester.getRect(nextCard).left, lessThan(edge));
+          expect(tester.getRect(nextCard).right, greaterThan(edge));
+          expect(find.byIcon(Icons.swipe_rounded), findsNothing);
+
+          await tester.drag(carousel, const Offset(-220, 0));
+          await tester.pumpAndSettle();
+          expect(tester.getRect(nextCard).right, lessThanOrEqualTo(edge + 1));
+          expect(carousel.hitTestable(), findsOneWidget);
+        },
+      );
+    }
+  }
+
+  testWidgets('A single shop product does not show a swipe hint', (
+    tester,
+  ) async {
+    await _pumpAppAtHome(tester, shopItems: _shopItems().take(1).toList());
+    expect(find.byIcon(Icons.swipe_rounded), findsNothing);
+    expect(find.byKey(const ValueKey('home-shop-carousel')), findsNothing);
   });
 
   testWidgets('shows an empty message while retaining each section heading', (

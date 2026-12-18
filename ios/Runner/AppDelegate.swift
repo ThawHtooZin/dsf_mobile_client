@@ -5,6 +5,7 @@ import UIKit
 @main
 @objc class AppDelegate: FlutterAppDelegate {
   private var galleryChannel: FlutterMethodChannel?
+  private var launchChannel: FlutterMethodChannel?
 
   override func application(
     _ application: UIApplication,
@@ -12,6 +13,46 @@ import UIKit
   ) -> Bool {
     GeneratedPluginRegistrant.register(with: self)
     if let controller = window?.rootViewController as? FlutterViewController {
+      let launch = FlutterMethodChannel(name: "com.dsf.mobile/launch", binaryMessenger: controller.binaryMessenger)
+      #if DEBUG
+      // Hot restart keeps the native engine and this channel alive.
+      var dartStarted = false
+      #endif
+      launch.setMethodCallHandler { call, result in
+        if call.method == "excludeLandingFromBackup" {
+          do {
+            guard let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
+              result(FlutterError(code: "storage_unavailable", message: nil, details: nil))
+              return
+            }
+            var file = directory.appendingPathComponent("landing_version.txt")
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try file.setResourceValues(values)
+            result(nil)
+          } catch {
+            result(FlutterError(code: "backup_exclusion_failed", message: error.localizedDescription, details: nil))
+          }
+          return
+        }
+        guard call.method == "getLaunchInfo" else {
+          result(FlutterMethodNotImplemented)
+          return
+        }
+        #if DEBUG
+        let restart = dartStarted
+        dartStarted = true
+        #else
+        let restart = false
+        #endif
+        let info = Bundle.main.infoDictionary ?? [:]
+        result([
+          "version": info["CFBundleShortVersionString"] as? String ?? "",
+          "build": info["CFBundleVersion"] as? String ?? "",
+          "debugRestart": restart
+        ])
+      }
+      launchChannel = launch
       let channel = FlutterMethodChannel(name: "com.dsf.mobile/gallery", binaryMessenger: controller.binaryMessenger)
       channel.setMethodCallHandler { [weak self] call, result in
         guard call.method == "saveJpeg" else {

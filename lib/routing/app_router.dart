@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/localization/translations.dart';
 import '../core/navigation/main_tab_shell.dart';
+import '../core/startup/landing_launch.dart';
 import '../features/auth/presentation/providers/auth_state_provider.dart';
 import '../features/auth/presentation/pages/register_page.dart';
 import '../features/donations/presentation/pages/donate_page.dart';
@@ -41,7 +42,7 @@ import '../features/public_content/presentation/widgets/public_content_state_wid
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
-    initialLocation: '/',
+    initialLocation: ref.read(initialLocationProvider),
     errorBuilder: (context, state) => PublicContentScaffold(
       title: 'Currently unavailable',
       body: Center(

@@ -54,14 +54,12 @@ class _HomeHeaderState extends State<HomeHeader> {
                     child: Text(
                       TranslationRuntime.locale.languageCode == 'en'
                           ? 'Dhamma School Foundation (Baho)'
-                          : tr('ဓမ္မစကူးလ်\nဖောင်ဒေးရှင်း(ဗဟိုရုံး)'),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                          : tr('ဓမ္မစကူးလ်\nဖောင်ဒေးရှင်း(ဗဟို)'),
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: DsfTypography.label,
+                        fontSize: 20,
                         fontWeight: FontWeight.w700,
-                        height: 1.25,
+                        height: 1.15,
                       ),
                     ),
                   ),

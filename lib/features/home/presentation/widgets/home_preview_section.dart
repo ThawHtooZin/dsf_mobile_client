@@ -192,41 +192,34 @@ class _ShopItemsCarousel extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         const spacing = DsfSpacing.sm;
-        final cardWidth = items.length == 1
-            ? constraints.maxWidth
-            : (constraints.maxWidth - spacing) / 2;
-        final cards = [
-          for (final item in items)
-            SizedBox(
-              width: cardWidth,
-              child: _ShopItemCard(item: item),
-            ),
-        ];
-
-        if (items.length <= 2) {
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var index = 0; index < cards.length; index++) ...[
-                if (index > 0) const SizedBox(width: spacing),
-                cards[index],
-              ],
+        final width = constraints.maxWidth;
+        final count = items.length;
+        // Leave part of the next card visible on narrow screens.
+        final cardWidth = count == 1
+            ? width
+            : ((width - spacing * (count == 2 ? 1 : 2)) /
+                      (count == 2 ? 1.65 : 2.25))
+                  .clamp(width < 120 ? width : 120.0, 260.0)
+                  .toDouble();
+        final cards = Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var index = 0; index < count; index++) ...[
+              if (index > 0) const SizedBox(width: spacing),
+              SizedBox(
+                width: cardWidth,
+                child: _ShopItemCard(item: items[index]),
+              ),
             ],
-          );
-        }
+          ],
+        );
+        final contentWidth = count * cardWidth + (count - 1) * spacing;
+        if (contentWidth <= width) return cards;
 
         return SingleChildScrollView(
           key: const ValueKey('home-shop-carousel'),
           scrollDirection: Axis.horizontal,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var index = 0; index < cards.length; index++) ...[
-                if (index > 0) const SizedBox(width: spacing),
-                cards[index],
-              ],
-            ],
-          ),
+          child: cards,
         );
       },
     );

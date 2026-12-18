@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 abstract final class DsfColors {
   static const primary = Color(0xFF126B36);
-  static const landingStart = Color(0xFF2FC65C);
-  static const landingEnd = Color(0xFF008343);
+  static const landingStart = Color(0xFF168447);
+  static const landingEnd = Color(0xFF006638);
   static const landingAction = Color(0xFFFFF9EA);
   static const background = Color(0xFFF6F7F9);
   static const surface = Colors.white;
