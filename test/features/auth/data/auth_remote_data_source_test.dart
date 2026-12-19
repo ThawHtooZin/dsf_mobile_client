@@ -1,8 +1,8 @@
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:dio_cookie_manager/dio_cookie_manager.dart';
-import 'package:dsf_mobile_client/features/auth/data/datasources/auth_remote_data_source.dart';
-import 'package:dsf_mobile_client/features/auth/domain/failures/auth_failure.dart';
+import 'package:dhamma_school_foundation/features/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:dhamma_school_foundation/features/auth/domain/failures/auth_failure.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,4 +1,4 @@
-import 'package:dsf_mobile_client/features/more/presentation/models/more_menu_content.dart';
+import 'package:dhamma_school_foundation/features/more/presentation/models/more_menu_content.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

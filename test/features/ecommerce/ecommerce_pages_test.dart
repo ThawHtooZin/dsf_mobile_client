@@ -2,23 +2,24 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:dsf_mobile_client/core/localization/translations.dart';
-import 'package:dsf_mobile_client/features/ecommerce/domain/entities/commerce_models.dart'
+import 'package:dhamma_school_foundation/core/localization/translations.dart';
+import 'package:dhamma_school_foundation/core/theme/dsf_theme.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/domain/entities/commerce_models.dart'
     hide OrdersPage;
-import 'package:dsf_mobile_client/features/ecommerce/domain/failures/commerce_failure.dart';
-import 'package:dsf_mobile_client/features/ecommerce/ecommerce_dependencies.dart';
-import 'package:dsf_mobile_client/features/auth/domain/entities/auth_user.dart';
-import 'package:dsf_mobile_client/features/auth/presentation/providers/auth_state_provider.dart';
-import 'package:dsf_mobile_client/features/ecommerce/presentation/pages/cart_page.dart';
-import 'package:dsf_mobile_client/features/ecommerce/presentation/pages/checkout_page.dart';
-import 'package:dsf_mobile_client/features/ecommerce/presentation/pages/item_detail_page.dart';
-import 'package:dsf_mobile_client/features/ecommerce/presentation/pages/order_detail_page.dart';
-import 'package:dsf_mobile_client/features/ecommerce/presentation/pages/orders_page.dart';
-import 'package:dsf_mobile_client/features/ecommerce/presentation/pages/payment_page.dart';
-import 'package:dsf_mobile_client/features/ecommerce/presentation/pages/shop_page.dart';
-import 'package:dsf_mobile_client/features/ecommerce/presentation/providers/ecommerce_providers.dart';
-import 'package:dsf_mobile_client/features/ecommerce/presentation/widgets/payment_slip_picker.dart';
-import 'package:dsf_mobile_client/features/ecommerce/presentation/widgets/ecommerce_widgets.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/domain/failures/commerce_failure.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/ecommerce_dependencies.dart';
+import 'package:dhamma_school_foundation/features/auth/domain/entities/auth_user.dart';
+import 'package:dhamma_school_foundation/features/auth/presentation/providers/auth_state_provider.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/presentation/pages/cart_page.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/presentation/pages/checkout_page.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/presentation/pages/item_detail_page.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/presentation/pages/order_detail_page.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/presentation/pages/orders_page.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/presentation/pages/payment_page.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/presentation/pages/shop_page.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/presentation/providers/ecommerce_providers.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/presentation/widgets/payment_slip_picker.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/presentation/widgets/ecommerce_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -157,6 +158,54 @@ void main() {
       expect(find.text('Added to your cart.'), findsOneWidget);
     },
   );
+
+  testWidgets('Shop selects a green pill and scrolls it toward the left', (
+    tester,
+  ) async {
+    addTearDown(() => resetResponsiveTestViewport(tester));
+    const viewport = Size(360, 800);
+    await _pumpPage(
+      tester,
+      const ShopPage(),
+      FakeEcommerceRepository(),
+      viewport: viewport,
+      mediaQueryData: const MediaQueryData(size: viewport),
+      shopCategories: [
+        for (var id = 1; id <= 8; id++)
+          ShopCategory(id: id, name: 'Category $id'),
+      ],
+    );
+
+    final strip = find.byKey(const ValueKey('shop-category-scroll'));
+    final category = find.widgetWithText(ChoiceChip, 'Category 2');
+    final all = find.widgetWithText(ChoiceChip, 'All');
+    expect(tester.widget<ChoiceChip>(all).selected, isTrue);
+
+    final visibleCategory = tester
+        .getRect(category)
+        .intersect(tester.getRect(strip));
+    await tester.tapAt(visibleCategory.center);
+    await tester.pumpAndSettle();
+
+    final selected = tester.widget<ChoiceChip>(category);
+    expect(selected.selected, isTrue);
+    expect(selected.selectedColor, DsfColors.primary);
+    expect(selected.labelStyle?.color, Colors.white);
+    expect(tester.widget<ChoiceChip>(all).selected, isFalse);
+    expect(
+      tester.widget<SingleChildScrollView>(strip).controller!.offset,
+      greaterThan(0),
+    );
+    expect(
+      tester.getRect(category).left - tester.getRect(strip).left,
+      lessThan(32),
+    );
+
+    tester.widget<ChoiceChip>(all).onSelected!(true);
+    await tester.pumpAndSettle();
+    expect(tester.widget<SingleChildScrollView>(strip).controller!.offset, 0);
+    expect(tester.widget<ChoiceChip>(all).selected, isTrue);
+  });
 
   testWidgets('Shop displays retry and empty states instead of mock products', (
     tester,
@@ -803,6 +852,7 @@ Future<void> _pumpPage(
   FakeEcommerceRepository repository, {
   Cart? initialCart,
   List<ShopItem>? shopItems,
+  List<ShopCategory>? shopCategories,
   Object? shopItemsError,
   ShopItem? shopItem,
   ShopOrder? order,
@@ -831,6 +881,8 @@ Future<void> _pumpPage(
           }
           return shopItems ?? repository.items;
         }),
+        if (shopCategories != null)
+          shopCategoriesProvider.overrideWith((ref) async => shopCategories),
         shopItemProvider.overrideWith(
           (ref, itemId) async => shopItem ?? repository.items.first,
         ),

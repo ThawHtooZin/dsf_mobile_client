@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:dsf_mobile_client/features/auth/domain/entities/auth_user.dart';
-import 'package:dsf_mobile_client/features/auth/presentation/providers/auth_state_provider.dart';
-import 'package:dsf_mobile_client/features/donations/donation_dependencies.dart';
-import 'package:dsf_mobile_client/features/donations/domain/entities/donation_models.dart';
-import 'package:dsf_mobile_client/features/donations/domain/repositories/donation_repository.dart';
-import 'package:dsf_mobile_client/features/donations/presentation/providers/donation_provider.dart';
+import 'package:dhamma_school_foundation/features/auth/domain/entities/auth_user.dart';
+import 'package:dhamma_school_foundation/features/auth/presentation/providers/auth_state_provider.dart';
+import 'package:dhamma_school_foundation/features/donations/donation_dependencies.dart';
+import 'package:dhamma_school_foundation/features/donations/domain/entities/donation_models.dart';
+import 'package:dhamma_school_foundation/features/donations/domain/repositories/donation_repository.dart';
+import 'package:dhamma_school_foundation/features/donations/presentation/providers/donation_provider.dart';
 
 class TestAuth extends AuthStateController {
   @override

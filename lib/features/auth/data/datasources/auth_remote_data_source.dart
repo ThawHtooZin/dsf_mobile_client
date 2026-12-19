@@ -136,7 +136,7 @@ class AuthRemoteDataSource {
           ? message
           : statusCode == null
           ? 'Unable to reach the authentication service. Check your connection and try again.'
-          : 'The authentication request failed with status $statusCode.',
+          : 'Something went wrong. Please try again.',
       fieldErrors: _fieldErrors(data['errors']),
     );
   }

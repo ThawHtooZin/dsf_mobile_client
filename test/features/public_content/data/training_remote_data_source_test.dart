@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
-import 'package:dsf_mobile_client/features/public_content/data/datasources/public_content_remote_data_source.dart';
-import 'package:dsf_mobile_client/features/public_content/domain/entities/training_models.dart';
-import 'package:dsf_mobile_client/features/public_content/domain/failures/public_content_failure.dart';
+import 'package:dhamma_school_foundation/features/public_content/data/datasources/public_content_remote_data_source.dart';
+import 'package:dhamma_school_foundation/features/public_content/domain/entities/training_models.dart';
+import 'package:dhamma_school_foundation/features/public_content/domain/failures/public_content_failure.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

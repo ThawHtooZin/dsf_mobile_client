@@ -1,8 +1,8 @@
-import 'package:dsf_mobile_client/core/localization/language_preferences.dart';
-import 'package:dsf_mobile_client/core/localization/language_selector.dart';
-import 'package:dsf_mobile_client/core/localization/locale_provider.dart';
-import 'package:dsf_mobile_client/core/localization/translations.dart';
-import 'package:dsf_mobile_client/l10n/app_localizations.dart';
+import 'package:dhamma_school_foundation/core/localization/language_preferences.dart';
+import 'package:dhamma_school_foundation/core/localization/language_selector.dart';
+import 'package:dhamma_school_foundation/core/localization/locale_provider.dart';
+import 'package:dhamma_school_foundation/core/localization/translations.dart';
+import 'package:dhamma_school_foundation/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,6 +43,17 @@ void main() {
     await tester.enterText(find.byType(TextField), 'School name');
     await tester.tap(find.byType(LanguageAction));
     await tester.pumpAndSettle();
+    final dialog = find.byType(Dialog);
+    expect(dialog, findsOneWidget);
+    expect(
+      find.descendant(of: dialog, matching: find.byIcon(Icons.translate)),
+      findsOneWidget,
+    );
+    expect(
+      (tester.getCenter(dialog) - tester.getCenter(find.byType(Scaffold)))
+          .distance,
+      lessThan(1),
+    );
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
     expect(find.text('Home'), findsOneWidget);

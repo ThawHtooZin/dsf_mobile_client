@@ -1,7 +1,7 @@
-import 'package:dsf_mobile_client/core/network/api_client.dart';
-import 'package:dsf_mobile_client/core/network/api_config.dart';
-import 'package:dsf_mobile_client/features/public_content/domain/media/public_image_url.dart';
-import 'package:dsf_mobile_client/features/public_content/presentation/widgets/public_content_image.dart';
+import 'package:dhamma_school_foundation/core/network/api_client.dart';
+import 'package:dhamma_school_foundation/core/network/api_config.dart';
+import 'package:dhamma_school_foundation/features/public_content/domain/media/public_image_url.dart';
+import 'package:dhamma_school_foundation/features/public_content/presentation/widgets/public_content_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -116,6 +116,12 @@ abstract class AppLocalizations {
   /// **'Academic year'**
   String get academicYear;
 
+  /// No description provided for @alreadyAMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Already a member?'**
+  String get alreadyAMember;
+
   /// No description provided for @accountEmail.
   ///
   /// In en, this message translates to:
@@ -865,6 +871,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Get started'**
   String get getStarted;
+
+  /// No description provided for @landingOrganizationName.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhamma School Foundation (Baho)'**
+  String get landingOrganizationName;
 
   /// No description provided for @goToShop.
   ///

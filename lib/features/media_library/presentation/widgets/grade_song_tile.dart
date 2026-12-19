@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:dsf_mobile_client/core/localization/translations.dart';
+import 'package:dhamma_school_foundation/core/localization/translations.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../../domain/entities/media_models.dart';

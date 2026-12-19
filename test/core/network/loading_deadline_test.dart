@@ -3,9 +3,9 @@ import 'dart:typed_data';
 
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
-import 'package:dsf_mobile_client/core/network/api_client.dart';
-import 'package:dsf_mobile_client/core/network/api_config.dart';
-import 'package:dsf_mobile_client/core/network/loading_deadline.dart';
+import 'package:dhamma_school_foundation/core/network/api_client.dart';
+import 'package:dhamma_school_foundation/core/network/api_config.dart';
+import 'package:dhamma_school_foundation/core/network/loading_deadline.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

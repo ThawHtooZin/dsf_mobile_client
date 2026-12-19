@@ -1,7 +1,7 @@
-import 'package:dsf_mobile_client/app/dsf_app.dart';
-import 'package:dsf_mobile_client/features/auth/auth_dependencies.dart';
-import 'package:dsf_mobile_client/features/auth/domain/entities/auth_user.dart';
-import 'package:dsf_mobile_client/features/auth/domain/repositories/auth_repository.dart';
+import 'package:dhamma_school_foundation/app/dsf_app.dart';
+import 'package:dhamma_school_foundation/features/auth/auth_dependencies.dart';
+import 'package:dhamma_school_foundation/features/auth/domain/entities/auth_user.dart';
+import 'package:dhamma_school_foundation/features/auth/domain/repositories/auth_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,7 +23,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Dhamma School'), findsOneWidget);
+    expect(find.byKey(const ValueKey('landing-organization')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('landing-continue')));
     await tester.pumpAndSettle();
 

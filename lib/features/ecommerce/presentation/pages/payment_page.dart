@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:dsf_mobile_client/core/network/loading_deadline.dart';
-import 'package:dsf_mobile_client/core/theme/dsf_theme.dart';
-import 'package:dsf_mobile_client/core/localization/translations.dart';
+import 'package:dhamma_school_foundation/core/network/loading_deadline.dart';
+import 'package:dhamma_school_foundation/core/theme/dsf_theme.dart';
+import 'package:dhamma_school_foundation/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

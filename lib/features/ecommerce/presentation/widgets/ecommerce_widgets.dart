@@ -1,7 +1,7 @@
-import 'package:dsf_mobile_client/core/navigation/main_tab_shell.dart';
-import 'package:dsf_mobile_client/core/navigation/page_back.dart';
-import 'package:dsf_mobile_client/core/navigation/page_links.dart';
-import 'package:dsf_mobile_client/core/localization/translations.dart';
+import 'package:dhamma_school_foundation/core/navigation/main_tab_shell.dart';
+import 'package:dhamma_school_foundation/core/navigation/page_back.dart';
+import 'package:dhamma_school_foundation/core/navigation/page_links.dart';
+import 'package:dhamma_school_foundation/core/localization/translations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
@@ -43,16 +43,18 @@ class EcommerceScaffold extends StatelessWidget {
         actions: actions,
       ),
       body: body,
-      bottomNavigationBar: HomeBottomNavigation(
-        currentIndex: enableHomeShopSwipes ? 1 : -1,
-        onTap: (index) {
-          if (index == 0) {
-            MainTabs.home(context);
-          } else if (index == 1) {
-            MainTabs.shop(context);
-          }
-        },
-      ),
+      bottomNavigationBar: enableHomeShopSwipes
+          ? HomeBottomNavigation(
+              currentIndex: 1,
+              onTap: (index) {
+                if (index == 0) {
+                  MainTabs.home(context);
+                } else if (index == 1) {
+                  MainTabs.shop(context);
+                }
+              },
+            )
+          : null,
     );
     if (!enableHomeShopSwipes) {
       return showBack
@@ -62,6 +64,7 @@ class EcommerceScaffold extends StatelessWidget {
 
     return TabSwipeRegion(
       onSwipeRight: () => MainTabs.home(context),
+      onSwipeLeft: () => PageLinks.open(context, '/more'),
       child: scaffold,
     );
   }

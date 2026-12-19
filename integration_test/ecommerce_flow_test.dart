@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:dsf_mobile_client/app/dsf_app.dart';
-import 'package:dsf_mobile_client/core/localization/locale_provider.dart';
-import 'package:dsf_mobile_client/features/auth/auth_dependencies.dart';
-import 'package:dsf_mobile_client/features/auth/domain/entities/auth_user.dart';
-import 'package:dsf_mobile_client/features/ecommerce/ecommerce_dependencies.dart';
-import 'package:dsf_mobile_client/features/ecommerce/presentation/widgets/payment_slip_picker.dart';
+import 'package:dhamma_school_foundation/app/dsf_app.dart';
+import 'package:dhamma_school_foundation/core/localization/locale_provider.dart';
+import 'package:dhamma_school_foundation/features/auth/auth_dependencies.dart';
+import 'package:dhamma_school_foundation/features/auth/domain/entities/auth_user.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/ecommerce_dependencies.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/presentation/widgets/payment_slip_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

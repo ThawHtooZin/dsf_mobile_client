@@ -1,5 +1,5 @@
-import 'package:dsf_mobile_client/core/localization/translations.dart';
-import 'package:dsf_mobile_client/core/navigation/external_links.dart';
+import 'package:dhamma_school_foundation/core/localization/translations.dart';
+import 'package:dhamma_school_foundation/core/navigation/external_links.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

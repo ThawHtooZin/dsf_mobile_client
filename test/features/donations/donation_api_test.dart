@@ -1,8 +1,8 @@
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:dsf_mobile_client/features/donations/data/datasources/donation_remote_data_source.dart';
-import 'package:dsf_mobile_client/features/donations/domain/entities/donation_models.dart';
+import 'package:dhamma_school_foundation/features/donations/data/datasources/donation_remote_data_source.dart';
+import 'package:dhamma_school_foundation/features/donations/domain/entities/donation_models.dart';
 
 void main() {
   test('submits multipart with CSRF and idempotency headers', () async {

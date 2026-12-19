@@ -1,9 +1,10 @@
-import 'package:dsf_mobile_client/core/navigation/page_links.dart';
-import 'package:dsf_mobile_client/core/localization/translations.dart';
+import 'package:dhamma_school_foundation/core/navigation/page_links.dart';
+import 'package:dhamma_school_foundation/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../../domain/entities/public_content_models.dart';
+import 'activity_thumbnail.dart';
 import 'public_content_image.dart';
 
 class AnnouncementPreviewCard extends StatelessWidget {
@@ -31,6 +32,7 @@ class AnnouncementPreviewCard extends StatelessWidget {
                   child: item.thumbnailUrl != null
                       ? PublicContentImage(
                           url: item.thumbnailUrl!,
+                          cacheImage: true,
                           fit: BoxFit.cover,
                         )
                       : const ColoredBox(
@@ -118,23 +120,7 @@ class ActivityPreviewCard extends StatelessWidget {
               SizedBox(
                 width: 92,
                 height: 72,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(DsfRadii.card),
-                  child: item.thumbnailUrl != null
-                      ? PublicContentImage(
-                          url: item.thumbnailUrl!,
-                          fit: BoxFit.cover,
-                        )
-                      : const ColoredBox(
-                          color: DsfColors.background,
-                          child: Center(
-                            child: Icon(
-                              Icons.image_outlined,
-                              color: DsfColors.mutedText,
-                            ),
-                          ),
-                        ),
-                ),
+                child: ActivityThumbnail(item: item, cacheImage: true),
               ),
               const SizedBox(width: DsfSpacing.sm),
               Expanded(

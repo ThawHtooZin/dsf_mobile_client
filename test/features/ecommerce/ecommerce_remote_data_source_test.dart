@@ -3,8 +3,8 @@ import 'dart:typed_data';
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:dio_cookie_manager/dio_cookie_manager.dart';
-import 'package:dsf_mobile_client/features/ecommerce/data/datasources/ecommerce_remote_data_source.dart';
-import 'package:dsf_mobile_client/features/ecommerce/domain/failures/commerce_failure.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/data/datasources/ecommerce_remote_data_source.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/domain/failures/commerce_failure.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

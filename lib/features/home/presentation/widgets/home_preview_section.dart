@@ -1,6 +1,6 @@
-import 'package:dsf_mobile_client/core/navigation/page_links.dart';
-import 'package:dsf_mobile_client/core/navigation/main_tab_shell.dart';
-import 'package:dsf_mobile_client/core/localization/translations.dart';
+import 'package:dhamma_school_foundation/core/navigation/page_links.dart';
+import 'package:dhamma_school_foundation/core/navigation/main_tab_shell.dart';
+import 'package:dhamma_school_foundation/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,22 +17,16 @@ class HomePreviewSectionWidget extends StatelessWidget {
     required this.section,
     required this.items,
     required this.shopItems,
-    required this.onShopRetry,
     required this.announcements,
     required this.activities,
-    required this.onAnnouncementRetry,
-    required this.onActivityRetry,
     super.key,
   });
 
   final HomePreviewSection section;
   final List<HomePreviewItem> items;
   final AsyncValue<List<ShopItem>> shopItems;
-  final VoidCallback onShopRetry;
   final AsyncValue<List<Announcement>> announcements;
   final AsyncValue<List<Activity>> activities;
-  final VoidCallback onAnnouncementRetry;
-  final VoidCallback onActivityRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -99,22 +93,9 @@ class HomePreviewSectionWidget extends StatelessWidget {
               height: 128,
               child: Center(child: CircularProgressIndicator()),
             ),
-            error: (error, stackTrace) => Card(
-              child: Padding(
-                padding: const EdgeInsets.all(DsfSpacing.md),
-                child: Column(
-                  children: [
-                    Text(
-                      tr("Shop items are unavailable right now."),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: DsfColors.mutedText),
-                    ),
-                    TextButton(
-                      onPressed: onShopRetry,
-                      child: Text(tr("Retry")),
-                    ),
-                  ],
-                ),
+            error: (error, stackTrace) => const Card(
+              child: _HomeContentError(
+                message: 'Shop items are unavailable right now.',
               ),
             ),
             data: (shopItems) => shopItems.isEmpty
@@ -136,8 +117,7 @@ class HomePreviewSectionWidget extends StatelessWidget {
               height: 128,
               child: Center(child: CircularProgressIndicator()),
             ),
-            error: (error, stackTrace) =>
-                PublicContentError(error: error, onRetry: onAnnouncementRetry),
+            error: (error, stackTrace) => const _HomeContentError(),
             data: (items) => items.isEmpty
                 ? PublicContentEmpty(
                     title: tr("Announcements"),
@@ -159,8 +139,7 @@ class HomePreviewSectionWidget extends StatelessWidget {
               height: 128,
               child: Center(child: CircularProgressIndicator()),
             ),
-            error: (error, stackTrace) =>
-                PublicContentError(error: error, onRetry: onActivityRetry),
+            error: (error, stackTrace) => const _HomeContentError(),
             data: (items) => items.isEmpty
                 ? PublicContentEmpty(
                     title: tr("Activities"),
@@ -177,6 +156,32 @@ class HomePreviewSectionWidget extends StatelessWidget {
                   ),
           ),
       ],
+    );
+  }
+}
+
+class _HomeContentError extends StatelessWidget {
+  const _HomeContentError({this.message = 'Currently unavailable'});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    watchLocale(context);
+    return Padding(
+      padding: const EdgeInsets.all(DsfSpacing.lg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.cloud_off_outlined, size: 38),
+          const SizedBox(height: DsfSpacing.md),
+          Text(
+            tr(message),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: DsfColors.mutedText),
+          ),
+        ],
+      ),
     );
   }
 }

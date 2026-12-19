@@ -1,4 +1,4 @@
-import 'package:dsf_mobile_client/features/public_content/presentation/widgets/activity_youtube_media.dart';
+import 'package:dhamma_school_foundation/features/public_content/presentation/widgets/activity_youtube_media.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';

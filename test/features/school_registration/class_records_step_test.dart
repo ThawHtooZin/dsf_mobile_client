@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:dsf_mobile_client/features/school_registration/presentation/providers/school_registration_provider.dart';
+import 'package:dhamma_school_foundation/features/school_registration/presentation/providers/school_registration_provider.dart';
 
 void main() {
   test('adding classes retains previous values and caps at 100', () {

@@ -1,12 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:dsf_mobile_client/core/network/api_client.dart';
-import 'package:dsf_mobile_client/shared/widgets/media_gallery.dart';
+import 'package:dhamma_school_foundation/core/network/api_client.dart';
+import 'package:dhamma_school_foundation/shared/widgets/media_gallery.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:dsf_mobile_client/features/notifications/presentation/widgets/certificate_actions.dart';
-import 'package:dsf_mobile_client/features/notifications/domain/entities/notification_models.dart';
+import 'package:dhamma_school_foundation/features/notifications/presentation/widgets/certificate_actions.dart';
+import 'package:dhamma_school_foundation/features/notifications/domain/entities/notification_models.dart';
 
 void main() {
   testWidgets('shows both certificate languages without a translation switch', (

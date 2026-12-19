@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:dsf_mobile_client/features/school_registration/domain/entities/school_registration_draft.dart';
+import 'package:dhamma_school_foundation/features/school_registration/domain/entities/school_registration_draft.dart';
 
 void main() {
   test('starts with today and three empty class records', () {

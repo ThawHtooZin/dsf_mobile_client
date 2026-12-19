@@ -1,24 +1,28 @@
 import '../../support/landing_test_helpers.dart';
-import 'package:dsf_mobile_client/core/localization/translations.dart';
-import 'package:dsf_mobile_client/core/localization/language_selector.dart';
-import 'package:dsf_mobile_client/app/dsf_app.dart';
-import 'package:dsf_mobile_client/features/auth/auth_dependencies.dart';
-import 'package:dsf_mobile_client/features/auth/presentation/pages/sign_in_page.dart';
-import 'package:dsf_mobile_client/features/home/presentation/pages/home_page.dart';
-import 'package:dsf_mobile_client/features/home/presentation/widgets/home_header.dart';
-import 'package:dsf_mobile_client/features/ecommerce/domain/entities/commerce_models.dart';
-import 'package:dsf_mobile_client/core/network/api_client.dart';
-import 'package:dsf_mobile_client/features/auth/domain/entities/auth_user.dart';
-import 'package:dsf_mobile_client/features/auth/domain/failures/auth_failure.dart';
-import 'package:dsf_mobile_client/features/auth/domain/repositories/auth_repository.dart';
-import 'package:dsf_mobile_client/features/ecommerce/ecommerce_dependencies.dart';
-import 'package:dsf_mobile_client/features/ecommerce/presentation/pages/shop_page.dart';
-import 'package:dsf_mobile_client/features/ecommerce/presentation/providers/ecommerce_providers.dart';
-import 'package:dsf_mobile_client/features/ecommerce/presentation/pages/item_detail_page.dart';
-import 'package:dsf_mobile_client/features/more/presentation/models/more_menu_content.dart';
-import 'package:dsf_mobile_client/features/more/presentation/pages/more_page.dart';
-import 'package:dsf_mobile_client/features/more/presentation/widgets/more_menu_group.dart';
-import 'package:dsf_mobile_client/features/public_content/public_content_dependencies.dart';
+import 'package:dhamma_school_foundation/core/localization/translations.dart';
+import 'package:dhamma_school_foundation/core/localization/language_selector.dart';
+import 'package:dhamma_school_foundation/app/dsf_app.dart';
+import 'package:dhamma_school_foundation/features/auth/auth_dependencies.dart';
+import 'package:dhamma_school_foundation/features/auth/presentation/pages/sign_in_page.dart';
+import 'package:dhamma_school_foundation/features/home/presentation/pages/home_page.dart';
+import 'package:dhamma_school_foundation/features/home/presentation/widgets/home_header.dart';
+import 'package:dhamma_school_foundation/features/home/presentation/widgets/home_bottom_navigation.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/domain/entities/commerce_models.dart';
+import 'package:dhamma_school_foundation/core/network/api_client.dart';
+import 'package:dhamma_school_foundation/features/auth/domain/entities/auth_user.dart';
+import 'package:dhamma_school_foundation/features/auth/domain/failures/auth_failure.dart';
+import 'package:dhamma_school_foundation/features/auth/domain/repositories/auth_repository.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/ecommerce_dependencies.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/presentation/pages/shop_page.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/presentation/providers/ecommerce_providers.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/presentation/pages/item_detail_page.dart';
+import 'package:dhamma_school_foundation/features/more/presentation/models/more_menu_content.dart';
+import 'package:dhamma_school_foundation/features/more/presentation/pages/more_page.dart';
+import 'package:dhamma_school_foundation/features/more/presentation/widgets/more_menu_group.dart';
+import 'package:dhamma_school_foundation/features/public_content/public_content_dependencies.dart';
+import 'package:dhamma_school_foundation/features/public_content/domain/entities/public_content_models.dart';
+import 'package:dhamma_school_foundation/features/public_content/presentation/pages/announcement_detail_page.dart';
+import 'package:dhamma_school_foundation/features/public_content/presentation/pages/announcement_list_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +33,44 @@ import '../ecommerce/ecommerce_test_support.dart';
 import '../public_content/training_test_support.dart';
 
 void main() {
+  for (final systemBack in [false, true]) {
+    testWidgets(
+      'announcement flow returns to More with ${systemBack ? 'system' : 'toolbar'} Back',
+      (tester) async {
+        await _pumpMore(tester, publicContent: _AnnouncementRepository());
+        final announcements = find.byKey(
+          const ValueKey('more-item-info-announcements'),
+        );
+        await tester.ensureVisible(announcements);
+        await tester.tap(announcements);
+        await tester.pumpAndSettle();
+        expect(find.byType(AnnouncementListPage), findsOneWidget);
+        expect(find.byType(HomeBottomNavigation), findsNothing);
+
+        await tester.tap(find.byKey(const ValueKey('announcement-card-1')));
+        await tester.pumpAndSettle();
+        expect(find.byType(AnnouncementDetailPage), findsOneWidget);
+        expect(find.byType(HomeBottomNavigation), findsNothing);
+
+        Future<void> back() async {
+          if (systemBack) {
+            await tester.binding.handlePopRoute();
+          } else {
+            await tester.tap(find.byTooltip(tr('Back')));
+          }
+          await tester.pumpAndSettle();
+        }
+
+        await back();
+        expect(find.byType(AnnouncementListPage), findsOneWidget);
+        await back();
+        expect(find.byType(MorePage), findsOneWidget);
+        await back();
+        expect(find.byType(HomePage).hitTestable(), findsOneWidget);
+      },
+    );
+  }
+
   testWidgets('signed-in users can sign out and open school registration', (
     tester,
   ) async {
@@ -95,7 +137,7 @@ void main() {
       ('student-videos', 'Student Teaching Videos'),
       ('teacher-videos', 'Teacher Training Videos'),
     ]) {
-      final item = find.text(destination.$2);
+      final item = find.text(tr(destination.$2));
       final row = tester.widget<InkWell>(
         find.descendant(
           of: find.byKey(ValueKey('more-item-training-${destination.$1}')),
@@ -111,7 +153,7 @@ void main() {
             ? '/training/tot'
             : '/training/${destination.$1}',
       );
-      expect(find.text(destination.$2), findsOneWidget);
+      expect(find.text(tr(destination.$2)), findsOneWidget);
     }
   });
 
@@ -335,7 +377,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text(tr('ဓမ္မစကူးလ်\nဖောင်ဒေးရှင်း(ဗဟိုရုံး)')),
+      find.text(tr('ဓမ္မစကူးလ်\nဖောင်ဒေးရှင်း(ဗဟို)')),
       findsOneWidget,
     );
     expect(
@@ -455,7 +497,10 @@ void main() {
   });
 }
 
-Future<void> _pumpMore(WidgetTester tester) async {
+Future<void> _pumpMore(
+  WidgetTester tester, {
+  FakeTrainingRepository? publicContent,
+}) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -464,7 +509,7 @@ Future<void> _pumpMore(WidgetTester tester) async {
           FakeEcommerceRepository(),
         ),
         publicContentRepositoryProvider.overrideWithValue(
-          FakeTrainingRepository(),
+          publicContent ?? FakeTrainingRepository(),
         ),
         shopItemsProvider.overrideWith((ref) async => const []),
       ],
@@ -475,6 +520,30 @@ Future<void> _pumpMore(WidgetTester tester) async {
   await enterHomeFromLanding(tester);
   await tester.tap(find.byKey(const ValueKey('home-more-button')));
   await tester.pumpAndSettle();
+}
+
+class _AnnouncementRepository extends FakeTrainingRepository {
+  static const announcement = Announcement(
+    id: 1,
+    title: 'School announcement',
+    content: 'Announcement details',
+    status: true,
+  );
+
+  @override
+  Future<PublicContentPage<Announcement>> getAnnouncements({
+    required int page,
+    int perPage = 15,
+  }) async => const PublicContentPage(
+    items: [announcement],
+    currentPage: 1,
+    lastPage: 1,
+    perPage: 15,
+    total: 1,
+  );
+
+  @override
+  Future<Announcement> getAnnouncement(int id) async => announcement;
 }
 
 Future<void> _pumpGuestShop(

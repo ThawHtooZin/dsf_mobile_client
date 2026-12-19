@@ -1,4 +1,4 @@
-import 'package:dsf_mobile_client/core/localization/localized_content.dart';
+import 'package:dhamma_school_foundation/core/localization/localized_content.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

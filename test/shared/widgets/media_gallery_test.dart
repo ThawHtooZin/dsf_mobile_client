@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:dsf_mobile_client/shared/widgets/media_gallery.dart';
-import 'package:dsf_mobile_client/shared/widgets/svg_document_view.dart';
+import 'package:dhamma_school_foundation/shared/widgets/media_gallery.dart';
+import 'package:dhamma_school_foundation/shared/widgets/svg_document_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

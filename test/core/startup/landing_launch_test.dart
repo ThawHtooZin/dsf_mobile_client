@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:dsf_mobile_client/core/startup/landing_launch.dart';
+import 'package:dhamma_school_foundation/core/startup/landing_launch.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _LaunchInfo implements AppLaunchInfoSource {

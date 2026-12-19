@@ -1,4 +1,4 @@
-import 'package:dsf_mobile_client/core/network/api_config.dart';
+import 'package:dhamma_school_foundation/core/network/api_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 

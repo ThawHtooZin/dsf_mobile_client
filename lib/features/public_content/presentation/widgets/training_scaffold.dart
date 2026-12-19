@@ -1,10 +1,8 @@
-import 'package:dsf_mobile_client/core/navigation/main_tab_shell.dart';
-import 'package:dsf_mobile_client/core/navigation/page_back.dart';
-import 'package:dsf_mobile_client/core/localization/translations.dart';
+import 'package:dhamma_school_foundation/core/navigation/page_back.dart';
+import 'package:dhamma_school_foundation/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
-import '../../../home/presentation/widgets/home_bottom_navigation.dart';
 
 class TrainingScaffold extends StatelessWidget {
   const TrainingScaffold({
@@ -29,13 +27,6 @@ class TrainingScaffold extends StatelessWidget {
           leading: PageBackButton(fallback: backPath),
         ),
         body: SafeArea(top: false, child: body),
-        bottomNavigationBar: HomeBottomNavigation(
-          currentIndex: -1,
-          onTap: (index) {
-            if (index == 0) MainTabs.home(context);
-            if (index == 1) MainTabs.shop(context);
-          },
-        ),
       ),
     );
   }

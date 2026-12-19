@@ -1,9 +1,9 @@
-import 'package:dsf_mobile_client/core/localization/language_preferences.dart';
-import 'package:dsf_mobile_client/core/localization/language_selector.dart';
-import 'package:dsf_mobile_client/core/localization/locale_provider.dart';
-import 'package:dsf_mobile_client/features/home/presentation/widgets/home_bottom_navigation.dart';
-import 'package:dsf_mobile_client/features/school_registration/presentation/widgets/registration_field.dart';
-import 'package:dsf_mobile_client/l10n/app_localizations.dart';
+import 'package:dhamma_school_foundation/core/localization/language_preferences.dart';
+import 'package:dhamma_school_foundation/core/localization/language_selector.dart';
+import 'package:dhamma_school_foundation/core/localization/locale_provider.dart';
+import 'package:dhamma_school_foundation/features/home/presentation/widgets/home_bottom_navigation.dart';
+import 'package:dhamma_school_foundation/features/school_registration/presentation/widgets/registration_field.dart';
+import 'package:dhamma_school_foundation/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

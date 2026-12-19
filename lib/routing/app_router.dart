@@ -330,6 +330,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 bool _requiresSignIn(String location) {
   return location == '/cart' ||
       location == '/profile' ||
+      location == '/notifications' ||
+      location.startsWith('/notifications/') ||
       location == '/training/school-registration' ||
       location == '/checkout' ||
       location == '/orders' ||

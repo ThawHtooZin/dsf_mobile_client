@@ -1,11 +1,9 @@
-import 'package:dsf_mobile_client/core/navigation/main_tab_shell.dart';
-import 'package:dsf_mobile_client/core/navigation/page_back.dart';
-import 'package:dsf_mobile_client/core/localization/translations.dart';
+import 'package:dhamma_school_foundation/core/navigation/page_back.dart';
+import 'package:dhamma_school_foundation/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../../domain/failures/public_content_failure.dart';
-import '../../../home/presentation/widgets/home_bottom_navigation.dart';
 
 class PublicContentScaffold extends StatelessWidget {
   const PublicContentScaffold({
@@ -28,13 +26,6 @@ class PublicContentScaffold extends StatelessWidget {
         leading: showBack ? const PageBackButton(fallback: '/home') : null,
       ),
       body: body,
-      bottomNavigationBar: HomeBottomNavigation(
-        currentIndex: -1,
-        onTap: (index) {
-          if (index == 0) MainTabs.home(context);
-          if (index == 1) MainTabs.shop(context);
-        },
-      ),
     );
     return showBack
         ? PageBackScope(fallback: '/home', child: scaffold)

@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-import 'package:dsf_mobile_client/core/localization/translations.dart';
-import 'package:dsf_mobile_client/features/school_registration/domain/entities/school_registration_draft.dart';
-import 'package:dsf_mobile_client/features/school_registration/domain/repositories/school_registration_repository.dart';
-import 'package:dsf_mobile_client/features/school_registration/presentation/pages/school_registration_page.dart';
-import 'package:dsf_mobile_client/features/school_registration/presentation/widgets/class_record_card.dart';
-import 'package:dsf_mobile_client/features/school_registration/presentation/providers/school_registration_provider.dart';
-import 'package:dsf_mobile_client/features/school_registration/school_registration_dependencies.dart';
+import 'package:dhamma_school_foundation/core/localization/translations.dart';
+import 'package:dhamma_school_foundation/features/school_registration/domain/entities/school_registration_draft.dart';
+import 'package:dhamma_school_foundation/features/school_registration/domain/repositories/school_registration_repository.dart';
+import 'package:dhamma_school_foundation/features/school_registration/presentation/pages/school_registration_page.dart';
+import 'package:dhamma_school_foundation/features/school_registration/presentation/widgets/class_record_card.dart';
+import 'package:dhamma_school_foundation/features/school_registration/presentation/providers/school_registration_provider.dart';
+import 'package:dhamma_school_foundation/features/school_registration/school_registration_dependencies.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

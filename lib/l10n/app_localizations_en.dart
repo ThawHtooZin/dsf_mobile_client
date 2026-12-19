@@ -18,6 +18,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get academicYear => 'Academic year';
 
   @override
+  String get alreadyAMember => 'Already a member?';
+
+  @override
   String get accountEmail => 'Account email';
 
   @override
@@ -410,6 +413,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get getStarted => 'Get started';
+
+  @override
+  String get landingOrganizationName => 'Dhamma School Foundation (Baho)';
 
   @override
   String get goToShop => 'Go to Shop';

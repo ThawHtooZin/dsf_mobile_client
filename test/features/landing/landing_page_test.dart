@@ -1,10 +1,11 @@
 import '../../support/landing_test_helpers.dart';
-import 'package:dsf_mobile_client/core/localization/translations.dart';
-import 'package:dsf_mobile_client/app/dsf_app.dart';
-import 'package:dsf_mobile_client/features/landing/presentation/pages/landing_page.dart';
-import 'package:dsf_mobile_client/features/auth/auth_dependencies.dart';
-import 'package:dsf_mobile_client/features/ecommerce/ecommerce_dependencies.dart';
-import 'package:dsf_mobile_client/features/public_content/public_content_dependencies.dart';
+import 'package:dhamma_school_foundation/core/localization/translations.dart';
+import 'package:dhamma_school_foundation/app/dsf_app.dart';
+import 'package:dhamma_school_foundation/features/landing/presentation/pages/landing_page.dart';
+import 'package:dhamma_school_foundation/features/auth/presentation/pages/sign_in_page.dart';
+import 'package:dhamma_school_foundation/features/auth/auth_dependencies.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/ecommerce_dependencies.dart';
+import 'package:dhamma_school_foundation/features/public_content/public_content_dependencies.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,7 +29,7 @@ void main() {
     final welcomeSlide = _slideFor(tester, 'welcome');
     final buttonSlide = _slideFor(tester, 'button');
     final logo = find.byKey(const ValueKey('landing-logo'));
-    final organization = find.text(tr('ဓမ္မစကူးလ် ဖောင်ဒေးရှင်း(ဗဟိုရုံး)'));
+    final organization = find.text(tr('Dhamma School Foundation (Baho)'));
     final welcome = find.text(
       tr('ပညာပြည့်ဝ နှလုံးလှဖို့ ဓမ္မအမွေ ဖြန့်ဝေစို့'),
     );
@@ -99,8 +100,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text(tr('ဓမ္မစကူးလ် ဖောင်ဒေးရှင်း(ဗဟိုရုံး)')), findsOneWidget);
-    expect(find.text(tr('Dhamma School')), findsOneWidget);
+    expect(find.text(tr('Dhamma School Foundation (Baho)')), findsOneWidget);
     expect(find.byKey(const ValueKey('landing-watermark')), findsOneWidget);
     expect(
       find.text(tr('ပညာပြည့်ဝ နှလုံးလှဖို့ ဓမ္မအမွေ ဖြန့်ဝေစို့')),
@@ -116,6 +116,46 @@ void main() {
     expect(find.bySemanticsLabel(tr('DSF Home hero image')), findsOneWidget);
   });
 
+  testWidgets('Landing language changes labels while keeping the motto', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+          ecommerceRepositoryProvider.overrideWithValue(
+            FakeEcommerceRepository(),
+          ),
+          publicContentRepositoryProvider.overrideWithValue(
+            FakeTrainingRepository(),
+          ),
+        ],
+        child: const DsfApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('ဓမ္မစကူးလ် ဖောင်ဒေးရှင်း(ဗဟို)'), findsOneWidget);
+    expect(find.text('စတင်အသုံးပြုရန်'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('landing-language')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dhamma School Foundation (Baho)'), findsOneWidget);
+    expect(
+      find.text('ပညာပြည့်ဝ နှလုံးလှဖို့ ဓမ္မအမွေ ဖြန့်ဝေစို့'),
+      findsOneWidget,
+    );
+    expect(find.text('Get started'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Sign In'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('landing-sign-in')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SignInPage), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('landing-sign-in')), findsOneWidget);
+  });
+
   testWidgets('Landing fits phone widths with accessible text scaling', (
     tester,
   ) async {
@@ -124,11 +164,13 @@ void main() {
     for (final viewport in responsivePhoneViewports()) {
       setResponsiveTestViewport(tester, viewport);
       await tester.pumpWidget(
-        MaterialApp(
-          home: MediaQuery(
-            key: ValueKey('landing-$viewport'),
-            data: responsiveMediaQueryData(viewport),
-            child: const LandingPage(),
+        ProviderScope(
+          child: MaterialApp(
+            home: MediaQuery(
+              key: ValueKey('landing-$viewport'),
+              data: responsiveMediaQueryData(viewport),
+              child: const LandingPage(),
+            ),
           ),
         ),
       );

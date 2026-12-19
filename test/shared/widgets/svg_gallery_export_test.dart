@@ -1,5 +1,5 @@
 
-import 'package:dsf_mobile_client/shared/widgets/svg_gallery_export.dart';
+import 'package:dhamma_school_foundation/shared/widgets/svg_gallery_export.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

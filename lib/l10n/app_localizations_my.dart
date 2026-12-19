@@ -18,6 +18,9 @@ class AppLocalizationsMy extends AppLocalizations {
   String get academicYear => 'ပညာသင်နှစ်';
 
   @override
+  String get alreadyAMember => 'အဖွဲ့ဝင်ဖြစ်ပြီးပြီလား။';
+
+  @override
   String get accountEmail => 'အကောင့် အီးမေးလ်';
 
   @override
@@ -411,6 +414,9 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get getStarted => 'စတင်အသုံးပြုရန်';
+
+  @override
+  String get landingOrganizationName => 'ဓမ္မစကူးလ် ဖောင်ဒေးရှင်း(ဗဟို)';
 
   @override
   String get goToShop => 'ဈေးဆိုင်သို့ သွားရန်';

@@ -1,21 +1,21 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../support/landing_test_helpers.dart';
-import 'package:dsf_mobile_client/core/localization/translations.dart';
-import 'package:dsf_mobile_client/app/dsf_app.dart';
-import 'package:dsf_mobile_client/core/theme/dsf_theme.dart';
-import 'package:dsf_mobile_client/features/auth/auth_dependencies.dart';
-import 'package:dsf_mobile_client/features/auth/domain/entities/auth_user.dart';
-import 'package:dsf_mobile_client/features/auth/domain/repositories/auth_repository.dart';
-import 'package:dsf_mobile_client/features/ecommerce/domain/entities/commerce_models.dart';
-import 'package:dsf_mobile_client/features/ecommerce/presentation/providers/ecommerce_providers.dart';
-import 'package:dsf_mobile_client/features/ecommerce/presentation/pages/shop_page.dart';
-import 'package:dsf_mobile_client/features/home/presentation/models/home_preview_content.dart';
-import 'package:dsf_mobile_client/features/home/presentation/pages/home_page.dart';
-import 'package:dsf_mobile_client/features/home/presentation/providers/home_preview_provider.dart';
-import 'package:dsf_mobile_client/features/home/presentation/widgets/home_hero_banner.dart';
-import 'package:dsf_mobile_client/features/notifications/presentation/providers/notification_provider.dart';
-import 'package:dsf_mobile_client/features/public_content/domain/entities/public_content_models.dart';
-import 'package:dsf_mobile_client/features/public_content/presentation/providers/public_content_providers.dart';
+import 'package:dhamma_school_foundation/core/localization/translations.dart';
+import 'package:dhamma_school_foundation/app/dsf_app.dart';
+import 'package:dhamma_school_foundation/core/theme/dsf_theme.dart';
+import 'package:dhamma_school_foundation/features/auth/auth_dependencies.dart';
+import 'package:dhamma_school_foundation/features/auth/domain/entities/auth_user.dart';
+import 'package:dhamma_school_foundation/features/auth/domain/repositories/auth_repository.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/domain/entities/commerce_models.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/presentation/providers/ecommerce_providers.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/presentation/pages/shop_page.dart';
+import 'package:dhamma_school_foundation/features/home/presentation/models/home_preview_content.dart';
+import 'package:dhamma_school_foundation/features/home/presentation/pages/home_page.dart';
+import 'package:dhamma_school_foundation/features/home/presentation/providers/home_preview_provider.dart';
+import 'package:dhamma_school_foundation/features/home/presentation/widgets/home_hero_banner.dart';
+import 'package:dhamma_school_foundation/features/notifications/presentation/providers/notification_provider.dart';
+import 'package:dhamma_school_foundation/features/public_content/domain/entities/public_content_models.dart';
+import 'package:dhamma_school_foundation/features/public_content/presentation/providers/public_content_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -129,6 +129,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.byKey(const ValueKey('home-content-scroll')).hitTestable(),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('swiping left from Shop opens More and returns to Shop', (
+    tester,
+  ) async {
+    await _pumpAppAtHome(tester, shopItems: _shopItems());
+    await tester.tap(find.byKey(const ValueKey('home-nav-shop')).hitTestable());
+    await tester.pumpAndSettle();
+
+    final search = find.byKey(const ValueKey('shop-search-field'));
+    await tester.enterText(search, 'product');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+
+    await tester.drag(
+      find.byKey(const ValueKey('shop-product-grid')),
+      const Offset(-250, 0),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    final more = find.byKey(const ValueKey('more-content-scroll'));
+    expect(more, findsOneWidget);
+    expect(tester.getTopLeft(more).dx, greaterThan(0));
+    await tester.pumpAndSettle();
+
+    await tester.drag(more, const Offset(250, 0));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(search).controller!.text, 'product');
+    expect(
+      find.byKey(const ValueKey('shop-product-grid')).hitTestable(),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);

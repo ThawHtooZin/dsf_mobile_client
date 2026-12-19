@@ -1,4 +1,4 @@
-import 'package:dsf_mobile_client/core/localization/translations.dart';
+import 'package:dhamma_school_foundation/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
@@ -8,7 +8,7 @@ class MoreProfileCard extends StatelessWidget {
     required this.userName,
     required this.isLoggedIn,
     required this.isLoading,
-    required this.errorMessage,
+    required this.hasError,
     required this.onSignIn,
     required this.onRegister,
     required this.onSignOut,
@@ -19,7 +19,7 @@ class MoreProfileCard extends StatelessWidget {
   final String? userName;
   final bool isLoggedIn;
   final bool isLoading;
-  final String? errorMessage;
+  final bool hasError;
   final VoidCallback onSignIn;
   final VoidCallback onRegister;
   final VoidCallback onSignOut;
@@ -63,7 +63,7 @@ class MoreProfileCard extends StatelessWidget {
               Expanded(child: _profileContent()),
             ],
           ),
-          if (!isLoading && errorMessage == null) ...[
+          if (!isLoading && !hasError) ...[
             const Padding(
               padding: EdgeInsets.symmetric(vertical: DsfSpacing.md),
               child: Divider(height: 1, color: DsfColors.border),
@@ -148,18 +148,26 @@ class MoreProfileCard extends StatelessWidget {
         ),
       );
     }
-    if (errorMessage != null) {
+    if (hasError) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            tr(errorMessage!),
-            style: const TextStyle(color: DsfColors.text),
+            tr('Profile'),
+            style: const TextStyle(
+              color: DsfColors.text,
+              fontSize: DsfTypography.section,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          Text(
+            tr('Currently unavailable'),
+            style: const TextStyle(color: DsfColors.mutedText),
           ),
           TextButton(
             key: const ValueKey('more-auth-retry-button'),
             onPressed: onRetry,
-            child: Text(tr('ပြန်ကြိုးစားရန်')),
+            child: Text(tr('Retry loading profile')),
           ),
         ],
       );

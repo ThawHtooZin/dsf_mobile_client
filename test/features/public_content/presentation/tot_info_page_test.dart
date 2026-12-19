@@ -1,4 +1,4 @@
-import 'package:dsf_mobile_client/features/public_content/presentation/pages/tot_info_page.dart';
+import 'package:dhamma_school_foundation/features/public_content/presentation/pages/tot_info_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

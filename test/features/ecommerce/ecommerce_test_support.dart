@@ -1,11 +1,11 @@
 import 'dart:typed_data';
 
-import 'package:dsf_mobile_client/features/auth/domain/entities/auth_user.dart';
-import 'package:dsf_mobile_client/features/auth/domain/repositories/auth_repository.dart';
-import 'package:dsf_mobile_client/features/ecommerce/domain/entities/commerce_models.dart';
-import 'package:dsf_mobile_client/features/ecommerce/domain/repositories/ecommerce_repository.dart';
-import 'package:dsf_mobile_client/features/ecommerce/presentation/providers/ecommerce_providers.dart';
-import 'package:dsf_mobile_client/features/ecommerce/presentation/widgets/payment_slip_picker.dart';
+import 'package:dhamma_school_foundation/features/auth/domain/entities/auth_user.dart';
+import 'package:dhamma_school_foundation/features/auth/domain/repositories/auth_repository.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/domain/entities/commerce_models.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/domain/repositories/ecommerce_repository.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/presentation/providers/ecommerce_providers.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/presentation/widgets/payment_slip_picker.dart';
 
 const testShopItem = ShopItem(
   id: 8,

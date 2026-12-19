@@ -1,8 +1,9 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
-import 'package:dsf_mobile_client/core/theme/dsf_theme.dart';
-import 'package:dsf_mobile_client/core/navigation/page_links.dart';
-import 'package:dsf_mobile_client/core/localization/translations.dart';
+import 'package:dhamma_school_foundation/core/theme/dsf_theme.dart';
+import 'package:dhamma_school_foundation/core/navigation/page_links.dart';
+import 'package:dhamma_school_foundation/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,6 +21,7 @@ class ShopPage extends ConsumerStatefulWidget {
 
 class _ShopPageState extends ConsumerState<ShopPage> {
   final _searchController = TextEditingController();
+  final _categoryScrollController = ScrollController();
   final _quantities = <int, int>{};
   int? _categoryId;
   String? _legacyCategory;
@@ -29,7 +31,48 @@ class _ShopPageState extends ConsumerState<ShopPage> {
   @override
   void dispose() {
     _searchController.dispose();
+    _categoryScrollController.dispose();
     super.dispose();
+  }
+
+  void _selectCategory({int? id, String? legacy, BuildContext? anchor}) {
+    setState(() {
+      _categoryId = id;
+      _legacyCategory = legacy;
+    });
+    _scrollToCategory(anchor);
+  }
+
+  void _scrollToCategory(BuildContext? anchor) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_categoryScrollController.hasClients) return;
+      final duration = MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 280);
+      if (anchor != null) {
+        if (!anchor.mounted) return;
+        final target = anchor.findRenderObject();
+        if (target == null || !target.attached) return;
+        unawaited(
+          _categoryScrollController.position.ensureVisible(
+            target,
+            alignment: 0.04,
+            duration: duration,
+            curve: Curves.easeOutCubic,
+          ),
+        );
+      } else if (duration == Duration.zero) {
+        _categoryScrollController.jumpTo(0);
+      } else {
+        unawaited(
+          _categoryScrollController.animateTo(
+            0,
+            duration: duration,
+            curve: Curves.easeOutCubic,
+          ),
+        );
+      }
+    });
   }
 
   @override
@@ -116,6 +159,9 @@ class _ShopPageState extends ConsumerState<ShopPage> {
           ),
         ),
         SingleChildScrollView(
+          key: const ValueKey('shop-category-scroll'),
+          controller: _categoryScrollController,
+          primary: false,
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Row(
@@ -123,29 +169,32 @@ class _ShopPageState extends ConsumerState<ShopPage> {
               _CategoryLabel(
                 label: tr("All"),
                 selected: _categoryId == null && _legacyCategory == null,
-                onTap: () => setState(() {
-                  _categoryId = null;
-                  _legacyCategory = null;
-                }),
+                onTap: (_) => _selectCategory(),
               ),
               if (categories.isNotEmpty)
-                for (final category in categories)
+                for (final category in categories) ...[
+                  const SizedBox(width: DsfSpacing.sm),
                   _CategoryLabel(
                     label: category.name,
-                    selected: _categoryId == category.id,
-                    onTap: () => setState(() {
-                      _categoryId = category.id;
-                      _legacyCategory = null;
-                    }),
-                  )
+                    selected:
+                        _categoryId == category.id ||
+                        (_categoryId == null &&
+                            _legacyCategory == category.name),
+                    onTap: (anchor) =>
+                        _selectCategory(id: category.id, anchor: anchor),
+                  ),
+                ]
               else
                 for (final category
-                    in items.map((item) => item.category).toSet())
+                    in items.map((item) => item.category).toSet()) ...[
+                  const SizedBox(width: DsfSpacing.sm),
                   _CategoryLabel(
                     label: category,
                     selected: _legacyCategory == category,
-                    onTap: () => setState(() => _legacyCategory = category),
+                    onTap: (anchor) =>
+                        _selectCategory(legacy: category, anchor: anchor),
                   ),
+                ],
             ],
           ),
         ),
@@ -180,6 +229,7 @@ class _ShopPageState extends ConsumerState<ShopPage> {
                               _categoryId = null;
                               _legacyCategory = null;
                             });
+                            _scrollToCategory(null);
                           },
                           child: Text(tr("Clear filters")),
                         ),
@@ -500,24 +550,25 @@ class _CategoryLabel extends StatelessWidget {
 
   final String label;
   final bool selected;
-  final VoidCallback onTap;
+  final ValueChanged<BuildContext> onTap;
 
   @override
   Widget build(BuildContext context) {
     watchLocale(context);
-    final color = Theme.of(context).colorScheme.primary;
-    return TextButton(
-      onPressed: onTap,
-      style: TextButton.styleFrom(
-        foregroundColor: selected
-            ? color
-            : Theme.of(context).colorScheme.onSurface,
-        textStyle: TextStyle(
-          fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-          decoration: selected ? TextDecoration.underline : TextDecoration.none,
-        ),
+    return ChoiceChip(
+      selected: selected,
+      onSelected: (_) => onTap(context),
+      showCheckmark: false,
+      shape: const StadiumBorder(),
+      selectedColor: DsfColors.primary,
+      backgroundColor: DsfColors.surface,
+      side: BorderSide(color: selected ? DsfColors.primary : DsfColors.border),
+      labelStyle: TextStyle(
+        color: selected ? Colors.white : DsfColors.text,
+        fontSize: DsfTypography.label,
+        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
       ),
-      child: Text(tr(label)),
+      label: Text(tr(label)),
     );
   }
 }

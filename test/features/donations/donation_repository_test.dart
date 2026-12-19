@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:dsf_mobile_client/features/donations/domain/entities/donation_models.dart';
+import 'package:dhamma_school_foundation/features/donations/domain/entities/donation_models.dart';
 
 void main() {
   test('validates amount and required slip', () {

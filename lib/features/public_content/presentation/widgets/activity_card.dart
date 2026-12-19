@@ -1,10 +1,10 @@
-import 'package:dsf_mobile_client/core/navigation/page_links.dart';
-import 'package:dsf_mobile_client/core/localization/translations.dart';
+import 'package:dhamma_school_foundation/core/navigation/page_links.dart';
+import 'package:dhamma_school_foundation/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../../domain/entities/public_content_models.dart';
-import 'public_content_media_gallery.dart';
+import 'activity_thumbnail.dart';
 
 class ActivityCard extends StatelessWidget {
   const ActivityCard({required this.item, super.key});
@@ -25,15 +25,16 @@ class ActivityCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (item.media.isNotEmpty)
+              if (item.media.isNotEmpty || item.thumbnailUrl != null || isVideo)
                 SizedBox(
                   width: 96,
-                  child: PublicContentMediaGallery(
-                    items: item.media,
-                    title: item.title,
+                  child: AspectRatio(
+                    aspectRatio: 16 / 9,
+                    child: ActivityThumbnail(item: item),
                   ),
                 ),
-              if (item.media.isNotEmpty) const SizedBox(width: DsfSpacing.sm),
+              if (item.media.isNotEmpty || item.thumbnailUrl != null || isVideo)
+                const SizedBox(width: DsfSpacing.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

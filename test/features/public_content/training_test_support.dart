@@ -1,6 +1,6 @@
-import 'package:dsf_mobile_client/features/public_content/domain/entities/public_content_models.dart';
-import 'package:dsf_mobile_client/features/public_content/domain/entities/training_models.dart';
-import 'package:dsf_mobile_client/features/public_content/domain/repositories/public_content_repository.dart';
+import 'package:dhamma_school_foundation/features/public_content/domain/entities/public_content_models.dart';
+import 'package:dhamma_school_foundation/features/public_content/domain/entities/training_models.dart';
+import 'package:dhamma_school_foundation/features/public_content/domain/repositories/public_content_repository.dart';
 
 class FakeTrainingRepository implements PublicContentRepository {
   FakeTrainingRepository({

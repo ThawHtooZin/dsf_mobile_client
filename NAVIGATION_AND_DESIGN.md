@@ -9,13 +9,16 @@ page to the Back stack. System Back from Shop returns to Home. Back from Home
 uses the platform's normal root behavior.
 
 Both tabs use the green app bar style and have no Back arrow. The bottom bar
-highlights the selected tab. More opens as a page above the current tab.
+highlights the selected tab. More opens as a page above the current tab when
+selected or when swiping left from Shop. Swiping right on More returns to the
+previous tab.
 
 ## Pages and Back
 
 Open a detail, list or form with `PageLinks.open`. The page enters from the
 right. Toolbar and system Back pop it to reveal the previous page as it slides
-right. Use `PageBack` and `PageBackScope` for screens that need a fallback when
+right. Secondary pages hide the bottom navigation bar and keep a toolbar Back
+button. Use `PageBack` and `PageBackScope` for screens that need a fallback when
 opened directly. A direct link has no previous page to reveal, so the fallback
 goes to the screen specified by the feature.
 

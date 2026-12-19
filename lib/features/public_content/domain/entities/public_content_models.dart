@@ -57,8 +57,19 @@ class Activity {
   final List<ContentMediaItem> media;
   String? get thumbnailUrl {
     if (imageUrl != null) return imageUrl;
-    final id = YouTubeMedia.videoIdFrom(youtubeEmbedUrl ?? videoUrl);
-    return id == null ? null : 'https://img.youtube.com/vi/$id/hqdefault.jpg';
+    for (final item in media) {
+      if (item.kind == 'image' && item.url?.isNotEmpty == true) return item.url;
+    }
+    for (final source in [
+      youtubeEmbedUrl,
+      videoUrl,
+      for (final item in media)
+        if (item.kind == 'video') item.url,
+    ]) {
+      final id = YouTubeMedia.videoIdFrom(source);
+      if (id != null) return 'https://img.youtube.com/vi/$id/hqdefault.jpg';
+    }
+    return null;
   }
   final String? videoUrl;
   final String? youtubeEmbedUrl;

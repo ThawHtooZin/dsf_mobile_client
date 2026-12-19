@@ -1,5 +1,5 @@
-import 'package:dsf_mobile_client/core/localization/translations.dart';
-import 'package:dsf_mobile_client/core/localization/language_selector.dart';
+import 'package:dhamma_school_foundation/core/localization/translations.dart';
+import 'package:dhamma_school_foundation/core/localization/language_selector.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
@@ -51,16 +51,10 @@ class _HomeHeaderState extends State<HomeHeader> {
                 Expanded(
                   child: Padding(
                     padding: EdgeInsets.only(right: DsfSpacing.md),
-                    child: Text(
-                      TranslationRuntime.locale.languageCode == 'en'
-                          ? 'Dhamma School Foundation (Baho)'
-                          : tr('ဓမ္မစကူးလ်\nဖောင်ဒေးရှင်း(ဗဟို)'),
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        height: 1.15,
-                      ),
+                    child: _HomeHeaderTitle(
+                      title: TranslationRuntime.locale.languageCode == 'en'
+                          ? 'Dhamma School\nFoundation (Baho)'
+                          : 'ဓမ္မစကူးလ်\nဖောင်ဒေးရှင်း(ဗဟို)',
                     ),
                   ),
                 ),
@@ -109,6 +103,56 @@ class _HomeHeaderState extends State<HomeHeader> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Keeps the title on two lines within the space between the header actions.
+class _HomeHeaderTitle extends StatelessWidget {
+  const _HomeHeaderTitle({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final style = DefaultTextStyle.of(context).style.merge(
+          const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
+            height: 1.15,
+          ),
+        );
+        final painter = TextPainter(
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          locale: Localizations.maybeLocaleOf(context),
+        );
+        var low = 0.0;
+        var high = DsfTypography.title;
+        for (var i = 0; i < 16; i++) {
+          final size = (low + high) / 2;
+          painter.text = TextSpan(
+            text: title,
+            style: style.copyWith(fontSize: size),
+          );
+          painter.layout();
+          if (painter.width <= constraints.maxWidth) {
+            low = size;
+          } else {
+            high = size;
+          }
+        }
+        painter.dispose();
+
+        return Text(
+          title,
+          softWrap: false,
+          maxLines: 2,
+          style: style.copyWith(fontSize: low),
+        );
+      },
     );
   }
 }

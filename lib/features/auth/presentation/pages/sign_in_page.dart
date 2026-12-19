@@ -1,13 +1,12 @@
-import 'dart:async';
-
-import 'package:dsf_mobile_client/core/navigation/page_links.dart';
-import 'package:dsf_mobile_client/core/localization/translations.dart';
+import 'package:dhamma_school_foundation/core/navigation/page_links.dart';
+import 'package:dhamma_school_foundation/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../../domain/failures/auth_failure.dart';
+import '../auth_error_message.dart';
 import '../auth_return_path.dart';
 import '../providers/auth_state_provider.dart';
 import '../widgets/auth_widgets.dart';
@@ -87,7 +86,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
             _fieldErrors = error.fieldErrors;
             _formError = null;
           } else {
-            _formError = _errorMessage(error);
+            _formError = authErrorMessage(error);
           }
         });
       }
@@ -222,17 +221,4 @@ class _SignInPageState extends ConsumerState<SignInPage> {
       ),
     );
   }
-}
-
-String _errorMessage(Object error) {
-  if (error is TimeoutException) {
-    return 'The request timed out. Check your connection and retry.';
-  }
-  if (error is AuthFailure) {
-    return error.message;
-  }
-  if (error is FormatException) {
-    return error.message.toString();
-  }
-  return error.toString();
 }

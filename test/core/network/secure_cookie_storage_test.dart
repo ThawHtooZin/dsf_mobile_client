@@ -1,5 +1,5 @@
 import 'package:cookie_jar/cookie_jar.dart';
-import 'package:dsf_mobile_client/core/network/secure_cookie_storage.dart';
+import 'package:dhamma_school_foundation/core/network/secure_cookie_storage.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,8 +1,8 @@
-import 'package:dsf_mobile_client/features/public_content/domain/entities/public_content_models.dart';
-import 'package:dsf_mobile_client/features/public_content/domain/entities/training_models.dart';
-import 'package:dsf_mobile_client/features/public_content/domain/repositories/public_content_repository.dart';
-import 'package:dsf_mobile_client/features/public_content/public_content_dependencies.dart';
-import 'package:dsf_mobile_client/features/public_content/presentation/pages/activity_list_page.dart';
+import 'package:dhamma_school_foundation/features/public_content/domain/entities/public_content_models.dart';
+import 'package:dhamma_school_foundation/features/public_content/domain/entities/training_models.dart';
+import 'package:dhamma_school_foundation/features/public_content/domain/repositories/public_content_repository.dart';
+import 'package:dhamma_school_foundation/features/public_content/public_content_dependencies.dart';
+import 'package:dhamma_school_foundation/features/public_content/presentation/pages/activity_list_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

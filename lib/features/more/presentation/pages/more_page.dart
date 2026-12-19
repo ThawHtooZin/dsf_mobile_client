@@ -1,14 +1,14 @@
-import 'package:dsf_mobile_client/core/navigation/page_links.dart';
-import 'package:dsf_mobile_client/core/navigation/page_back.dart';
-import 'package:dsf_mobile_client/core/navigation/main_tab_shell.dart';
-import 'package:dsf_mobile_client/core/localization/translations.dart';
+import 'package:dhamma_school_foundation/core/navigation/page_links.dart';
+import 'package:dhamma_school_foundation/core/navigation/page_back.dart';
+import 'package:dhamma_school_foundation/core/navigation/main_tab_shell.dart';
+import 'package:dhamma_school_foundation/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
-import '../../../auth/domain/failures/auth_failure.dart';
+import '../../../auth/presentation/auth_error_message.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../../../home/presentation/widgets/tab_swipe_region.dart';
 import '../models/more_menu_content.dart';
@@ -27,10 +27,6 @@ class MorePage extends ConsumerWidget {
       isLoggedIn: user != null,
       authReady: !authState.isLoading && !authState.hasError,
     );
-    final profileError = authState.hasError
-        ? _errorMessage(authState.error!)
-        : null;
-
     return PageBackScope(
       fallback: '/home',
       child: AnnotatedRegion<SystemUiOverlayStyle>(
@@ -117,7 +113,7 @@ class MorePage extends ConsumerWidget {
                                   userName: user?.name,
                                   isLoggedIn: user != null,
                                   isLoading: authState.isLoading,
-                                  errorMessage: profileError,
+                                  hasError: authState.hasError,
                                   onSignIn: () =>
                                       PageLinks.open(context, '/sign-in'),
                                   onRegister: () =>
@@ -170,17 +166,7 @@ class MorePage extends ConsumerWidget {
       }
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(tr(_errorMessage(error)))));
+      ).showSnackBar(SnackBar(content: Text(tr(authErrorMessage(error)))));
     }
-  }
-
-  String _errorMessage(Object error) {
-    if (error is AuthFailure) {
-      return error.message;
-    }
-    if (error is FormatException) {
-      return error.message.toString();
-    }
-    return error.toString();
   }
 }

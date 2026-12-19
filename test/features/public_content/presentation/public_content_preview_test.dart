@@ -1,5 +1,5 @@
-import 'package:dsf_mobile_client/features/public_content/domain/entities/public_content_models.dart';
-import 'package:dsf_mobile_client/features/public_content/presentation/widgets/public_content_preview_cards.dart';
+import 'package:dhamma_school_foundation/features/public_content/domain/entities/public_content_models.dart';
+import 'package:dhamma_school_foundation/features/public_content/presentation/widgets/public_content_preview_cards.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

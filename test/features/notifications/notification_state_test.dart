@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:dsf_mobile_client/features/auth/domain/entities/auth_user.dart';
-import 'package:dsf_mobile_client/features/auth/presentation/providers/auth_state_provider.dart';
-import 'package:dsf_mobile_client/features/notifications/domain/entities/notification_models.dart';
-import 'package:dsf_mobile_client/features/notifications/domain/repositories/notification_repository.dart';
-import 'package:dsf_mobile_client/features/notifications/notification_dependencies.dart';
-import 'package:dsf_mobile_client/features/notifications/presentation/providers/notification_provider.dart';
+import 'package:dhamma_school_foundation/features/auth/domain/entities/auth_user.dart';
+import 'package:dhamma_school_foundation/features/auth/presentation/providers/auth_state_provider.dart';
+import 'package:dhamma_school_foundation/features/notifications/domain/entities/notification_models.dart';
+import 'package:dhamma_school_foundation/features/notifications/domain/repositories/notification_repository.dart';
+import 'package:dhamma_school_foundation/features/notifications/notification_dependencies.dart';
+import 'package:dhamma_school_foundation/features/notifications/presentation/providers/notification_provider.dart';
 
 class TestNoticeAuth extends AuthStateController {
   @override

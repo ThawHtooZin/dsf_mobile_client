@@ -1,4 +1,4 @@
-import 'package:dsf_mobile_client/features/ecommerce/domain/entities/commerce_models.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/domain/entities/commerce_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

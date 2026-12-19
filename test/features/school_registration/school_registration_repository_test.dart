@@ -1,8 +1,8 @@
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:dsf_mobile_client/features/school_registration/domain/entities/school_registration_draft.dart';
-import 'package:dsf_mobile_client/features/school_registration/data/datasources/school_registration_remote_data_source.dart';
+import 'package:dhamma_school_foundation/features/school_registration/domain/entities/school_registration_draft.dart';
+import 'package:dhamma_school_foundation/features/school_registration/data/datasources/school_registration_remote_data_source.dart';
 
 void main() {
   test('multipart preserves ordered blank rows and local date', () async {

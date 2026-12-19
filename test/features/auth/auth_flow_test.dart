@@ -1,16 +1,16 @@
 import '../../support/landing_test_helpers.dart';
-import 'package:dsf_mobile_client/core/localization/translations.dart';
+import 'package:dhamma_school_foundation/core/localization/translations.dart';
 import 'dart:async';
 
-import 'package:dsf_mobile_client/app/dsf_app.dart';
-import 'package:dsf_mobile_client/features/auth/domain/entities/auth_user.dart';
-import 'package:dsf_mobile_client/features/auth/domain/failures/auth_failure.dart';
-import 'package:dsf_mobile_client/features/auth/domain/repositories/auth_repository.dart';
-import 'package:dsf_mobile_client/features/auth/auth_dependencies.dart';
-import 'package:dsf_mobile_client/features/auth/presentation/providers/auth_state_provider.dart';
-import 'package:dsf_mobile_client/features/more/presentation/pages/more_page.dart';
-import 'package:dsf_mobile_client/features/ecommerce/ecommerce_dependencies.dart';
-import 'package:dsf_mobile_client/features/public_content/public_content_dependencies.dart';
+import 'package:dhamma_school_foundation/app/dsf_app.dart';
+import 'package:dhamma_school_foundation/features/auth/domain/entities/auth_user.dart';
+import 'package:dhamma_school_foundation/features/auth/domain/failures/auth_failure.dart';
+import 'package:dhamma_school_foundation/features/auth/domain/repositories/auth_repository.dart';
+import 'package:dhamma_school_foundation/features/auth/auth_dependencies.dart';
+import 'package:dhamma_school_foundation/features/auth/presentation/providers/auth_state_provider.dart';
+import 'package:dhamma_school_foundation/features/more/presentation/pages/more_page.dart';
+import 'package:dhamma_school_foundation/features/ecommerce/ecommerce_dependencies.dart';
+import 'package:dhamma_school_foundation/features/public_content/public_content_dependencies.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

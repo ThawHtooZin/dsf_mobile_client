@@ -1,10 +1,10 @@
-import 'package:dsf_mobile_client/core/theme/dsf_theme.dart';
-import 'package:dsf_mobile_client/features/public_content/domain/failures/public_content_failure.dart';
-import 'package:dsf_mobile_client/features/public_content/domain/repositories/public_content_repository.dart';
-import 'package:dsf_mobile_client/features/public_content/presentation/pages/training_collection_page.dart';
-import 'package:dsf_mobile_client/features/public_content/presentation/pages/training_course_page.dart';
-import 'package:dsf_mobile_client/features/public_content/public_content_dependencies.dart';
-import 'package:dsf_mobile_client/features/public_content/presentation/widgets/public_content_image.dart';
+import 'package:dhamma_school_foundation/core/theme/dsf_theme.dart';
+import 'package:dhamma_school_foundation/features/public_content/domain/failures/public_content_failure.dart';
+import 'package:dhamma_school_foundation/features/public_content/domain/repositories/public_content_repository.dart';
+import 'package:dhamma_school_foundation/features/public_content/presentation/pages/training_collection_page.dart';
+import 'package:dhamma_school_foundation/features/public_content/presentation/pages/training_course_page.dart';
+import 'package:dhamma_school_foundation/features/public_content/public_content_dependencies.dart';
+import 'package:dhamma_school_foundation/features/public_content/presentation/widgets/public_content_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

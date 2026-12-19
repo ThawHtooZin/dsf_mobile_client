@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:dsf_mobile_client/features/notifications/domain/entities/notification_models.dart';
+import 'package:dhamma_school_foundation/features/notifications/domain/entities/notification_models.dart';
 
 void main() {
   test('unknown notices do not expose certificate actions', () {

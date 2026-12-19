@@ -74,7 +74,13 @@ class _MainTabShellState extends State<MainTabShell> {
         // The tab buttons and TabSwipeRegion select the route first.
         physics: const NeverScrollableScrollPhysics(),
         children: [
-          for (final child in widget.children) _KeepTabAlive(child: child),
+          for (var index = 0; index < widget.children.length; index++)
+            _KeepTabAlive(
+              child: TickerMode(
+                enabled: index == widget.navigationShell.currentIndex,
+                child: widget.children[index],
+              ),
+            ),
         ],
       ),
     );
