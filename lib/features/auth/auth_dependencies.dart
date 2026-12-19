@@ -4,6 +4,7 @@ import '../../core/network/api_client.dart';
 import 'data/datasources/auth_remote_data_source.dart';
 import 'data/repositories/auth_repository_impl.dart';
 import 'domain/repositories/auth_repository.dart';
+import 'domain/repositories/google_auth_repository.dart';
 import 'domain/usecases/get_current_user_use_case.dart';
 import 'domain/usecases/login_use_case.dart';
 import 'domain/usecases/logout_use_case.dart';
@@ -17,6 +18,10 @@ final authRemoteDataSourceProvider = Provider<AuthRemoteDataSource>((ref) {
 });
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
+  return AuthRepositoryImpl(ref.watch(authRemoteDataSourceProvider));
+});
+
+final googleAuthRepositoryProvider = Provider<GoogleAuthRepository>((ref) {
   return AuthRepositoryImpl(ref.watch(authRemoteDataSourceProvider));
 });
 

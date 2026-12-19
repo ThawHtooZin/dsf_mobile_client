@@ -98,6 +98,90 @@ abstract class AppLocalizations {
     Locale('my'),
   ];
 
+  /// No description provided for @linkGoogleAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Link Google account'**
+  String get linkGoogleAccount;
+
+  /// No description provided for @enterAccountPasswordToLinkGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your existing account password to link Google.'**
+  String get enterAccountPasswordToLinkGoogle;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get resetPassword;
+
+  /// No description provided for @sendResetCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get sendResetCode;
+
+  /// No description provided for @resetCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset code'**
+  String get resetCode;
+
+  /// No description provided for @resetCodeInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account exists, a code will be sent to this email.'**
+  String get resetCodeInstructions;
+
+  /// No description provided for @resendResetCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get resendResetCode;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPassword;
+
+  /// No description provided for @confirmNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get confirmNewPassword;
+
+  /// No description provided for @invalidResetCode.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is invalid or expired.'**
+  String get invalidResetCode;
+
+  /// No description provided for @passwordResetComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password has been reset.'**
+  String get passwordResetComplete;
+
+  /// No description provided for @resetCodeSixDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code.'**
+  String get resetCodeSixDigits;
+
+  /// No description provided for @useAShorterPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a shorter password.'**
+  String get useAShorterPassword;
+
+  /// No description provided for @changeResetEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email'**
+  String get changeResetEmail;
+
   /// No description provided for @aboutDsf.
   ///
   /// In en, this message translates to:

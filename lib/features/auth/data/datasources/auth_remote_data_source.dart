@@ -14,6 +14,37 @@ class AuthRemoteDataSource {
   final Dio _dio;
   final CookieJar _cookieJar;
 
+  Future<void> requestPasswordReset({
+    required String email,
+    required String locale,
+  }) =>
+      _passwordPost('/api/password/forgot', {'email': email, 'locale': locale});
+
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+    required String confirmation,
+  }) => _passwordPost('/api/password/reset', {
+    'email': email,
+    'code': code,
+    'password': password,
+    'password_confirmation': confirmation,
+  });
+
+  Future<void> _passwordPost(String path, Map<String, String> data) async {
+    final xsrfToken = await _prepareStateChangingRequest();
+    try {
+      await _dio.post<Object?>(
+        path,
+        data: data,
+        options: _jsonOptions(xsrfToken),
+      );
+    } on DioException catch (error) {
+      throw _toFailure(error);
+    }
+  }
+
   Future<AuthResponseModel> register({
     required String name,
     required String email,
@@ -51,6 +82,27 @@ class AuthRemoteDataSource {
       final response = await _dio.post<Object?>(
         '/api/login',
         data: {'email': email, 'password': password},
+        options: _jsonOptions(xsrfToken),
+      );
+      return AuthResponseModel.fromJson(_jsonMap(response.data));
+    } on DioException catch (error) {
+      throw _toFailure(error);
+    } on FormatException {
+      throw const AuthFailure(
+        message: 'The server returned an invalid login response.',
+      );
+    }
+  }
+
+  Future<AuthResponseModel> googleLogin({
+    required String idToken,
+    String? password,
+  }) async {
+    final xsrfToken = await _prepareStateChangingRequest();
+    try {
+      final response = await _dio.post<Object?>(
+        '/api/login/google',
+        data: {'id_token': idToken, if (password != null) 'password': password},
         options: _jsonOptions(xsrfToken),
       );
       return AuthResponseModel.fromJson(_jsonMap(response.data));
@@ -132,6 +184,7 @@ class AuthRemoteDataSource {
 
     return AuthFailure(
       statusCode: statusCode,
+      code: data['code'] is String ? data['code'] as String : null,
       message: message is String && message.isNotEmpty
           ? message
           : statusCode == null

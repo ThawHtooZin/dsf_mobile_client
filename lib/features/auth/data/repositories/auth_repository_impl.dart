@@ -1,9 +1,10 @@
 import '../../domain/entities/auth_user.dart';
 import '../../domain/failures/auth_failure.dart';
 import '../../domain/repositories/auth_repository.dart';
+import '../../domain/repositories/google_auth_repository.dart';
 import '../datasources/auth_remote_data_source.dart';
 
-class AuthRepositoryImpl implements AuthRepository {
+class AuthRepositoryImpl implements AuthRepository, GoogleAuthRepository {
   const AuthRepositoryImpl(this._remoteDataSource);
 
   final AuthRemoteDataSource _remoteDataSource;
@@ -15,6 +16,18 @@ class AuthRepositoryImpl implements AuthRepository {
   }) async {
     final response = await _remoteDataSource.login(
       email: email,
+      password: password,
+    );
+    return response.user.toEntity();
+  }
+
+  @override
+  Future<AuthUser> googleLogin({
+    required String idToken,
+    String? password,
+  }) async {
+    final response = await _remoteDataSource.googleLogin(
+      idToken: idToken,
       password: password,
     );
     return response.user.toEntity();

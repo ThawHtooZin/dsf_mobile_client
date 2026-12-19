@@ -17,6 +17,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        FirebaseGoogleSignIn.register(flutterEngine)
         // Hot restart keeps the engine and this channel alive.
         var dartStarted = false
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.dsf.mobile/launch")

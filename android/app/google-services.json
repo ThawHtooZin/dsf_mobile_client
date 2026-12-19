@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "783405546154",
+    "project_id": "dhammaschoolfoundation",
+    "storage_bucket": "dhammaschoolfoundation.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:783405546154:android:27255983d5a3779033aed3",
+        "android_client_info": {
+          "package_name": "org.dhammaschoolfoundation.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "783405546154-3lb4rf8ar2178574v620ngdmchvb45ds.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "org.dhammaschoolfoundation.app",
+            "certificate_hash": "5efbb73beb5b6dc5defca52dcfc148447d1118a6"
+          }
+        },
+        {
+          "client_id": "783405546154-b14iihrd6baq57slujpjfldf94fsu0c6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "org.dhammaschoolfoundation.app",
+            "certificate_hash": "64c550a141f0d8ab8059d219c62e826f64497144"
+          }
+        },
+        {
+          "client_id": "783405546154-tjdlc4sc1qs3o78qio9bo17ud0dr1fr3.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC7gsvmlkCvcDkfd4ygl5xpAA3dKsPPcqU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "783405546154-tjdlc4sc1qs3o78qio9bo17ud0dr1fr3.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

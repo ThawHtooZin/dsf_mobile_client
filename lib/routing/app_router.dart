@@ -11,6 +11,7 @@ import '../features/donations/presentation/pages/donate_page.dart';
 import '../features/notifications/presentation/pages/notifications_page.dart';
 import '../features/notifications/presentation/pages/notification_detail_page.dart';
 import '../features/auth/presentation/pages/sign_in_page.dart';
+import '../features/auth/presentation/pages/forgot_password_page.dart';
 import '../features/auth/presentation/pages/profile_page.dart';
 import '../features/ecommerce/presentation/pages/cart_page.dart';
 import '../features/ecommerce/presentation/pages/checkout_page.dart';
@@ -274,6 +275,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/sign-in',
         name: 'sign-in',
         builder: (context, state) => const SignInPage(),
+      ),
+      GoRoute(
+        path: '/forgot-password',
+        name: 'forgot-password',
+        builder: (context, state) =>
+            ForgotPasswordPage(next: state.uri.queryParameters['next']),
       ),
       GoRoute(
         path: '/register',

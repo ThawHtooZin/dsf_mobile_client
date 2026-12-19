@@ -3,9 +3,11 @@ import 'package:dhamma_school_foundation/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../../domain/failures/auth_failure.dart';
+import '../../data/google_sign_in_service.dart';
 import '../auth_error_message.dart';
 import '../auth_return_path.dart';
 import '../providers/auth_state_provider.dart';
@@ -75,9 +77,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
             password: _passwordController.text,
           );
       if (mounted) {
-        final next = GoRouterState.of(context).uri.queryParameters['next'];
-        final destination = safeAuthReturnPath(next) ?? '/more';
-        context.go(destination);
+        _finishSignIn();
       }
     } catch (error) {
       if (mounted) {
@@ -94,6 +94,52 @@ class _SignInPageState extends ConsumerState<SignInPage> {
       if (mounted) {
         setState(() => _isSubmitting = false);
       }
+    }
+  }
+
+  void _finishSignIn() {
+    final next = GoRouterState.of(context).uri.queryParameters['next'];
+    context.go(safeAuthReturnPath(next) ?? '/more');
+  }
+
+  Future<void> _signInWithGoogle() async {
+    if (_isSubmitting) return;
+
+    setState(() {
+      _isSubmitting = true;
+      _formError = null;
+      _fieldErrors = const {};
+    });
+
+    try {
+      final token = await const GoogleSignInService().requestIdToken();
+      if (!mounted) return;
+
+      final controller = ref.read(authStateProvider.notifier);
+      try {
+        await controller.signInWithGoogle(idToken: token);
+      } on AuthFailure catch (failure) {
+        if (failure.code != 'account_link_required') rethrow;
+        if (!mounted) return;
+        final password = await showDialog<String>(
+          context: context,
+          builder: (context) => const _GoogleAccountLinkDialog(),
+        );
+        if (password == null || !mounted) return;
+        await controller.signInWithGoogle(idToken: token, password: password);
+      }
+
+      if (mounted) _finishSignIn();
+    } on GoogleSignInException catch (error) {
+      if (mounted && error.code != GoogleSignInExceptionCode.canceled) {
+        setState(() => _formError = 'Something went wrong. Please try again.');
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() => _formError = authErrorMessage(error));
+      }
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
     }
   }
 
@@ -165,6 +211,19 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                       ),
                     ),
                   ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: () => PageLinks.open(
+                        context,
+                        authRouteWithNext(
+                          '/forgot-password',
+                          GoRouterState.of(context).uri.queryParameters['next'],
+                        ),
+                      ),
+                      child: Text(tr('Forgot Password?')),
+                    ),
+                  ),
                   if (_formError != null) ...[
                     const SizedBox(height: DsfSpacing.xs),
                     Text(
@@ -192,6 +251,16 @@ class _SignInPageState extends ConsumerState<SignInPage> {
                           : Text(tr("Sign In")),
                     ),
                   ),
+                  if (GoogleSignInService.isAvailable) ...[
+                    const SizedBox(height: DsfSpacing.sm),
+                    SizedBox(
+                      height: 48,
+                      child: OutlinedButton(
+                        onPressed: _isSubmitting ? null : _signInWithGoogle,
+                        child: Text(tr('Continue with Google')),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: DsfSpacing.md),
                   Wrap(
                     alignment: WrapAlignment.center,
@@ -219,6 +288,69 @@ class _SignInPageState extends ConsumerState<SignInPage> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _GoogleAccountLinkDialog extends StatefulWidget {
+  const _GoogleAccountLinkDialog();
+
+  @override
+  State<_GoogleAccountLinkDialog> createState() =>
+      _GoogleAccountLinkDialogState();
+}
+
+class _GoogleAccountLinkDialogState extends State<_GoogleAccountLinkDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _password = TextEditingController();
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    watchLocale(context);
+    return AlertDialog(
+      title: Text(tr('Link Google account')),
+      content: SizedBox(
+        width: 320,
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(tr('Enter your existing account password to link Google.')),
+              const SizedBox(height: DsfSpacing.md),
+              AuthTextField(
+                label: tr('Password'),
+                hint: tr('Enter your password'),
+                prefixIcon: Icons.lock_outline,
+                controller: _password,
+                obscureText: true,
+                validator: requiredAuthField,
+                textInputAction: TextInputAction.done,
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(tr('Cancel')),
+        ),
+        FilledButton(
+          onPressed: () {
+            if (_formKey.currentState!.validate()) {
+              Navigator.of(context).pop(_password.text);
+            }
+          },
+          child: Text(tr('Link Google account')),
+        ),
+      ],
     );
   }
 }

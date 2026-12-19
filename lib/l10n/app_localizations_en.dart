@@ -9,6 +9,50 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get linkGoogleAccount => 'Link Google account';
+
+  @override
+  String get enterAccountPasswordToLinkGoogle =>
+      'Enter your existing account password to link Google.';
+
+  @override
+  String get resetPassword => 'Reset password';
+
+  @override
+  String get sendResetCode => 'Send code';
+
+  @override
+  String get resetCode => 'Reset code';
+
+  @override
+  String get resetCodeInstructions =>
+      'If an account exists, a code will be sent to this email.';
+
+  @override
+  String get resendResetCode => 'Resend code';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get confirmNewPassword => 'Confirm new password';
+
+  @override
+  String get invalidResetCode => 'The code is invalid or expired.';
+
+  @override
+  String get passwordResetComplete => 'Your password has been reset.';
+
+  @override
+  String get resetCodeSixDigits => 'Enter the 6-digit code.';
+
+  @override
+  String get useAShorterPassword => 'Use a shorter password.';
+
+  @override
+  String get changeResetEmail => 'Change email';
+
+  @override
   String get aboutDsf => 'ABOUT DSF';
 
   @override

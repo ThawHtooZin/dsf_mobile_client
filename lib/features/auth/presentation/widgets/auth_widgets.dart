@@ -1,24 +1,31 @@
 import 'package:dhamma_school_foundation/core/localization/translations.dart';
 import 'package:dhamma_school_foundation/core/navigation/page_back.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
 import '../../../../shared/widgets/dsf_asset_image.dart';
 
 class AuthPageScaffold extends StatelessWidget {
-  const AuthPageScaffold({required this.title, required this.child, super.key});
+  const AuthPageScaffold({
+    required this.title,
+    required this.child,
+    this.backLocation = '/more',
+    super.key,
+  });
 
   final String title;
   final Widget child;
+  final String backLocation;
 
   @override
   Widget build(BuildContext context) {
     watchLocale(context);
     return PageBackScope(
-      fallback: '/more',
+      fallback: backLocation,
       child: Scaffold(
         appBar: AppBar(
-          leading: const PageBackButton(fallback: '/more'),
+          leading: PageBackButton(fallback: backLocation),
           title: Text(tr(title), maxLines: 1, overflow: TextOverflow.ellipsis),
           centerTitle: true,
         ),
@@ -119,6 +126,9 @@ class AuthTextField extends StatelessWidget {
     this.obscureText = false,
     this.suffixIcon,
     this.serverErrorText,
+    this.inputFormatters,
+    this.autofillHints,
+    this.onChanged,
     super.key,
   });
 
@@ -133,6 +143,9 @@ class AuthTextField extends StatelessWidget {
   final bool obscureText;
   final Widget? suffixIcon;
   final String? serverErrorText;
+  final List<TextInputFormatter>? inputFormatters;
+  final Iterable<String>? autofillHints;
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -155,6 +168,9 @@ class AuthTextField extends StatelessWidget {
           textInputAction: textInputAction,
           obscureText: obscureText,
           validator: validator,
+          inputFormatters: inputFormatters,
+          autofillHints: autofillHints,
+          onChanged: onChanged,
           forceErrorText: localizedValidationError(serverErrorText),
           style: const TextStyle(fontSize: DsfTypography.label),
           decoration: InputDecoration(

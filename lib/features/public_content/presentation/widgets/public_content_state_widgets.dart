@@ -10,19 +10,49 @@ class PublicContentScaffold extends StatelessWidget {
     required this.title,
     required this.body,
     this.showBack = true,
+    this.titleMaxLines = 1,
     super.key,
   });
 
   final String title;
   final Widget body;
   final bool showBack;
+  final int titleMaxLines;
 
   @override
   Widget build(BuildContext context) {
     watchLocale(context);
+    final titleText = tr(title);
+    double? toolbarHeight;
+    if (titleMaxLines > 1) {
+      final media = MediaQuery.of(context);
+      final painter =
+          TextPainter(
+            text: TextSpan(
+              text: titleText,
+              style: Theme.of(context).appBarTheme.titleTextStyle,
+            ),
+            textDirection: Directionality.of(context),
+            textScaler: media.textScaler,
+            maxLines: titleMaxLines,
+          )..layout(
+            maxWidth: (media.size.width - media.padding.horizontal - 88)
+                .clamp(1.0, double.infinity)
+                .toDouble(),
+          );
+      toolbarHeight = (painter.height + 16)
+          .clamp(kToolbarHeight, double.infinity)
+          .toDouble();
+      painter.dispose();
+    }
     final scaffold = Scaffold(
       appBar: AppBar(
-        title: Text(tr(title), maxLines: 1, overflow: TextOverflow.ellipsis),
+        toolbarHeight: toolbarHeight,
+        title: Text(
+          titleText,
+          maxLines: titleMaxLines,
+          overflow: TextOverflow.ellipsis,
+        ),
         leading: showBack ? const PageBackButton(fallback: '/home') : null,
       ),
       body: body,

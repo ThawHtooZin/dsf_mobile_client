@@ -24,6 +24,14 @@ class AuthStateController extends AsyncNotifier<AuthUser?> {
     );
   }
 
+  Future<void> signInWithGoogle({required String idToken, String? password}) {
+    return _run(
+      () => ref
+          .read(googleAuthRepositoryProvider)
+          .googleLogin(idToken: idToken, password: password),
+    );
+  }
+
   Future<void> register({
     required String name,
     required String email,

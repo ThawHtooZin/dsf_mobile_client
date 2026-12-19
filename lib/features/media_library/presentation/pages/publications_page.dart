@@ -20,42 +20,53 @@ class PublicationsPage extends ConsumerWidget {
     final repository = ref.watch(mediaRepositoryProvider);
     return PublicContentScaffold(
       title: tr("Magazines & Journals"),
-      body: MediaCollectionView<Publication>(
-        loadPage: repository.publications,
-        emptyMessage: tr("No publications yet."),
-        buildItems: (context, items) => [
-          for (final journal in [false, true]) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: DsfSpacing.md),
-              child: Text(
-                journal ? tr("Published journals") : tr("Published magazines"),
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            if (!items.any((item) => item.isJournal == journal))
-              Padding(
-                padding: EdgeInsets.only(bottom: DsfSpacing.md),
-                child: Text(tr("No entries in this section so far.")),
-              ),
-            for (final item in items.where((item) => item.isJournal == journal))
-              Padding(
-                padding: const EdgeInsets.only(bottom: DsfSpacing.sm),
-                child: PublicationCard(
-                  publication: item,
-                  onRead: item.previewUrl == null
-                      ? null
-                      : () => PageLinks.open(
-                          context,
-                          '/media/publications/read',
-                          extra: item,
-                        ),
-                  onDownload: item.downloadUrl == null
-                      ? null
-                      : () => sharePublication(context, item),
+      titleMaxLines: 2,
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: MediaCollectionView<Publication>(
+            loadPage: repository.publications,
+            emptyMessage: tr("No publications yet."),
+            buildItems: (context, items) => [
+              for (final journal in [false, true]) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: DsfSpacing.md),
+                  child: Text(
+                    journal
+                        ? tr("Published journals")
+                        : tr("Published magazines"),
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                 ),
-              ),
-          ],
-        ],
+                if (!items.any((item) => item.isJournal == journal))
+                  Padding(
+                    padding: EdgeInsets.only(bottom: DsfSpacing.md),
+                    child: Text(tr("No entries in this section so far.")),
+                  ),
+                for (final item in items.where(
+                  (item) => item.isJournal == journal,
+                ))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: DsfSpacing.sm),
+                    child: PublicationCard(
+                      publication: item,
+                      onRead: item.previewUrl == null
+                          ? null
+                          : () => PageLinks.open(
+                              context,
+                              '/media/publications/read',
+                              extra: item,
+                            ),
+                      onDownload: item.downloadUrl == null
+                          ? null
+                          : () => sharePublication(context, item),
+                    ),
+                  ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
