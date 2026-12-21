@@ -37,12 +37,14 @@ class AuthRepositoryImpl implements AuthRepository, GoogleAuthRepository {
   Future<AuthUser> register({
     required String name,
     required String email,
+    required String code,
     required String password,
     required String passwordConfirmation,
   }) async {
     final response = await _remoteDataSource.register(
       name: name,
       email: email,
+      code: code,
       password: password,
       passwordConfirmation: passwordConfirmation,
     );

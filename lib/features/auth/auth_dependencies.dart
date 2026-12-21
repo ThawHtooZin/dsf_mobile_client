@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/network/api_client.dart';
 import 'data/datasources/auth_remote_data_source.dart';
+import 'data/google_sign_in_service.dart';
 import 'data/repositories/auth_repository_impl.dart';
 import 'domain/repositories/auth_repository.dart';
 import 'domain/repositories/google_auth_repository.dart';
@@ -9,6 +10,10 @@ import 'domain/usecases/get_current_user_use_case.dart';
 import 'domain/usecases/login_use_case.dart';
 import 'domain/usecases/logout_use_case.dart';
 import 'domain/usecases/register_use_case.dart';
+
+final googleSignInServiceProvider = Provider<GoogleSignInService>(
+  (ref) => const GoogleSignInService(),
+);
 
 final authRemoteDataSourceProvider = Provider<AuthRemoteDataSource>((ref) {
   return AuthRemoteDataSource(

@@ -9,6 +9,10 @@ class AppLocalizationsMy extends AppLocalizations {
   AppLocalizationsMy([String locale = 'my']) : super(locale);
 
   @override
+  String get googleSignInDidNotFinish =>
+      'Google ဖြင့် အကောင့်ဝင်ခြင်း မပြီးဆုံးပါ။ ထပ်မံကြိုးစားပါ။';
+
+  @override
   String get linkGoogleAccount => 'Google အကောင့် ချိတ်ဆက်ရန်';
 
   @override
@@ -51,6 +55,19 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get changeResetEmail => 'အီးမေးလ် ပြောင်းရန်';
+
+  @override
+  String get resetEmailPrompt =>
+      'ပြန်သတ်မှတ်ကုဒ်ရယူရန် သင့်အီးမေးလ်လိပ်စာကို ထည့်ပါ။';
+
+  @override
+  String get checkYourEmail => 'သင့်အီးမေးလ်ကို စစ်ဆေးပါ';
+
+  @override
+  String get setNewPassword => 'စကားဝှက်အသစ် သတ်မှတ်ပါ';
+
+  @override
+  String get backToSignIn => 'အကောင့်ဝင်ရန် ပြန်သွားပါ';
 
   @override
   String get aboutDsf => 'DSF အကြောင်း';

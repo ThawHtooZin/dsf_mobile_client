@@ -1,5 +1,6 @@
 {
   "@@locale": "en",
+  "googleSignInDidNotFinish": "Google sign-in did not finish. Please try again.",
   "linkGoogleAccount": "Link Google account",
   "enterAccountPasswordToLinkGoogle": "Enter your existing account password to link Google.",
   "resetPassword": "Reset password",
@@ -14,6 +15,10 @@
   "resetCodeSixDigits": "Enter the 6-digit code.",
   "useAShorterPassword": "Use a shorter password.",
   "changeResetEmail": "Change email",
+  "resetEmailPrompt": "Enter your email address to receive a reset code.",
+  "checkYourEmail": "Check your email",
+  "setNewPassword": "Set new password",
+  "backToSignIn": "Back to sign in",
   "aboutDsf": "ABOUT DSF",
   "account": "ACCOUNT",
   "academicYear": "Academic year",

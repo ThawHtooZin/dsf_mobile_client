@@ -9,6 +9,10 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get googleSignInDidNotFinish =>
+      'Google sign-in did not finish. Please try again.';
+
+  @override
   String get linkGoogleAccount => 'Link Google account';
 
   @override
@@ -51,6 +55,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get changeResetEmail => 'Change email';
+
+  @override
+  String get resetEmailPrompt =>
+      'Enter your email address to receive a reset code.';
+
+  @override
+  String get checkYourEmail => 'Check your email';
+
+  @override
+  String get setNewPassword => 'Set new password';
+
+  @override
+  String get backToSignIn => 'Back to sign in';
 
   @override
   String get aboutDsf => 'ABOUT DSF';

@@ -1,5 +1,10 @@
 {
   "@@locale": "my",
+  "googleSignInDidNotFinish": "Google ဖြင့် အကောင့်ဝင်ခြင်း မပြီးဆုံးပါ။ ထပ်မံကြိုးစားပါ။",
+  "resetEmailPrompt": "ပြန်သတ်မှတ်ကုဒ်ရယူရန် သင့်အီးမေးလ်လိပ်စာကို ထည့်ပါ။",
+  "checkYourEmail": "သင့်အီးမေးလ်ကို စစ်ဆေးပါ",
+  "setNewPassword": "စကားဝှက်အသစ် သတ်မှတ်ပါ",
+  "backToSignIn": "အကောင့်ဝင်ရန် ပြန်သွားပါ",
   "linkGoogleAccount": "Google အကောင့် ချိတ်ဆက်ရန်",
   "enterAccountPasswordToLinkGoogle": "Google ကို ချိတ်ဆက်ရန် လက်ရှိအကောင့်၏ စကားဝှက်ကို ထည့်ပါ။",
   "resetPassword": "စကားဝှက် ပြန်သတ်မှတ်ရန်",

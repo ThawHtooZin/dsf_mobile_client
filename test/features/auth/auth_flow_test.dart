@@ -1,6 +1,9 @@
-import '../../support/landing_test_helpers.dart';
 import 'package:dhamma_school_foundation/core/localization/translations.dart';
 import 'dart:async';
+
+import 'package:cookie_jar/cookie_jar.dart';
+import 'package:dio/dio.dart';
+import 'package:dhamma_school_foundation/features/auth/data/datasources/auth_remote_data_source.dart';
 
 import 'package:dhamma_school_foundation/app/dsf_app.dart';
 import 'package:dhamma_school_foundation/features/auth/domain/entities/auth_user.dart';
@@ -33,13 +36,13 @@ void main() {
       'password123',
     );
     await tester.tap(find.byKey(const ValueKey('sign-in-submit-button')));
-    await tester.pumpAndSettle();
+    await _pumpTransitions(tester);
 
     expect(repository.loginEmail, 'member@example.com');
     expect(repository.loginPassword, 'password123');
     _expectSignedIn(tester);
     await tester.tap(find.byKey(const ValueKey('more-sign-out-button')));
-    await tester.pumpAndSettle();
+    await _pumpTransitions(tester);
 
     expect(find.byKey(const ValueKey('more-sign-out-button')), findsNothing);
     expect(_currentUser(tester), isNull);
@@ -68,11 +71,22 @@ void main() {
       find.byKey(const ValueKey('register-confirm-password-field')),
       'password123',
     );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('register-send-code-button')),
+    );
+    await tester.tap(find.byKey(const ValueKey('register-send-code-button')));
+    await _pumpTransitions(tester);
+    expect(repository.registerEmail, isNull);
+    await tester.enterText(find.byType(TextField), '123456');
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('register-submit-button')),
+    );
     await tester.tap(find.byKey(const ValueKey('register-submit-button')));
-    await tester.pumpAndSettle();
+    await _pumpTransitions(tester);
 
     expect(repository.registerName, 'Thiri');
     expect(repository.registerEmail, 'thiri@example.com');
+    expect(repository.registerCode, '123456');
     expect(repository.registerPassword, 'password123');
     expect(repository.registerPasswordConfirmation, 'password123');
     _expectSignedIn(tester);
@@ -108,8 +122,18 @@ void main() {
       find.byKey(const ValueKey('register-confirm-password-field')),
       'password123',
     );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('register-send-code-button')),
+    );
+    await tester.tap(find.byKey(const ValueKey('register-send-code-button')));
+    await _pumpTransitions(tester);
+    expect(repository.registerEmail, isNull);
+    await tester.enterText(find.byType(TextField), '123456');
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('register-submit-button')),
+    );
     await tester.tap(find.byKey(const ValueKey('register-submit-button')));
-    await tester.pumpAndSettle();
+    await _pumpTransitions(tester);
 
     expect(
       find.text(TranslationRuntime.messages.emailAlreadyRegistered),
@@ -139,7 +163,7 @@ void main() {
       'wrong-password',
     );
     await tester.tap(find.byKey(const ValueKey('sign-in-submit-button')));
-    await tester.pumpAndSettle();
+    await _pumpTransitions(tester);
 
     expect(
       find.text('These credentials do not match our records.'),
@@ -174,7 +198,7 @@ void main() {
     expect(repository.loginCalls, 1);
 
     repository.loginCompleter!.complete(repository.user);
-    await tester.pumpAndSettle();
+    await _pumpTransitions(tester);
     _expectSignedIn(tester);
   });
 }
@@ -187,6 +211,9 @@ Future<void> _pumpApp(
     ProviderScope(
       overrides: [
         authRepositoryProvider.overrideWithValue(repository),
+        authRemoteDataSourceProvider.overrideWithValue(
+          _FakeRegistrationSource(),
+        ),
         ecommerceRepositoryProvider.overrideWithValue(
           FakeEcommerceRepository(),
         ),
@@ -197,10 +224,19 @@ Future<void> _pumpApp(
       child: const DsfApp(),
     ),
   );
-  await tester.pumpAndSettle();
-  await enterHomeFromLanding(tester);
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 4));
+  await tester.tap(find.byKey(const ValueKey('landing-continue')));
+  await _pumpTransitions(tester);
   await tester.tap(find.byKey(const ValueKey('home-more-button')));
-  await tester.pumpAndSettle();
+  await _pumpTransitions(tester);
+}
+
+// The home carousel keeps animating, so wait for route transitions explicitly.
+Future<void> _pumpTransitions(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+  await tester.pump(const Duration(milliseconds: 400));
 }
 
 AuthUser? _currentUser(WidgetTester tester) {
@@ -218,12 +254,12 @@ void _expectSignedIn(WidgetTester tester) {
 
 Future<void> _openSignIn(WidgetTester tester) async {
   await tester.tap(find.byKey(const ValueKey('guest-sign-in-button')));
-  await tester.pumpAndSettle();
+  await _pumpTransitions(tester);
 }
 
 Future<void> _openRegister(WidgetTester tester) async {
   await tester.tap(find.byKey(const ValueKey('guest-register-button')));
-  await tester.pumpAndSettle();
+  await _pumpTransitions(tester);
 }
 
 class _FakeAuthRepository implements AuthRepository {
@@ -237,6 +273,7 @@ class _FakeAuthRepository implements AuthRepository {
   String? loginPassword;
   String? registerName;
   String? registerEmail;
+  String? registerCode;
   String? registerPassword;
   String? registerPasswordConfirmation;
   int loginCalls = 0;
@@ -262,11 +299,13 @@ class _FakeAuthRepository implements AuthRepository {
   Future<AuthUser> register({
     required String name,
     required String email,
+    required String code,
     required String password,
     required String passwordConfirmation,
   }) {
     registerName = name;
     registerEmail = email;
+    registerCode = code;
     registerPassword = password;
     registerPasswordConfirmation = passwordConfirmation;
     if (registerFailure case final failure?) {
@@ -277,4 +316,14 @@ class _FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> logout() async {}
+}
+
+class _FakeRegistrationSource extends AuthRemoteDataSource {
+  _FakeRegistrationSource() : super(dio: Dio(), cookieJar: CookieJar());
+
+  @override
+  Future<void> requestRegistrationCode({
+    required String email,
+    required String locale,
+  }) async {}
 }

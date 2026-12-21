@@ -35,6 +35,7 @@ class AuthStateController extends AsyncNotifier<AuthUser?> {
   Future<void> register({
     required String name,
     required String email,
+    required String code,
     required String password,
     required String passwordConfirmation,
   }) {
@@ -44,6 +45,7 @@ class AuthStateController extends AsyncNotifier<AuthUser?> {
           .call(
             name: name,
             email: email,
+            code: code,
             password: password,
             passwordConfirmation: passwordConfirmation,
           ),

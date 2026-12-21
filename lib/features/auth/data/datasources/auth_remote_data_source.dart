@@ -14,25 +14,29 @@ class AuthRemoteDataSource {
   final Dio _dio;
   final CookieJar _cookieJar;
 
+  Future<void> requestRegistrationCode({
+    required String email,
+    required String locale,
+  }) => _postJson('/api/register/code', {'email': email, 'locale': locale});
+
   Future<void> requestPasswordReset({
     required String email,
     required String locale,
-  }) =>
-      _passwordPost('/api/password/forgot', {'email': email, 'locale': locale});
+  }) => _postJson('/api/password/forgot', {'email': email, 'locale': locale});
 
   Future<void> resetPassword({
     required String email,
     required String code,
     required String password,
     required String confirmation,
-  }) => _passwordPost('/api/password/reset', {
+  }) => _postJson('/api/password/reset', {
     'email': email,
     'code': code,
     'password': password,
     'password_confirmation': confirmation,
   });
 
-  Future<void> _passwordPost(String path, Map<String, String> data) async {
+  Future<void> _postJson(String path, Map<String, String> data) async {
     final xsrfToken = await _prepareStateChangingRequest();
     try {
       await _dio.post<Object?>(
@@ -48,6 +52,7 @@ class AuthRemoteDataSource {
   Future<AuthResponseModel> register({
     required String name,
     required String email,
+    required String code,
     required String password,
     required String passwordConfirmation,
   }) async {
@@ -58,6 +63,7 @@ class AuthRemoteDataSource {
         data: {
           'name': name,
           'email': email,
+          'code': code,
           'password': password,
           'password_confirmation': passwordConfirmation,
         },

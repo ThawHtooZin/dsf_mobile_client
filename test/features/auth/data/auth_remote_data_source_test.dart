@@ -23,6 +23,7 @@ void main() {
     final response = await dataSource.register(
       name: 'Aung Aung',
       email: 'aung@example.com',
+      code: '123456',
       password: 'password123',
       passwordConfirmation: 'password123',
     );
@@ -32,6 +33,7 @@ void main() {
     expect(request.data, {
       'name': 'Aung Aung',
       'email': 'aung@example.com',
+      'code': '123456',
       'password': 'password123',
       'password_confirmation': 'password123',
     });
@@ -41,6 +43,27 @@ void main() {
     expect(response.user.id, 7);
     expect(response.user.name, 'Aung Aung');
     expect(response.user.email, 'aung@example.com');
+  });
+
+  test('registration code request sends email and locale', () async {
+    api.responses['/api/register/code'] = _FakeResponse(202, {
+      'message': 'If the request is accepted, a code will be sent.',
+    });
+
+    await dataSource.requestRegistrationCode(
+      email: 'aung@example.com',
+      locale: 'my',
+    );
+
+    expect(_paths(api.requests), [
+      '/sanctum/csrf-cookie',
+      '/api/register/code',
+    ]);
+    expect(api.requests.last.data, {
+      'email': 'aung@example.com',
+      'locale': 'my',
+    });
+    expect(api.requests.last.headers['X-XSRF-TOKEN'], 'csrf=token+');
   });
 
   test('login sends email and password and parses the session user', () async {
@@ -117,6 +140,7 @@ void main() {
       dataSource.register(
         name: 'Mya',
         email: 'mya@example.com',
+        code: '123456',
         password: 'password123',
         passwordConfirmation: 'password123',
       ),

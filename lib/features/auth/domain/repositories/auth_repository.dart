@@ -6,6 +6,7 @@ abstract class AuthRepository {
   Future<AuthUser> register({
     required String name,
     required String email,
+    required String code,
     required String password,
     required String passwordConfirmation,
   });

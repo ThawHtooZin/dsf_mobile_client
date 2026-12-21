@@ -98,6 +98,12 @@ abstract class AppLocalizations {
     Locale('my'),
   ];
 
+  /// No description provided for @googleSignInDidNotFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in did not finish. Please try again.'**
+  String get googleSignInDidNotFinish;
+
   /// No description provided for @linkGoogleAccount.
   ///
   /// In en, this message translates to:
@@ -181,6 +187,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change email'**
   String get changeResetEmail;
+
+  /// No description provided for @resetEmailPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email address to receive a reset code.'**
+  String get resetEmailPrompt;
+
+  /// No description provided for @checkYourEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email'**
+  String get checkYourEmail;
+
+  /// No description provided for @setNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Set new password'**
+  String get setNewPassword;
+
+  /// No description provided for @backToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get backToSignIn;
 
   /// No description provided for @aboutDsf.
   ///

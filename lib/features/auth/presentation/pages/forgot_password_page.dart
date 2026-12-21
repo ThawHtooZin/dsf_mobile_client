@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/translations.dart';
@@ -26,6 +25,7 @@ class ForgotPasswordPage extends ConsumerStatefulWidget {
 
 class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
   final _emailForm = GlobalKey<FormState>();
+  final _codeForm = GlobalKey<FormState>();
   final _resetForm = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _code = TextEditingController();
@@ -34,6 +34,8 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
   Timer? _cooldownTimer;
   DateTime? _resendAfter;
   bool _codeSent = false;
+  bool _showPasswordForm = false;
+  int _codeVersion = 0;
   bool _complete = false;
   bool _submitting = false;
   bool _hidePassword = true;
@@ -103,7 +105,9 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
       if (!mounted) return;
       _code.clear();
       setState(() {
+        _codeVersion++;
         _codeSent = true;
+        _showPasswordForm = false;
         _startCooldown();
       });
     } catch (error) {
@@ -141,6 +145,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
       setState(() {
         if (error is AuthFailure && error.fieldErrors.containsKey('code')) {
           _codeError = 'The code is invalid or expired.';
+          _showPasswordForm = false;
         } else {
           _error = _displayError(error);
         }
@@ -158,9 +163,33 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
     _confirmation.clear();
     setState(() {
       _codeSent = false;
+      _showPasswordForm = false;
       _error = null;
       _codeError = null;
     });
+  }
+
+  void _continueToPassword() {
+    if (!(_codeForm.currentState?.validate() ?? false)) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _showPasswordForm = true;
+      _error = null;
+    });
+  }
+
+  void _goBack(String signInLocation) {
+    if (_submitting) return;
+    if (_showPasswordForm && !_complete) {
+      setState(() {
+        _showPasswordForm = false;
+        _error = null;
+      });
+    } else if (_codeSent && !_complete) {
+      _changeEmail();
+    } else {
+      PageBack.go(context, signInLocation);
+    }
   }
 
   String? _validateEmail(String? value) {
@@ -190,191 +219,219 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
   Widget build(BuildContext context) {
     watchLocale(context);
     final signInLocation = authRouteWithNext('/sign-in', widget.next);
-    return AuthPageScaffold(
-      title: 'Reset password',
-      backLocation: signInLocation,
+    final inRecoveryStep = _codeSent && !_complete;
+    final heading = _complete
+        ? 'Reset password'
+        : _showPasswordForm
+        ? 'Set new password'
+        : _codeSent
+        ? 'Check your email'
+        : 'Forgot Password?';
+    final description = _complete
+        ? 'Your password has been reset.'
+        : _showPasswordForm
+        ? 'Use at least 8 characters'
+        : _codeSent
+        ? 'If an account exists, a code will be sent to this email.'
+        : 'Enter your email address to receive a reset code.';
+
+    final scaffold = AuthGradientScaffold(
+      heading: heading,
+      description: description,
+      onBack: () => _goBack(signInLocation),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AuthBrandHeader(heading: tr('Dhamma School Foundation')),
-          const SizedBox(height: DsfSpacing.lg),
-          AuthFormPanel(
-            child: _complete
-                ? Column(
-                    children: [
-                      const Icon(
-                        Icons.check_circle_outline,
-                        color: DsfColors.primary,
-                        size: 40,
-                      ),
-                      const SizedBox(height: DsfSpacing.md),
-                      Text(
-                        tr('Your password has been reset.'),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: DsfSpacing.md),
-                      ElevatedButton(
-                        onPressed: () => PageBack.go(context, signInLocation),
-                        child: Text(tr('Sign In')),
-                      ),
-                    ],
-                  )
-                : Form(
-                    key: _codeSent ? _resetForm : _emailForm,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (!_codeSent)
-                          AuthTextField(
-                            label: tr('Email Address'),
-                            hint: 'name@example.com',
-                            prefixIcon: Icons.alternate_email,
-                            controller: _email,
-                            keyboardType: TextInputType.emailAddress,
-                            textInputAction: TextInputAction.done,
-                            autofillHints: const [AutofillHints.email],
-                            validator: _validateEmail,
-                          )
-                        else ...[
-                          Text(
-                            tr(
-                              'If an account exists, a code will be sent to this email.',
-                            ),
-                          ),
-                          const SizedBox(height: DsfSpacing.xs),
-                          Text(
-                            _email.text.trim(),
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          const SizedBox(height: DsfSpacing.md),
-                          AuthTextField(
-                            label: tr('Reset code'),
-                            hint: '000000',
-                            prefixIcon: Icons.pin_outlined,
-                            controller: _code,
-                            keyboardType: TextInputType.number,
-                            textInputAction: TextInputAction.next,
-                            autofillHints: const [AutofillHints.oneTimeCode],
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                              LengthLimitingTextInputFormatter(6),
-                            ],
-                            validator: _validateCode,
-                            serverErrorText: _codeError,
-                            onChanged: (_) {
-                              if (_codeError != null) {
-                                setState(() => _codeError = null);
-                              }
-                            },
-                          ),
-                          const SizedBox(height: DsfSpacing.md),
-                          AuthTextField(
-                            label: tr('New password'),
-                            hint: tr('Create a password'),
-                            prefixIcon: Icons.lock_outline,
-                            controller: _password,
-                            textInputAction: TextInputAction.next,
-                            obscureText: _hidePassword,
-                            autofillHints: const [AutofillHints.newPassword],
-                            validator: _validatePassword,
-                            suffixIcon: IconButton(
-                              tooltip: _hidePassword
-                                  ? tr('Show password')
-                                  : tr('Hide password'),
-                              onPressed: () => setState(
-                                () => _hidePassword = !_hidePassword,
-                              ),
-                              icon: Icon(
-                                _hidePassword
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: DsfSpacing.md),
-                          AuthTextField(
-                            label: tr('Confirm new password'),
-                            hint: tr('Re-enter your password'),
-                            prefixIcon: Icons.lock_outline,
-                            controller: _confirmation,
-                            textInputAction: TextInputAction.done,
-                            obscureText: _hideConfirmation,
-                            validator: (value) => value == _password.text
-                                ? null
-                                : tr('Passwords do not match'),
-                            suffixIcon: IconButton(
-                              tooltip: _hideConfirmation
-                                  ? tr('Show password')
-                                  : tr('Hide password'),
-                              onPressed: () => setState(
-                                () => _hideConfirmation = !_hideConfirmation,
-                              ),
-                              icon: Icon(
-                                _hideConfirmation
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
-                              ),
-                            ),
-                          ),
-                        ],
-                        if (_error != null) ...[
-                          const SizedBox(height: DsfSpacing.xs),
-                          Text(
-                            tr(_error!),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.error,
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: DsfSpacing.md),
-                        SizedBox(
-                          height: 48,
-                          child: ElevatedButton(
-                            onPressed: _submitting
-                                ? null
-                                : _codeSent
-                                ? _resetPassword
-                                : () => _requestCode(),
-                            child: _submitting
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : Text(
-                                    tr(
-                                      _codeSent
-                                          ? 'Reset password'
-                                          : 'Send code',
-                                    ),
-                                  ),
-                          ),
-                        ),
-                        if (_codeSent)
-                          Wrap(
-                            alignment: WrapAlignment.center,
-                            children: [
-                              TextButton(
-                                onPressed:
-                                    _submitting || _secondsUntilResend > 0
-                                    ? null
-                                    : () => _requestCode(resend: true),
-                                child: Text(
-                                  '${tr('Resend code')}${_secondsUntilResend > 0 ? ' ($_secondsUntilResend)' : ''}',
-                                ),
-                              ),
-                              TextButton(
-                                onPressed: _submitting ? null : _changeEmail,
-                                child: Text(tr('Change email')),
-                              ),
-                            ],
-                          ),
-                      ],
-                    ),
-                  ),
+          if (_complete)
+            _primaryButton(
+              'Sign In',
+              () => PageBack.go(context, signInLocation),
+            )
+          else if (_showPasswordForm)
+            _passwordContent()
+          else if (_codeSent)
+            _codeContent()
+          else
+            _emailContent(),
+          if (!_codeSent && !_complete) ...[
+            const SizedBox(height: DsfSpacing.lg),
+            Center(
+              child: TextButton(
+                onPressed: () => PageBack.go(context, signInLocation),
+                child: Text(tr('Back to sign in')),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+
+    if (inRecoveryStep) {
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _goBack(signInLocation);
+        },
+        child: scaffold,
+      );
+    }
+    return PageBackScope(fallback: signInLocation, child: scaffold);
+  }
+
+  Widget _primaryButton(String label, VoidCallback onPressed) {
+    return AuthPrimaryButton(
+      label: label,
+      onPressed: onPressed,
+      isLoading: _submitting,
+    );
+  }
+
+  Widget _errorMessage() => _error == null
+      ? const SizedBox.shrink()
+      : Padding(
+          padding: const EdgeInsets.only(bottom: DsfSpacing.md),
+          child: Text(
+            tr(_error!),
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
+        );
+
+  Widget _emailContent() {
+    return Form(
+      key: _emailForm,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AuthTextField(
+            label: tr('Email Address'),
+            hint: 'name@example.com',
+            prefixIcon: Icons.alternate_email,
+            controller: _email,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.email],
+            validator: _validateEmail,
+            onChanged: (_) {
+              if (_error != null) setState(() => _error = null);
+            },
+          ),
+          const SizedBox(height: DsfSpacing.lg),
+          _errorMessage(),
+          _primaryButton('Send code', () => _requestCode()),
+        ],
+      ),
+    );
+  }
+
+  Widget _codeContent() {
+    return Form(
+      key: _codeForm,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            _email.text.trim(),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: DsfColors.primary,
+              fontWeight: FontWeight.w600,
+              fontSize: DsfTypography.body,
+            ),
+          ),
+          const SizedBox(height: DsfSpacing.lg),
+          AuthCodeField(
+            key: ValueKey(_codeVersion),
+            controller: _code,
+            validator: _validateCode,
+            serverError: _codeError,
+            onChanged: (_) {
+              if (_codeError != null) setState(() => _codeError = null);
+            },
+          ),
+          const SizedBox(height: DsfSpacing.lg),
+          _errorMessage(),
+          _primaryButton('Next', _continueToPassword),
+          const SizedBox(height: DsfSpacing.sm),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: DsfSpacing.sm,
+            children: [
+              TextButton(
+                onPressed: _submitting || _secondsUntilResend > 0
+                    ? null
+                    : () => _requestCode(resend: true),
+                child: Text(
+                  _secondsUntilResend > 0
+                      ? '${tr('Resend code')} ($_secondsUntilResend)'
+                      : tr('Resend code'),
+                ),
+              ),
+              TextButton(
+                onPressed: _submitting ? null : _changeEmail,
+                child: Text(tr('Change email')),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _passwordContent() {
+    return Form(
+      key: _resetForm,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AuthTextField(
+            label: tr('New password'),
+            hint: tr('Create a password'),
+            prefixIcon: Icons.lock_outline,
+            controller: _password,
+            textInputAction: TextInputAction.next,
+            obscureText: _hidePassword,
+            autofillHints: const [AutofillHints.newPassword],
+            validator: _validatePassword,
+            suffixIcon: IconButton(
+              tooltip: _hidePassword
+                  ? tr('Show password')
+                  : tr('Hide password'),
+              onPressed: () => setState(() => _hidePassword = !_hidePassword),
+              icon: Icon(
+                _hidePassword
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+              ),
+            ),
+          ),
+          const SizedBox(height: DsfSpacing.lg),
+          AuthTextField(
+            label: tr('Confirm new password'),
+            hint: tr('Re-enter your password'),
+            prefixIcon: Icons.lock_outline,
+            controller: _confirmation,
+            textInputAction: TextInputAction.done,
+            obscureText: _hideConfirmation,
+            autofillHints: const [AutofillHints.newPassword],
+            validator: (value) =>
+                value == _password.text ? null : tr('Passwords do not match'),
+            suffixIcon: IconButton(
+              tooltip: _hideConfirmation
+                  ? tr('Show password')
+                  : tr('Hide password'),
+              onPressed: () =>
+                  setState(() => _hideConfirmation = !_hideConfirmation),
+              icon: Icon(
+                _hideConfirmation
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+              ),
+            ),
+          ),
+          const SizedBox(height: DsfSpacing.lg),
+          _errorMessage(),
+          _primaryButton('Reset password', _resetPassword),
         ],
       ),
     );

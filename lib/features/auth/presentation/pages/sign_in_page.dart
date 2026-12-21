@@ -1,11 +1,13 @@
 import 'package:dhamma_school_foundation/core/navigation/page_links.dart';
 import 'package:dhamma_school_foundation/core/localization/translations.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../../core/theme/dsf_theme.dart';
+import '../../auth_dependencies.dart';
 import '../../domain/failures/auth_failure.dart';
 import '../../data/google_sign_in_service.dart';
 import '../auth_error_message.dart';
@@ -112,7 +114,9 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     });
 
     try {
-      final token = await const GoogleSignInService().requestIdToken();
+      final token = await ref
+          .read(googleSignInServiceProvider)
+          .requestIdToken();
       if (!mounted) return;
 
       final controller = ref.read(authStateProvider.notifier);
@@ -131,8 +135,13 @@ class _SignInPageState extends ConsumerState<SignInPage> {
 
       if (mounted) _finishSignIn();
     } on GoogleSignInException catch (error) {
-      if (mounted && error.code != GoogleSignInExceptionCode.canceled) {
-        setState(() => _formError = 'Something went wrong. Please try again.');
+      if (kDebugMode) {
+        debugPrint('Google sign-in failed: ${error.code.name}');
+      }
+      if (mounted) {
+        setState(
+          () => _formError = 'Google sign-in did not finish. Please try again.',
+        );
       }
     } catch (error) {
       if (mounted) {
@@ -163,130 +172,113 @@ class _SignInPageState extends ConsumerState<SignInPage> {
   Widget build(BuildContext context) {
     watchLocale(context);
     return AuthPageScaffold(
-      title: tr("Sign In"),
-      child: Column(
-        children: [
-          AuthBrandHeader(heading: tr("Dhamma School Foundation")),
-          const SizedBox(height: DsfSpacing.lg),
-          AuthFormPanel(
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AuthTextField(
-                    fieldKey: const ValueKey('sign-in-email-field'),
-                    label: tr("Email Address"),
-                    hint: tr("Enter your email address"),
-                    prefixIcon: Icons.person_outline,
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    validator: _emailError,
-                    serverErrorText: _serverError('email'),
-                  ),
-                  const SizedBox(height: DsfSpacing.md),
-                  AuthTextField(
-                    fieldKey: const ValueKey('sign-in-password-field'),
-                    label: tr("Password"),
-                    hint: tr("Enter your password"),
-                    prefixIcon: Icons.lock_outline,
-                    controller: _passwordController,
-                    textInputAction: TextInputAction.done,
-                    obscureText: _obscurePassword,
-                    validator: requiredAuthField,
-                    serverErrorText: _serverError('password'),
-                    suffixIcon: IconButton(
-                      tooltip: _obscurePassword
-                          ? tr("Show password")
-                          : tr("Hide password"),
-                      onPressed: () {
-                        setState(() => _obscurePassword = !_obscurePassword);
-                      },
-                      icon: Icon(
-                        _obscurePassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                        size: 19,
-                      ),
-                    ),
-                  ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () => PageLinks.open(
-                        context,
-                        authRouteWithNext(
-                          '/forgot-password',
-                          GoRouterState.of(context).uri.queryParameters['next'],
-                        ),
-                      ),
-                      child: Text(tr('Forgot Password?')),
-                    ),
-                  ),
-                  if (_formError != null) ...[
-                    const SizedBox(height: DsfSpacing.xs),
-                    Text(
-                      tr(_formError!),
-                      key: const ValueKey('sign-in-error'),
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                        fontSize: DsfTypography.caption,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                  const SizedBox(height: DsfSpacing.md),
-                  SizedBox(
-                    height: 48,
-                    child: ElevatedButton(
-                      key: const ValueKey('sign-in-submit-button'),
-                      onPressed: _isSubmitting ? null : _signIn,
-                      child: _isSubmitting
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(tr("Sign In")),
-                    ),
-                  ),
-                  if (GoogleSignInService.isAvailable) ...[
-                    const SizedBox(height: DsfSpacing.sm),
-                    SizedBox(
-                      height: 48,
-                      child: OutlinedButton(
-                        onPressed: _isSubmitting ? null : _signInWithGoogle,
-                        child: Text(tr('Continue with Google')),
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: DsfSpacing.md),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(tr("Don't have an account?")),
-                      TextButton(
-                        key: const ValueKey('open-register-button'),
-                        onPressed: () => PageLinks.open(
-                          context,
-                          authRouteWithNext(
-                            '/register',
-                            GoRouterState.of(
-                              context,
-                            ).uri.queryParameters['next'],
-                          ),
-                        ),
-                        child: Text(tr("Register")),
-                      ),
-                    ],
-                  ),
-                ],
+      title: 'Sign In',
+      description: 'Sign in to continue',
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AuthTextField(
+              fieldKey: const ValueKey('sign-in-email-field'),
+              label: tr("Email Address"),
+              hint: tr("Enter your email address"),
+              prefixIcon: Icons.alternate_email,
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              validator: _emailError,
+              serverErrorText: _serverError('email'),
+            ),
+            const SizedBox(height: DsfSpacing.md),
+            AuthTextField(
+              fieldKey: const ValueKey('sign-in-password-field'),
+              label: tr("Password"),
+              hint: tr("Enter your password"),
+              prefixIcon: Icons.lock_outline,
+              controller: _passwordController,
+              textInputAction: TextInputAction.done,
+              obscureText: _obscurePassword,
+              validator: requiredAuthField,
+              serverErrorText: _serverError('password'),
+              suffixIcon: IconButton(
+                tooltip: _obscurePassword
+                    ? tr("Show password")
+                    : tr("Hide password"),
+                onPressed: () {
+                  setState(() => _obscurePassword = !_obscurePassword);
+                },
+                icon: Icon(
+                  _obscurePassword
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                  size: 19,
+                ),
               ),
             ),
-          ),
-        ],
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => PageLinks.open(
+                  context,
+                  authRouteWithNext(
+                    '/forgot-password',
+                    GoRouterState.of(context).uri.queryParameters['next'],
+                  ),
+                ),
+                child: Text(tr('Forgot Password?')),
+              ),
+            ),
+            if (_formError != null) ...[
+              const SizedBox(height: DsfSpacing.xs),
+              Text(
+                tr(_formError!),
+                key: const ValueKey('sign-in-error'),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.error,
+                  fontSize: DsfTypography.caption,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+            const SizedBox(height: DsfSpacing.md),
+            AuthPrimaryButton(
+              buttonKey: const ValueKey('sign-in-submit-button'),
+              label: 'Sign In',
+              isLoading: _isSubmitting,
+              onPressed: _signIn,
+            ),
+            if (GoogleSignInService.isAvailable) ...[
+              const SizedBox(height: DsfSpacing.sm),
+              SizedBox(
+                height: 48,
+                child: OutlinedButton(
+                  onPressed: _isSubmitting ? null : _signInWithGoogle,
+                  child: Text(tr('Continue with Google')),
+                ),
+              ),
+            ],
+            const SizedBox(height: DsfSpacing.md),
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(tr("Don't have an account?")),
+                TextButton(
+                  key: const ValueKey('open-register-button'),
+                  onPressed: () => PageLinks.open(
+                    context,
+                    authRouteWithNext(
+                      '/register',
+                      GoRouterState.of(context).uri.queryParameters['next'],
+                    ),
+                  ),
+                  child: Text(tr("Register")),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

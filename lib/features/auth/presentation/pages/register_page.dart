@@ -1,10 +1,15 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:dhamma_school_foundation/core/navigation/page_links.dart';
 import 'package:dhamma_school_foundation/core/localization/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/network/loading_deadline.dart';
 import '../../../../core/theme/dsf_theme.dart';
+import '../../auth_dependencies.dart';
 import '../../domain/failures/auth_failure.dart';
 import '../auth_error_message.dart';
 import '../auth_return_path.dart';
@@ -20,6 +25,28 @@ class RegisterPage extends ConsumerStatefulWidget {
 
 class _RegisterPageState extends ConsumerState<RegisterPage> {
   final _formKey = GlobalKey<FormState>();
+  final _codeFormKey = GlobalKey<FormState>();
+  final _codeController = TextEditingController();
+  Timer? _cooldownTimer;
+  DateTime? _resendAfter;
+  bool _codeSent = false;
+  int _codeVersion = 0;
+  String? _codeError;
+
+  int get _secondsUntilResend {
+    final remaining =
+        _resendAfter?.difference(DateTime.now()).inMilliseconds ?? 0;
+    return remaining <= 0 ? 0 : (remaining + 999) ~/ 1000;
+  }
+
+  void _startCooldown() {
+    _cooldownTimer?.cancel();
+    _resendAfter = DateTime.now().add(const Duration(seconds: 60));
+    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted || _secondsUntilResend == 0) timer.cancel();
+      if (mounted) setState(() {});
+    });
+  }
 
   Locale? _validationLocale;
   bool _hasValidated = false;
@@ -50,6 +77,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
 
   @override
   void dispose() {
+    _cooldownTimer?.cancel();
+    _codeController.dispose();
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
@@ -57,27 +86,88 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     super.dispose();
   }
 
-  Future<void> _createAccount() async {
-    if (_isSubmitting) {
-      return;
+  Future<void> _requestCode({bool resend = false}) async {
+    if (_isSubmitting || (resend && _secondsUntilResend > 0)) return;
+    if (!resend) {
+      _hasValidated = true;
+      if (!(_formKey.currentState?.validate() ?? false)) return;
     }
-    _hasValidated = true;
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
-
+    FocusScope.of(context).unfocus();
     setState(() {
       _isSubmitting = true;
       _formError = null;
       _fieldErrors = const {};
+      _codeError = null;
     });
+    try {
+      await withLoadingDeadline(
+        () => ref
+            .read(authRemoteDataSourceProvider)
+            .requestRegistrationCode(
+              email: _emailController.text.trim(),
+              locale: TranslationRuntime.locale.languageCode == 'my'
+                  ? 'my'
+                  : 'en',
+            ),
+      );
+      if (!mounted) return;
+      _codeController.clear();
+      setState(() {
+        _codeVersion++;
+        _codeSent = true;
+        _startCooldown();
+      });
+    } catch (error) {
+      if (mounted) {
+        setState(
+          () => _formError = error is AuthFailure && error.statusCode == 429
+              ? 'Too many requests. Please wait and try again.'
+              : authErrorMessage(error),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
 
+  void _backToDetails() {
+    if (_isSubmitting) return;
+    _cooldownTimer?.cancel();
+    _resendAfter = null;
+    _codeController.clear();
+    setState(() {
+      _codeSent = false;
+      _codeError = null;
+      _formError = null;
+    });
+  }
+
+  void _clearFieldError(String field) {
+    if (_fieldErrors.containsKey(field) || _formError != null) {
+      setState(() {
+        _fieldErrors = Map.of(_fieldErrors)..remove(field);
+        _formError = null;
+      });
+    }
+  }
+
+  Future<void> _createAccount() async {
+    if (_isSubmitting || !(_codeFormKey.currentState?.validate() ?? false)) {
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _isSubmitting = true;
+      _formError = null;
+      _codeError = null;
+    });
     try {
       await ref
           .read(authStateProvider.notifier)
           .register(
             name: _nameController.text.trim(),
             email: _emailController.text.trim(),
+            code: _codeController.text,
             password: _passwordController.text,
             passwordConfirmation: _confirmationController.text,
           );
@@ -89,17 +179,23 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       if (mounted) {
         setState(() {
           if (error is AuthFailure && error.fieldErrors.isNotEmpty) {
-            _fieldErrors = error.fieldErrors;
-            _formError = null;
+            if (error.fieldErrors.containsKey('code')) {
+              final message = error.fieldErrors['code']!.first;
+              _codeError = message.contains('Too many attempts')
+                  ? 'Too many requests. Please wait and try again.'
+                  : message;
+            } else {
+              _fieldErrors = error.fieldErrors;
+              _codeSent = false;
+              _cooldownTimer?.cancel();
+            }
           } else {
             _formError = authErrorMessage(error);
           }
         });
       }
     } finally {
-      if (mounted) {
-        setState(() => _isSubmitting = false);
-      }
+      if (mounted) setState(() => _isSubmitting = false);
     }
   }
 
@@ -122,142 +218,153 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   @override
   Widget build(BuildContext context) {
     watchLocale(context);
+    if (_codeSent) {
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _backToDetails();
+        },
+        child: AuthGradientScaffold(
+          heading: 'Check your email',
+          description: 'Enter the 6-digit code.',
+          onBack: _backToDetails,
+          child: _verificationContent(),
+        ),
+      );
+    }
     return AuthPageScaffold(
-      title: tr("Create Account"),
+      title: 'Create Account',
+      description: 'Join Dhamma School Foundation',
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AuthBrandHeader(heading: tr("Join Dhamma School Foundation")),
-          const SizedBox(height: DsfSpacing.lg),
-          AuthFormPanel(
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AuthTextField(
-                    fieldKey: const ValueKey('register-name-field'),
-                    label: tr("Full Name"),
-                    hint: tr("Enter your full name"),
-                    prefixIcon: Icons.person_outline,
-                    controller: _nameController,
-                    keyboardType: TextInputType.name,
-                    textInputAction: TextInputAction.next,
-                    validator: requiredAuthField,
-                    serverErrorText: _serverError('name'),
-                  ),
-                  const SizedBox(height: DsfSpacing.md),
-                  AuthTextField(
-                    fieldKey: const ValueKey('register-email-field'),
-                    label: tr("Email Address"),
-                    hint: 'name@example.com',
-                    prefixIcon: Icons.alternate_email,
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    validator: _emailError,
-                    serverErrorText: _serverError('email'),
-                  ),
-                  const SizedBox(height: DsfSpacing.md),
-                  AuthTextField(
-                    fieldKey: const ValueKey('register-password-field'),
-                    label: tr("Password"),
-                    hint: tr("Create a password"),
-                    prefixIcon: Icons.lock_outline,
-                    controller: _passwordController,
-                    textInputAction: TextInputAction.next,
-                    obscureText: _obscurePassword,
-                    validator: (value) {
-                      final requiredError = requiredAuthField(value);
-                      if (requiredError != null) {
-                        return requiredError;
-                      }
-                      if (value!.length < 8) {
-                        return tr('Use at least 8 characters');
-                      }
-                      return null;
+          Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AuthTextField(
+                  fieldKey: const ValueKey('register-name-field'),
+                  label: tr("Full Name"),
+                  hint: tr("Enter your full name"),
+                  prefixIcon: Icons.person_outline,
+                  controller: _nameController,
+                  keyboardType: TextInputType.name,
+                  textInputAction: TextInputAction.next,
+                  validator: requiredAuthField,
+                  serverErrorText: _serverError('name'),
+                  onChanged: (_) => _clearFieldError('name'),
+                ),
+                const SizedBox(height: DsfSpacing.md),
+                AuthTextField(
+                  fieldKey: const ValueKey('register-email-field'),
+                  label: tr("Email Address"),
+                  hint: 'name@example.com',
+                  prefixIcon: Icons.alternate_email,
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  validator: _emailError,
+                  serverErrorText: _serverError('email'),
+                  onChanged: (_) => _clearFieldError('email'),
+                ),
+                const SizedBox(height: DsfSpacing.md),
+                AuthTextField(
+                  fieldKey: const ValueKey('register-password-field'),
+                  label: tr("Password"),
+                  hint: tr("Create a password"),
+                  prefixIcon: Icons.lock_outline,
+                  controller: _passwordController,
+                  textInputAction: TextInputAction.next,
+                  obscureText: _obscurePassword,
+                  validator: (value) {
+                    final requiredError = requiredAuthField(value);
+                    if (requiredError != null) {
+                      return requiredError;
+                    }
+                    if (value!.runes.length < 8) {
+                      return tr('Use at least 8 characters');
+                    }
+                    if (utf8.encode(value).length > 72) {
+                      return tr('Use a shorter password.');
+                    }
+                    return null;
+                  },
+                  serverErrorText: _serverError('password'),
+                  onChanged: (_) => _clearFieldError('password'),
+                  suffixIcon: IconButton(
+                    tooltip: _obscurePassword
+                        ? tr("Show password")
+                        : tr("Hide password"),
+                    onPressed: () {
+                      setState(() => _obscurePassword = !_obscurePassword);
                     },
-                    serverErrorText: _serverError('password'),
-                    suffixIcon: IconButton(
-                      tooltip: _obscurePassword
-                          ? tr("Show password")
-                          : tr("Hide password"),
-                      onPressed: () {
-                        setState(() => _obscurePassword = !_obscurePassword);
-                      },
-                      icon: Icon(
-                        _obscurePassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                        size: 19,
-                      ),
+                    icon: Icon(
+                      _obscurePassword
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
+                      size: 19,
                     ),
                   ),
-                  const SizedBox(height: DsfSpacing.md),
-                  AuthTextField(
-                    fieldKey: const ValueKey('register-confirm-password-field'),
-                    label: tr("Confirm Password"),
-                    hint: tr("Re-enter your password"),
-                    prefixIcon: Icons.lock_outline,
-                    controller: _confirmationController,
-                    textInputAction: TextInputAction.done,
-                    obscureText: _obscureConfirmation,
-                    validator: (value) {
-                      final requiredError = requiredAuthField(value);
-                      if (requiredError != null) {
-                        return requiredError;
-                      }
-                      if (value != _passwordController.text) {
-                        return tr('Passwords do not match');
-                      }
-                      return null;
+                ),
+                const SizedBox(height: DsfSpacing.md),
+                AuthTextField(
+                  fieldKey: const ValueKey('register-confirm-password-field'),
+                  label: tr("Confirm Password"),
+                  hint: tr("Re-enter your password"),
+                  prefixIcon: Icons.lock_outline,
+                  controller: _confirmationController,
+                  textInputAction: TextInputAction.done,
+                  obscureText: _obscureConfirmation,
+                  validator: (value) {
+                    final requiredError = requiredAuthField(value);
+                    if (requiredError != null) {
+                      return requiredError;
+                    }
+                    if (value != _passwordController.text) {
+                      return tr('Passwords do not match');
+                    }
+                    return null;
+                  },
+                  serverErrorText: _serverError('password_confirmation'),
+                  onChanged: (_) => _clearFieldError('password_confirmation'),
+                  suffixIcon: IconButton(
+                    tooltip: _obscureConfirmation
+                        ? tr("Show password")
+                        : tr("Hide password"),
+                    onPressed: () {
+                      setState(() {
+                        _obscureConfirmation = !_obscureConfirmation;
+                      });
                     },
-                    serverErrorText: _serverError('password_confirmation'),
-                    suffixIcon: IconButton(
-                      tooltip: _obscureConfirmation
-                          ? tr("Show password")
-                          : tr("Hide password"),
-                      onPressed: () {
-                        setState(() {
-                          _obscureConfirmation = !_obscureConfirmation;
-                        });
-                      },
-                      icon: Icon(
-                        _obscureConfirmation
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                        size: 19,
-                      ),
+                    icon: Icon(
+                      _obscureConfirmation
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
+                      size: 19,
                     ),
                   ),
-                  const SizedBox(height: DsfSpacing.lg),
-                  if (_formError != null) ...[
-                    Text(
-                      tr(_formError!),
-                      key: const ValueKey('register-error'),
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                        fontSize: DsfTypography.caption,
-                      ),
-                      textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: DsfSpacing.lg),
+                if (_formError != null) ...[
+                  Text(
+                    tr(_formError!),
+                    key: const ValueKey('register-error'),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                      fontSize: DsfTypography.caption,
                     ),
-                    const SizedBox(height: DsfSpacing.sm),
-                  ],
-                  SizedBox(
-                    height: 48,
-                    child: ElevatedButton(
-                      key: const ValueKey('register-submit-button'),
-                      onPressed: _isSubmitting ? null : _createAccount,
-                      child: _isSubmitting
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(tr("Create Account")),
-                    ),
+                    textAlign: TextAlign.center,
                   ),
+                  const SizedBox(height: DsfSpacing.sm),
                 ],
-              ),
+                AuthPrimaryButton(
+                  buttonKey: const ValueKey('register-send-code-button'),
+                  label: 'Send code',
+                  isLoading: _isSubmitting,
+                  onPressed: () => _requestCode(),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: DsfSpacing.md),
@@ -276,6 +383,74 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   ),
                 ),
                 child: Text(tr("Sign In")),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _verificationContent() {
+    return Form(
+      key: _codeFormKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            _emailController.text.trim(),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: DsfColors.primary,
+              fontWeight: FontWeight.w600,
+              fontSize: DsfTypography.body,
+            ),
+          ),
+          const SizedBox(height: DsfSpacing.lg),
+          AuthCodeField(
+            key: ValueKey(_codeVersion),
+            controller: _codeController,
+            validator: (value) => RegExp(r'^[0-9]{6}$').hasMatch(value ?? '')
+                ? null
+                : tr('Enter the 6-digit code.'),
+            serverError: _codeError,
+            onChanged: (_) {
+              if (_codeError != null) setState(() => _codeError = null);
+            },
+          ),
+          const SizedBox(height: DsfSpacing.lg),
+          if (_formError != null) ...[
+            Text(
+              tr(_formError!),
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+            const SizedBox(height: DsfSpacing.sm),
+          ],
+          AuthPrimaryButton(
+            buttonKey: const ValueKey('register-submit-button'),
+            label: 'Create Account',
+            isLoading: _isSubmitting,
+            onPressed: _createAccount,
+          ),
+          const SizedBox(height: DsfSpacing.sm),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: DsfSpacing.sm,
+            children: [
+              TextButton(
+                onPressed: _isSubmitting || _secondsUntilResend > 0
+                    ? null
+                    : () => _requestCode(resend: true),
+                child: Text(
+                  _secondsUntilResend > 0
+                      ? '${tr('Resend code')} ($_secondsUntilResend)'
+                      : tr('Resend code'),
+                ),
+              ),
+              TextButton(
+                onPressed: _isSubmitting ? null : _backToDetails,
+                child: Text(tr('Change email')),
               ),
             ],
           ),
