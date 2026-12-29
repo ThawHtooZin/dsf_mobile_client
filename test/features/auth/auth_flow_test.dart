@@ -41,11 +41,13 @@ void main() {
     expect(repository.loginEmail, 'member@example.com');
     expect(repository.loginPassword, 'password123');
     _expectSignedIn(tester);
+    expect(find.text(tr('You’re signed in.')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('more-sign-out-button')));
     await _pumpTransitions(tester);
 
     expect(find.byKey(const ValueKey('more-sign-out-button')), findsNothing);
     expect(_currentUser(tester), isNull);
+    expect(find.text(tr('You’re signed out.')), findsOneWidget);
   });
 
   testWidgets('registration sends the confirmed password and authenticates', (
@@ -89,6 +91,12 @@ void main() {
     expect(repository.registerCode, '123456');
     expect(repository.registerPassword, 'password123');
     expect(repository.registerPasswordConfirmation, 'password123');
+    expect(
+      find.text(tr('Your account is ready and you’re signed in.')),
+      findsOneWidget,
+    );
+    await tester.tap(find.widgetWithText(FilledButton, tr('Done')));
+    await _pumpTransitions(tester);
     _expectSignedIn(tester);
   });
 

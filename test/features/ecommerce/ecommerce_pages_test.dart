@@ -23,6 +23,7 @@ import 'package:dhamma_school_foundation/features/ecommerce/presentation/widgets
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'ecommerce_test_support.dart';
 import '../../support/responsive_test_helpers.dart';
@@ -511,6 +512,78 @@ void main() {
     expect(find.text('Add available items before checkout.'), findsOneWidget);
   });
 
+  testWidgets('Order and payment confirmations survive navigation', (
+    tester,
+  ) async {
+    final repository = FakeEcommerceRepository(initialCart: testCart);
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const CheckoutPage()),
+        GoRoute(
+          path: '/payment/:orderId',
+          builder: (_, state) =>
+              PaymentPage(orderId: int.parse(state.pathParameters['orderId']!)),
+        ),
+        GoRoute(
+          path: '/shop',
+          builder: (_, _) => const Scaffold(body: Text('Shop destination')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await _pumpPage(
+      tester,
+      const CheckoutPage(),
+      repository,
+      router: router,
+      slipPicker: FakePaymentSlipPicker(
+        SelectedPaymentSlip(
+          bytes: base64Decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAX+XDSwAAAABJRU5ErkJggg==',
+          ),
+          fileName: 'payment.png',
+        ),
+      ),
+    );
+    await _enterDeliveryDetails(tester);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    final submitOrder = find.textContaining('Submit Order');
+    await tester.ensureVisible(submitOrder);
+    await tester.tap(submitOrder);
+    await tester.pumpAndSettle();
+    expect(find.byType(PaymentPage), findsOneWidget);
+    expect(
+      find.text('Order placed. Submit your payment slip to continue.'),
+      findsOneWidget,
+    );
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Choose Slip Image (JPG, PNG, up to 5 MB)'));
+    await tester.pumpAndSettle();
+    final submitPayment = find.widgetWithText(
+      FilledButton,
+      'Submit Payment Slip',
+    );
+    await tester.drag(
+      find.descendant(
+        of: find.byType(PaymentPage),
+        matching: find.byType(ListView),
+      ),
+      const Offset(0, -500),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(submitPayment);
+    await tester.tap(submitPayment);
+    await tester.pumpAndSettle();
+    expect(find.text('Shop destination'), findsOneWidget);
+    expect(
+      find.text('Your payment is submitted and pending review.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('KPay shows unavailable methods and submitted review states', (
     tester,
   ) async {
@@ -861,6 +934,7 @@ Future<void> _pumpPage(
   Size? viewport,
   MediaQueryData? mediaQueryData,
   CartStateController Function()? cartController,
+  GoRouter? router,
 }) async {
   if (viewport != null) {
     setResponsiveTestViewport(tester, viewport);
@@ -899,14 +973,17 @@ Future<void> _pumpPage(
           slipPicker ?? FakePaymentSlipPicker(null),
         ),
       ],
-      child: MaterialApp(
-        home: mediaQueryData != null || viewport != null
-            ? MediaQuery(
-                data: mediaQueryData ?? responsiveMediaQueryData(viewport!),
-                child: page,
-              )
-            : page,
-      ),
+      child: router != null
+          ? MaterialApp.router(routerConfig: router)
+          : MaterialApp(
+              home: mediaQueryData != null || viewport != null
+                  ? MediaQuery(
+                      data:
+                          mediaQueryData ?? responsiveMediaQueryData(viewport!),
+                      child: page,
+                    )
+                  : page,
+            ),
     ),
   );
   await tester.pumpAndSettle();

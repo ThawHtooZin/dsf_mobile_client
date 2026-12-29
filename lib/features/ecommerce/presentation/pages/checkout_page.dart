@@ -270,6 +270,15 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
       }
       unawaited(ref.read(cartStateProvider.notifier).refresh());
       if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..removeCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                tr('Order placed. Submit your payment slip to continue.'),
+              ),
+            ),
+          );
         PageLinks.open(context, '/payment/${order.id}');
       }
     } catch (error) {

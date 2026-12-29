@@ -88,6 +88,12 @@ class MoreMenuContent {
             icon: Icons.volunteer_activism_outlined,
             routePath: '/donate',
           ),
+          MoreMenuItem(
+            id: 'contact-us',
+            label: 'ဆက်သွယ်ရန်',
+            icon: Icons.contact_support_outlined,
+            routePath: '/contact-us',
+          ),
         ],
       ),
     ],

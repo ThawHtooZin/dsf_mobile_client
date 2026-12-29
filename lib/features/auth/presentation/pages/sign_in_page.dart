@@ -101,6 +101,9 @@ class _SignInPageState extends ConsumerState<SignInPage> {
 
   void _finishSignIn() {
     final next = GoRouterState.of(context).uri.queryParameters['next'];
+    ScaffoldMessenger.of(context)
+      ..removeCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(tr('You’re signed in.'))));
     context.go(safeAuthReturnPath(next) ?? '/more');
   }
 

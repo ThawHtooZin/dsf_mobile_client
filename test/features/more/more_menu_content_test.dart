@@ -21,7 +21,10 @@ void main() {
       '/activities',
       '/announcements',
     ]);
-    expect(groups[3].items.single.routePath, '/donate');
+    expect(groups[3].items.map((item) => item.routePath), [
+      '/donate',
+      '/contact-us',
+    ]);
     final paths = groups
         .expand((group) => group.items)
         .map((item) => item.routePath);

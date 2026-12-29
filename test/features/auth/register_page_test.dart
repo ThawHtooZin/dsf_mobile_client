@@ -79,11 +79,19 @@ void main() {
     await tester.enterText(find.byType(TextField), '111111');
     await tapKey('register-submit-button');
     expect(find.text('The code is invalid or expired.'), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
 
     await tester.enterText(find.byType(TextField), '123456');
     await tapKey('register-submit-button');
     expect(repository.code, '123456');
     expect(repository.email, 'thiri@gmail.com');
+    expect(find.text('Registration successful.'), findsOneWidget);
+    expect(
+      find.text('Your account is ready and you’re signed in.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Done'));
+    await tester.pumpAndSettle();
     expect(find.text('Signed in'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });

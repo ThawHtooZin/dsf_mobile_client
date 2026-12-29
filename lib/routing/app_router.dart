@@ -7,6 +7,7 @@ import '../core/navigation/main_tab_shell.dart';
 import '../core/startup/landing_launch.dart';
 import '../features/auth/presentation/providers/auth_state_provider.dart';
 import '../features/auth/presentation/pages/register_page.dart';
+import '../features/contact/presentation/pages/contact_page.dart';
 import '../features/donations/presentation/pages/donate_page.dart';
 import '../features/notifications/presentation/pages/notifications_page.dart';
 import '../features/notifications/presentation/pages/notification_detail_page.dart';
@@ -259,6 +260,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/donate',
         name: 'donate',
         builder: (context, state) => const DonatePage(),
+      ),
+      GoRoute(
+        path: '/contact-us',
+        name: 'contact-us',
+        builder: (context, state) => const ContactPage(),
       ),
       GoRoute(
         path: '/notifications',

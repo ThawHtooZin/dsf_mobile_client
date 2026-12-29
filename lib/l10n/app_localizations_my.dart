@@ -318,6 +318,51 @@ class AppLocalizationsMy extends AppLocalizations {
   String get couldNotMarkAsRead => 'ဖတ်ပြီးအဖြစ် မှတ်သား၍ မရပါ။';
 
   @override
+  String get contactUs => 'ဆက်သွယ်ရန်';
+
+  @override
+  String get contactCallUs => 'ဖုန်းခေါ်ရန်';
+
+  @override
+  String get contactEmailUs => 'အီးမေးလ်ပို့ရန်';
+
+  @override
+  String get contactVisitOffice => 'ဗဟိုရုံးသို့ လာရောက်ရန်';
+
+  @override
+  String get contactCopyPhone => 'ဖုန်းနံပါတ် ကူးယူရန်';
+
+  @override
+  String get contactCopyEmail => 'အီးမေးလ်လိပ်စာ ကူးယူရန်';
+
+  @override
+  String get contactCopyAddress => 'လိပ်စာ ကူးယူရန်';
+
+  @override
+  String get contactDirections => 'လမ်းညွှန်ရယူရန်';
+
+  @override
+  String get contactMap => 'ရုံးတည်နေရာ';
+
+  @override
+  String get contactFollow => 'လူမှုကွန်ရက်များ';
+
+  @override
+  String get contactCopied => 'ကူးယူပြီးပါပြီ';
+
+  @override
+  String get officeMonastery => 'သာသနာမာရ်အောင်ကျောင်းတိုက်';
+
+  @override
+  String get officeCompound => 'အိမ်တော်ရာဘုရားဝင်း';
+
+  @override
+  String get officeStreet => 'မြို့မကျောင်းလမ်း၊ ဒဂုံမြို့နယ်';
+
+  @override
+  String get officeCity => 'ရန်ကုန်၊ မြန်မာ';
+
+  @override
   String get couldNotOpenLink => 'လင့်ခ်ဖွင့်၍ မရပါ။';
 
   @override
@@ -884,6 +929,20 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get registerNow => 'စာရင်းသွင်းရန်';
+
+  @override
+  String get accountReadyAndSignedIn =>
+      'အကောင့်ဖွင့်ပြီးပါပြီ။ အကောင့်ဝင်ထားပြီးဖြစ်ပါသည်။';
+
+  @override
+  String get youAreSignedIn => 'အကောင့်ဝင်ပြီးပါပြီ။';
+
+  @override
+  String get youAreSignedOut => 'အကောင့်မှ ထွက်ပြီးပါပြီ။';
+
+  @override
+  String get orderPlacedSubmitPaymentSlip =>
+      'မှာယူမှု အောင်မြင်ပါသည်။ ဆက်လုပ်ရန် ငွေလွှဲပြေစာ တင်ပေးပါ။';
 
   @override
   String get registrationSuccessful => 'စာရင်းသွင်းမှု အောင်မြင်ပါသည်။';

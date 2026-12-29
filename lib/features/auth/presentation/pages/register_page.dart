@@ -171,10 +171,6 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             password: _passwordController.text,
             passwordConfirmation: _confirmationController.text,
           );
-      if (mounted) {
-        final next = GoRouterState.of(context).uri.queryParameters['next'];
-        context.go(safeAuthReturnPath(next) ?? '/more');
-      }
     } catch (error) {
       if (mounted) {
         setState(() {
@@ -194,9 +190,28 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
           }
         });
       }
+      return;
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
+    if (!mounted) return;
+    _cooldownTimer?.cancel();
+    final next = GoRouterState.of(context).uri.queryParameters['next'];
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: const Icon(Icons.check_circle_outline, color: DsfColors.primary),
+        title: Text(tr('Registration successful.')),
+        content: Text(tr('Your account is ready and you’re signed in.')),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(tr('Done')),
+          ),
+        ],
+      ),
+    );
+    if (mounted) context.go(safeAuthReturnPath(next) ?? '/more');
   }
 
   String? _emailError(String? value) {

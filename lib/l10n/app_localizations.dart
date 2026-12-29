@@ -674,6 +674,96 @@ abstract class AppLocalizations {
   /// **'Could not mark as read.'**
   String get couldNotMarkAsRead;
 
+  /// No description provided for @contactUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Us'**
+  String get contactUs;
+
+  /// No description provided for @contactCallUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Call us'**
+  String get contactCallUs;
+
+  /// No description provided for @contactEmailUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Email us'**
+  String get contactEmailUs;
+
+  /// No description provided for @contactVisitOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit our head office'**
+  String get contactVisitOffice;
+
+  /// No description provided for @contactCopyPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy phone number'**
+  String get contactCopyPhone;
+
+  /// No description provided for @contactCopyEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy email address'**
+  String get contactCopyEmail;
+
+  /// No description provided for @contactCopyAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy address'**
+  String get contactCopyAddress;
+
+  /// No description provided for @contactDirections.
+  ///
+  /// In en, this message translates to:
+  /// **'Get directions'**
+  String get contactDirections;
+
+  /// No description provided for @contactMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Find our office'**
+  String get contactMap;
+
+  /// No description provided for @contactFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow us'**
+  String get contactFollow;
+
+  /// No description provided for @contactCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to clipboard'**
+  String get contactCopied;
+
+  /// No description provided for @officeMonastery.
+  ///
+  /// In en, this message translates to:
+  /// **'Sassana Marn Aung Monastery'**
+  String get officeMonastery;
+
+  /// No description provided for @officeCompound.
+  ///
+  /// In en, this message translates to:
+  /// **'Eain Taw Yar Pagoda Compound'**
+  String get officeCompound;
+
+  /// No description provided for @officeStreet.
+  ///
+  /// In en, this message translates to:
+  /// **'Myo Ma Kyaung Street, Dagon Township'**
+  String get officeStreet;
+
+  /// No description provided for @officeCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Yangon, Myanmar'**
+  String get officeCity;
+
   /// No description provided for @couldNotOpenLink.
   ///
   /// In en, this message translates to:
@@ -1777,6 +1867,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Register now'**
   String get registerNow;
+
+  /// No description provided for @accountReadyAndSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is ready and you’re signed in.'**
+  String get accountReadyAndSignedIn;
+
+  /// No description provided for @youAreSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re signed in.'**
+  String get youAreSignedIn;
+
+  /// No description provided for @youAreSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re signed out.'**
+  String get youAreSignedOut;
+
+  /// No description provided for @orderPlacedSubmitPaymentSlip.
+  ///
+  /// In en, this message translates to:
+  /// **'Order placed. Submit your payment slip to continue.'**
+  String get orderPlacedSubmitPaymentSlip;
 
   /// No description provided for @registrationSuccessful.
   ///

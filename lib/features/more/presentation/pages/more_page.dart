@@ -160,6 +160,10 @@ class MorePage extends ConsumerWidget {
   Future<void> _signOut(BuildContext context, WidgetRef ref) async {
     try {
       await ref.read(authStateProvider.notifier).signOut();
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+        ..removeCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(tr('You’re signed out.'))));
     } catch (error) {
       if (!context.mounted) {
         return;

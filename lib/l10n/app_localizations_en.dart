@@ -316,6 +316,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotMarkAsRead => 'Could not mark as read.';
 
   @override
+  String get contactUs => 'Contact Us';
+
+  @override
+  String get contactCallUs => 'Call us';
+
+  @override
+  String get contactEmailUs => 'Email us';
+
+  @override
+  String get contactVisitOffice => 'Visit our head office';
+
+  @override
+  String get contactCopyPhone => 'Copy phone number';
+
+  @override
+  String get contactCopyEmail => 'Copy email address';
+
+  @override
+  String get contactCopyAddress => 'Copy address';
+
+  @override
+  String get contactDirections => 'Get directions';
+
+  @override
+  String get contactMap => 'Find our office';
+
+  @override
+  String get contactFollow => 'Follow us';
+
+  @override
+  String get contactCopied => 'Copied to clipboard';
+
+  @override
+  String get officeMonastery => 'Sassana Marn Aung Monastery';
+
+  @override
+  String get officeCompound => 'Eain Taw Yar Pagoda Compound';
+
+  @override
+  String get officeStreet => 'Myo Ma Kyaung Street, Dagon Township';
+
+  @override
+  String get officeCity => 'Yangon, Myanmar';
+
+  @override
   String get couldNotOpenLink => 'Could not open link.';
 
   @override
@@ -876,6 +921,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get registerNow => 'Register now';
+
+  @override
+  String get accountReadyAndSignedIn =>
+      'Your account is ready and you’re signed in.';
+
+  @override
+  String get youAreSignedIn => 'You’re signed in.';
+
+  @override
+  String get youAreSignedOut => 'You’re signed out.';
+
+  @override
+  String get orderPlacedSubmitPaymentSlip =>
+      'Order placed. Submit your payment slip to continue.';
 
   @override
   String get registrationSuccessful => 'Registration successful.';

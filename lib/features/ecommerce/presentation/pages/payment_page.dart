@@ -336,6 +336,13 @@ class _PaymentPageState extends ConsumerState<PaymentPage> {
       final arrivals = ref.read(orderArrivalProvider.notifier);
       ref.invalidate(shopOrderProvider(order.id));
       ref.invalidate(ordersPageProvider(1));
+      ScaffoldMessenger.of(context)
+        ..removeCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(tr('Your payment is submitted and pending review.')),
+          ),
+        );
       context.go('/shop');
       if (!order.canResubmitPayment) arrivals.show(order.id);
     } catch (error) {

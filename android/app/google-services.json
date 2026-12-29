@@ -22,11 +22,35 @@
           }
         },
         {
+          "client_id": "783405546154-6ah96fn18kdkubi63sgijroj0cgqm4n5.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "org.dhammaschoolfoundation.app",
+            "certificate_hash": "67877eb61d559e596578fba7076d9e7212fad13c"
+          }
+        },
+        {
           "client_id": "783405546154-b14iihrd6baq57slujpjfldf94fsu0c6.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "org.dhammaschoolfoundation.app",
             "certificate_hash": "64c550a141f0d8ab8059d219c62e826f64497144"
+          }
+        },
+        {
+          "client_id": "783405546154-di3i5jf3ov3sq8au5k7l4dttdsun73a2.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "org.dhammaschoolfoundation.app",
+            "certificate_hash": "d92b375dea6b65ae54043372bfa301364c261014"
+          }
+        },
+        {
+          "client_id": "783405546154-nunkmp30i1k25o1n6lbf7bv2bcd6nd0s.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "org.dhammaschoolfoundation.app",
+            "certificate_hash": "6ce0d6645b86cd8d0077e8b47ad4799e02fd1ba9"
           }
         },
         {
